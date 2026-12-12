@@ -1,0 +1,23 @@
+# --- Reference material that stays local (large binaries) ---
+# Page screenshots in brief/ (pmd-mockups/ is still tracked)
+/brief/*.png
+/brief/*.zip
+/brief/site performance/
+# Superseded copy; docs/BRAND_GUIDE.md is the live one
+/brief/BRAND_GUIDE.md
+
+# --- OS and editor clutter ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# --- Tooling ---
+node_modules/
+.shopify/
+*.log
+
+# --- Secrets: never commit ---
+.env
+.env.*

@@ -1,0 +1,158 @@
+/* ==========================================================================
+   PMD Beauty — design tokens
+   Single source of truth for colour, type, spacing, layout, shape and motion.
+   Every page, the brand guide and (later) the Dawn theme settings read these.
+   Changing a value here changes it everywhere.
+   ========================================================================== */
+
+:root {
+  /* ---------- Colour: brand ---------- */
+  --color-brand-pink: #FF007F;       /* logo colour. Graphics, icons, stars, bars, text >= 24px (19px bold) on white/#F2F2F2 only */
+  --color-accent: #F7CED8;           /* soft pink. Fills only: bands, secondary buttons, tiles. Never text, icon or border */
+  --color-accent-alt: #D6006D;       /* text-size magenta: links, sale prices, active nav, hover fills (5.15:1 on white) */
+  --color-accent-alt-deep: #A8005A;  /* magenta for normal-size text on the #F7CED8 band (5.25:1) */
+
+  /* ---------- Colour: neutrals ---------- */
+  --color-text-strongest: #333333;   /* headings, high-importance text, dark buttons, announcement bar */
+  --color-text-strong: #4D4D4D;      /* body text */
+  --color-text-medium: #6B6B6B;      /* secondary text, labels, captions, struck-through prices */
+  --color-border-control: #8C8C8C;   /* input, checkbox and control borders; empty stars (3.36:1) */
+  --color-border-subtle: #B3B3B3;    /* decorative dividers only. Never text, never control borders */
+  --color-base-subtle: #E1E1E1;      /* card backgrounds, separators */
+  --color-base-lighter: #F2F2F2;     /* alternating section backgrounds */
+  --color-base: #FFFFFF;             /* page background */
+
+  /* ---------- Colour: feedback (text on tint) ---------- */
+  --color-success: #1A6D42;  --color-success-bg: #C8E6C9;   /* 4.72:1 */
+  --color-info: #1F5FA8;     --color-info-bg: #BBDEFB;      /* 4.59:1 */
+  --color-alert: #A2221B;    --color-alert-bg: #F8BBD0;     /* 4.68:1 */
+  --color-warning: #8A5700;  --color-warning-bg: #FFE0B2;   /* 4.81:1 */
+
+  /* ---------- Colour: rating ---------- */
+  --color-rating: #FF007F;           /* filled stars */
+  --color-rating-empty: #8C8C8C;     /* empty stars */
+
+  /* ---------- Colour: overlays ---------- */
+  --color-scrim-light: rgba(255, 255, 255, 0.94);  /* behind dark text laid over photos */
+  --color-scrim-dark: rgba(51, 51, 51, 0.88);      /* behind white text laid over photos */
+  --color-overlay: rgba(51, 51, 51, 0.55);         /* dimmed page behind drawers and dialogs */
+
+  /* ---------- Typography ---------- */
+  --font-body: "Lato", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  /* Fluid sizes: mobile value at 390px viewport, desktop value at 1440px.
+     rem-based so they follow the browser's text-size setting. */
+  --text-display: clamp(2.375rem, 1.8643rem + 2.0952vw, 3.75rem);    /* 38 -> 60 */
+  --text-h2:      clamp(2rem, 1.6518rem + 1.4286vw, 2.9375rem);      /* 32 -> 47 */
+  --text-h3:      clamp(1.625rem, 1.3696rem + 1.0476vw, 2.3125rem);  /* 26 -> 37 */
+  --text-h4:      clamp(1.4375rem, 1.2982rem + 0.5714vw, 1.8125rem); /* 23 -> 29 */
+  --text-lead:    clamp(1.25rem, 1.1804rem + 0.2857vw, 1.4375rem);   /* 20 -> 23 */
+  --text-body:    1.125rem;  /* 18 */
+  --text-ui:      1rem;      /* 16 */
+  --text-small:   0.875rem;  /* 14 — legal, captions, review dates only. Nothing smaller. */
+
+  --leading-display: 1.1;
+  --leading-h2: 1.15;
+  --leading-h3: 1.2;
+  --leading-h4: 1.25;
+  --leading-lead: 1.5;
+  --leading-body: 1.6;
+  --leading-ui: 1.4;
+  --leading-small: 1.5;
+
+  --measure: 68ch;           /* 60–75 characters per line */
+
+  /* ---------- Spacing: base 8, x1.618 per step ---------- */
+  --space-1: 0.5rem;     /*   8 */
+  --space-2: 0.8125rem;  /*  13 */
+  --space-3: 1.3125rem;  /*  21 */
+  --space-4: 2.125rem;   /*  34 */
+  --space-5: 3.4375rem;  /*  55 */
+  --space-6: 5.5625rem;  /*  89 */
+  --space-7: 9rem;       /* 144 */
+
+  --gutter: var(--space-3);                                  /* 21 mobile */
+  --section-pad: clamp(var(--space-5), 2.4rem + 3vw, var(--space-6)); /* 55 -> 89 */
+  --hero-pad: clamp(var(--space-5), 1rem + 8vw, var(--space-7));      /* 55 -> 144 */
+  --grid-gap: var(--space-3);                                /* 21 mobile, 34 desktop */
+
+  /* ---------- Layout ---------- */
+  --container: 80rem;          /* 1280 */
+  --reading: 45rem;            /* 720 */
+  --sidebar: 27.8125rem;       /* 445 — 720 : 445 = 1.618 : 1 */
+  --split-major: 1.618fr;
+  --split-minor: 1fr;
+  --ratio-banner: 1.618 / 1;
+  --ratio-banner-mobile: 4 / 5;
+  --ratio-product: 1 / 1;
+  --ratio-portrait: 1 / 1.618;
+  --header-h: 56px;
+  --announcement-h: 44px;
+  --target-min: 44px;
+
+  /* ---------- Shape and depth ---------- */
+  --radius-s: 8px;
+  --radius-m: 13px;
+  --radius-l: 21px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 21px rgba(51, 51, 51, 0.08);
+  --shadow-card-hover: 0 13px 34px rgba(51, 51, 51, 0.14);
+  --shadow-header: 0 8px 21px rgba(51, 51, 51, 0.08);
+  --shadow-drawer: -13px 0 34px rgba(51, 51, 51, 0.14);
+  --border-control: 1px solid var(--color-border-control);
+  --border-subtle: 1px solid var(--color-border-subtle);
+
+  /* ---------- Focus ---------- */
+  --focus-ring: 2px solid #333333;
+  --focus-offset: 2px;
+  --focus-halo: 0 0 0 2px #FFFFFF;   /* paints the 2px white offset between element and ring */
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 200ms;          /* menu open delay, small state changes */
+  --duration-base: 350ms;          /* hover, drawers, tabs, accordions */
+  --duration-slow: 900ms;          /* section reveals, add to cart, progress fills */
+  --duration-page: 450ms;          /* page transitions */
+  --duration-hero: 1400ms;         /* hero settle, once */
+  --duration-count: 1400ms;        /* stat count-up */
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);  /* ease-out cubic: smooth, even glide that is easy to follow */
+  --reveal-distance: 55px;         /* how far content rises as it reveals (space-5) */
+  --stagger: 120ms;                /* delay between grid children */
+  --lift: -8px;                    /* card and tile lift on hover */
+  --nudge: 8px;                    /* arrow nudge on hover */
+  --zoom: 1.08;                    /* image zoom inside tiles on hover */
+  --drop: 13px;                    /* menus and panels drop in from */
+  --marquee-duration: 40s;
+
+  /* ---------- Layers ---------- */
+  --z-header: 50;
+  --z-menu: 60;
+  --z-overlay: 90;
+  --z-drawer: 100;
+  --z-toast: 110;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --gutter: var(--space-4);    /* 34 desktop */
+    --grid-gap: var(--space-4);
+    --header-h: 64px;
+  }
+}
+
+/* Reduced motion: OS setting or the footer "Reduce motion" switch.
+   Every effect becomes an instant state change. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms;
+    --duration-page: 0ms; --duration-hero: 0ms; --duration-count: 0ms;
+    --reveal-distance: 0px; --stagger: 0ms; --lift: 0px; --nudge: 0px; --zoom: 1; --drop: 0px;
+  }
+}
+:root[data-motion="reduce"] {
+  --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms;
+  --duration-page: 0ms; --duration-hero: 0ms; --duration-count: 0ms;
+  --reveal-distance: 0px; --stagger: 0ms; --lift: 0px; --nudge: 0px; --zoom: 1; --drop: 0px;
+}
