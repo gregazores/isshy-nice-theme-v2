@@ -6,7 +6,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
 - **Last session:** 2026-12-14
-- **Next step:** step 2 of the settings plan: rewire Dawn's CSS variables in `layout/theme.liquid` (then `password.liquid`, `gift_card.liquid`) to read the tokens. Load `pmd-tokens.css` before Dawn's inline style block; redefine `--font-body` / `--font-display` from the font pickers.
+- **Next step:** steps 3 and 4 of the settings plan, as one change set (preview all files first): new `config/settings_schema.json` (colour scheme group replaced by an information block), cleaned `config/settings_data.json` (font pickers to `lato_n4` / `playfair_display_n4`; old scheme values remapped), labels and info text in `locales/en.default.schema.json`, the 35 `color_scheme` settings (31 sections + 4 global) turned into `select` dropdowns with the same IDs and values, and the 156 remaining references to removed global settings in 28 section and snippet files (largest group: `settings.page_width` in image `sizes`).
 
 ## Done
 
@@ -21,7 +21,10 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-12 | Progress log started | `PROGRESS.md` |
 | 2026-12-12 | Pushed `main` to GitHub (remote `origin`) | — |
 | 2026-12-12 | Theme Check config: Shopify's recommended checks, MatchingTranslations off | `.theme-check.yml` |
-| 2026-12-14 | Design tokens (not loaded yet; wired in step 2) | `assets/pmd-tokens.css` |
+| 2026-12-14 | Design tokens | `assets/pmd-tokens.css` |
+| 2026-12-14 | Tokens converted to Dawn's 10px rem base; RGB channel tokens added for Dawn's `rgb(var(--x))` colours (same pixel values and colours) | `assets/pmd-tokens.css` |
+| 2026-12-14 | Shared head snippet: tokens link, font pickers, four fixed colour schemes, Dawn variable map, body-font preload | `snippets/pmd-head-styles.liquid` |
+| 2026-12-14 | Layouts and gift card wired to the snippet; cart is always the drawer; hover-effect class removed | `layout/theme.liquid`, `layout/password.liquid`, `templates/gift_card.liquid` |
 
 ## Decisions
 
@@ -33,7 +36,13 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-12: MatchingTranslations is off in `.theme-check.yml`. Dawn ships ~40 partly translated language files, which produced 35,006 errors on the untouched base and would add ~40 per new English string. TranslationKeyExists stays on. Turn the check back on for specific languages if they are ever maintained.
 - 2026-12-14: Settings lock-down. The marketing team edits content in the theme editor; design lives in code (tokens). Global settings kept: logo, favicon, colour schemes, reveal on scroll, font pickers, brand information, social links, search, currency code, cart note, cart drawer collection, customer account menu. Everything else (typography scales, layout, buttons, pills, inputs, cards, containers, media, pop-ups, drawers, badges, logo width, cart type) is removed and fixed by tokens.
 - 2026-12-14: Build order for the lock-down: (1) tokens, (2) rewire Dawn's variables in `layout/theme.liquid` to the tokens, (3) new `settings_schema.json` and clean `settings_data.json` together, (4) fix leftover `settings.*` references (~490 across 43 files at baseline). Removing settings first would blank Dawn's CSS variables.
-- 2026-12-14: Colour schemes. Shopify's native scheme picker stays (31 Dawn sections need it), offering four named schemes: White, Grey, Pink band, Dark. The theme applies token colours by scheme ID and ignores the stored hex values; unknown schemes fall back to White. Contrast can't be broken from the editor.
+- 2026-12-14 (superseded the same day, see next): Colour schemes. Native scheme picker kept; token colours applied by scheme ID, stored hex values ignored.
+- 2026-12-14: Colour schemes, final. `color_scheme_group` is removed from `settings_schema.json` and replaced by an information block explaining the four schemes. The colours are fixed CSS classes in `snippets/pmd-head-styles.liquid`: scheme-1 White, scheme-2 Grey, scheme-3 Pink band, scheme-4 Dark. Every `color_scheme` setting becomes a `select` with the same ID and values (`scheme-1`…`scheme-4`), so saved templates keep working. The group must be removed in the same change as the conversion, or the theme fails validation.
+- 2026-12-14: Body text gets its own variable, `--color-body-text` (#4D4D4D on light schemes), instead of Dawn's 75% opacity of the heading colour. Other places where Dawn fades text with opacity are checked against the contrast list in the base CSS step.
+- 2026-12-14: rem = 10px. Dawn's `html { font-size: 62.5% }` stays and the tokens are written for it (1.8rem = 18px). Switching to a 16px base would break every rem value in Dawn's CSS.
+- 2026-12-14: One shared head snippet (`pmd-head-styles`) for `theme.liquid`, `password.liquid` and `gift_card.liquid`, instead of three copies of the style block. Each layout keeps only what differs (html/body rules, gift card's four extra variables).
+- 2026-12-14: Fonts in code. The body picker drives body text and H2–H4 (bold); the second picker (`type_header_font`) drives `--font-display`, the hero headline only. Weight, style and scale are fixed (400/700, normal, 1). Only the body font is preloaded; the hero will preload the display font where it renders.
+- 2026-12-14: Dawn's own borders and shadows are set to 0 in the snippet; PMD component CSS adds the brand shadows in the base CSS step. Space between sections is 0 because each section carries `--section-pad`.
 - 2026-12-14: Fonts. Deliberate exception to the brand guide: the two font families are editable in global settings only, via Shopify's font library pickers (body and heading: Lato; display: Playfair Display). Sizes, weights and line heights stay locked in tokens. The pickers get PMD labels in step 3.
 - 2026-12-14: Section and block settings offer choices only, never free numbers. Padding and heading size from token steps; buttons by style (primary, secondary, light), never colour; text as rich text; images with an alt-text setting; `max_blocks` and `enabled_on` limit placement.
 
@@ -43,6 +52,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - [ ] Clean Lighthouse reruns (incognito, no extensions): home, a collection, a product, the cart.
 - [ ] Search Console Core Web Vitals; GA4 bounce rate, top landing pages, device split.
 - [ ] Dev store content that mirrors production: products, collections, pages, blogs, menus.
+- [ ] Preview the dev theme (`shopify theme dev`) after the settings change set: brand colours, Lato at 18px, pill buttons, cart drawer. Theme Check can't see the rendered page.
 - [ ] Logo and favicon uploaded in the theme editor (files are in `brief/`, not in Git).
 - [ ] Quiz scope: questions, concerns, product mapping (if a device finder is wanted).
 - [ ] Legal wording for clinical and warranty claims.
@@ -63,6 +73,8 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-12 | Untouched Dawn 16.2.0, no config | 202 files; 35,006 errors (all MatchingTranslations, 41 locale files); 27 warnings |
 | 2026-12-12 | Untouched Dawn 16.2.0, with `.theme-check.yml` (baseline) | 202 files; 0 errors; 27 warnings (19 UnusedDocParam, 2 VariableName, 2 UnusedAssign, 2 UndefinedObject, 1 OrphanedSnippet, 1 LiquidComplexity), all in Dawn's own files |
 | 2026-12-14 | `assets/pmd-tokens.css` added | 0 errors; 27 warnings (baseline unchanged; none in the tokens file) |
+| 2026-12-14 | `theme.liquid` wired to tokens | 0 errors; 26 warnings (Dawn's `UndefinedObject 'scheme_classes'` in theme.liquid gone) |
+| 2026-12-14 | Snippet + `password.liquid` + `gift_card.liquid` | 0 errors; 25 warnings (password.liquid's `scheme_classes` warning gone); all remaining are in Dawn's own files |
 
 ## Glossary
 
