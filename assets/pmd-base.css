@@ -1,0 +1,203 @@
+/* ==========================================================================
+   PMD Beauty: base layer over Dawn's base.css
+   Loaded right after base.css; same selectors, later in the cascade, so these
+   rules win without !important. Values come from pmd-tokens.css only.
+   Sections: 1 motion · 2 per-scheme colours · 3 links · 4 type · 5 small text
+             6 layout · 7 focus ring
+   ========================================================================== */
+
+/* ---------- 1. Motion: Dawn's timings mapped to PMD tokens ----------
+   Dawn's components and scroll reveals read these names. Pointing them at the
+   tokens gives brand timing, and they drop to 0 automatically with
+   prefers-reduced-motion or the Reduce motion switch. */
+:root {
+  --duration-short: var(--duration-fast);
+  --duration-default: var(--duration-base);
+  --duration-announcement-bar: var(--duration-base);
+  --duration-medium: var(--duration-base);
+  --duration-long: var(--duration-slow);
+  --duration-extra-long: var(--duration-slow);
+  --duration-extra-longer: var(--duration-slow);
+  --ease-out-slow: var(--ease-out);
+}
+
+/* ---------- 2. Per-scheme colours for secondary text and focus ----------
+   Secondary text (captions, subtitles) uses a listed pair in every scheme:
+   #6B6B6B on white (5.33) and grey (4.76); charcoal on the pink band, where
+   #6B6B6B would fail (3.75); white on dark. */
+:root,
+.color-scheme-1,
+.color-scheme-2 {
+  --color-text-secondary: var(--rgb-text-medium);
+}
+
+.color-scheme-3 {
+  --color-text-secondary: var(--rgb-text-strongest);
+}
+
+.color-scheme-4 {
+  --color-text-secondary: var(--rgb-base);
+  /* White ring with a charcoal gap on the dark scheme (brand guide §7) */
+  --focus-ring: var(--focus-ring-inverse);
+  --focus-halo: 0 0 0 var(--focus-offset) var(--color-text-strongest);
+}
+
+/* ---------- 3. Links: full-strength magenta, never faded ---------- */
+:root {
+  --alpha-link: 1;
+}
+
+/* ---------- 4. Type: brand scale, no tracking except labels ---------- */
+.text-body {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  letter-spacing: normal;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+.h0,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5 {
+  letter-spacing: normal;
+}
+
+/* H1 and H2 share the section-heading size (mockup .t-h1, .t-h2) */
+h1,
+.h1,
+h2,
+.h2 {
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+h3,
+.h3 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+h4,
+.h4 {
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+}
+
+h5,
+.h5,
+h6,
+.h6 {
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+h6,
+.h6,
+blockquote,
+.subtitle {
+  color: rgb(var(--color-text-secondary));
+}
+
+/* Dawn's three largest heading sizes become the display style:
+   Playfair Display, regular weight (brand guide §4) */
+.h0,
+.hxl,
+.hxxl {
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* ---------- 5. Small text: 14px floor (brand guide §4) ---------- */
+.caption,
+.caption-with-letter-spacing,
+.customer .field input:-webkit-autofill ~ label,
+.badge,
+.button--tertiary,
+.quantity__rules,
+.cart-count-bubble {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  letter-spacing: normal;
+}
+
+/* Uppercase labels keep their tracking, from the token */
+.caption-with-letter-spacing,
+.caption-with-letter-spacing--medium,
+.caption-with-letter-spacing--large {
+  letter-spacing: var(--tracking-label);
+}
+
+.caption-with-letter-spacing--medium,
+.caption-with-letter-spacing--large,
+.caption-large,
+.customer .field input,
+.customer select,
+.field__input,
+.form__label,
+.select__select {
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.caption-large,
+.customer .field input,
+.customer select,
+.field__input,
+.form__label,
+.select__select {
+  letter-spacing: normal;
+}
+
+/* ---------- 6. Layout: brand gutters (21px mobile, 34px from 900px) ---------- */
+.page-width {
+  padding-inline: var(--gutter);
+}
+
+/* ---------- 7. Focus ring: 2px solid, 2px gap (brand guide §7) ----------
+   Dawn's variables feed every default focus state. Its inset, offset and
+   button variants hard-code a 50% ring, so they are restated here. */
+:root {
+  --focused-base-outline: var(--focus-ring);
+  --focused-base-outline-offset: var(--focus-offset);
+  --focused-base-box-shadow: var(--focus-halo);
+}
+
+/* Re-resolve inside the dark scheme so it picks up the inverse ring */
+.color-scheme-4 {
+  --focused-base-outline: var(--focus-ring);
+  --focused-base-box-shadow: var(--focus-halo);
+}
+
+.focus-inset:focus-visible,
+.focused.focus-inset {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-offset) * -1);
+  box-shadow: none;
+}
+
+.focus-offset:focus-visible,
+.focus-offset.focused,
+.button:focus-visible,
+.button.focused,
+.shopify-payment-button__button--unbranded:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+.field__input:focus-visible,
+.select__select:focus-visible,
+.customer .field input:focus-visible,
+.customer select:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

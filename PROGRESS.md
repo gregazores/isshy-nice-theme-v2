@@ -6,7 +6,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
 - **Last session:** 2026-12-14
-- **Next step:** preview the dev theme (`shopify theme dev`) to confirm the settings change set, then Phase 1 base CSS: heading sizes and letter-spacing in `base.css`, page gutters (21/34px), brand shadows on cards, contrast check of Dawn's opacity-faded text, focus ring, media radius (check mockups).
+- **Next step:** preview the dev theme (`shopify theme dev`): Tab through the home page to see the focus ring; check headings, gutters and Lato. Then Phase 1 components, starting with buttons (magenta sweep, 48px height) and cards (brand shadow, media radius), and the ~29 small font sizes and faded-text rules left in 15 component stylesheets.
 
 ## Done
 
@@ -27,6 +27,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-14 | Layouts and gift card wired to the snippet; cart is always the drawer; hover-effect class removed | `layout/theme.liquid`, `layout/password.liquid`, `templates/gift_card.liquid` |
 | 2026-12-14 | Settings lock-down applied: trimmed global settings (Colors = info only; Typography = 2 font pickers, Lato / Playfair Display); theme renamed IsshyNice 1.0.0; settings data cleaned | `config/settings_schema.json`, `config/settings_data.json`, `locales/en.default.schema.json` |
 | 2026-12-14 | 35 section colour scheme settings turned into 4-option dropdowns (same IDs and values); homepage banner `scheme-3` remapped to `scheme-1` | 31 `sections/*.liquid`, `templates/index.json` |
+| 2026-12-14 | Base CSS layer over Dawn: motion timings mapped to tokens, secondary-text colour per scheme, full-strength links, brand type scale (H1 = H2 size; Dawn's large headings = Playfair display), 14px text floor, 21/34px gutters, brand focus ring (white on Dark). New token `--tracking-display` | `assets/pmd-base.css`, `assets/pmd-tokens.css`, `layout/theme.liquid`, `layout/password.liquid` |
 | 2026-12-14 | 156 references to removed global settings replaced by fixed `pmd_*` values (one commented block per file); sale and sold-out badge colours from the mockup | 28 section and snippet files, `snippets/pmd-head-styles.liquid` |
 
 ## Decisions
@@ -47,7 +48,9 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-14: Fonts in code. The body picker drives body text and H2–H4 (bold); the second picker (`type_header_font`) drives `--font-display`, the hero headline only. Weight, style and scale are fixed (400/700, normal, 1). Only the body font is preloaded; the hero will preload the display font where it renders.
 - 2026-12-14: Removed global settings are replaced in Dawn's code by a commented `{%- liquid %}` block of `pmd_*` values at the top of each affected file (after `{% enddoc %}` in snippets), keeping Dawn's code otherwise unchanged until each component is rebuilt. Values: page width 1280 (= `--container`; Liquid can't read CSS variables), cards in Dawn's "card" style on White, badges top left, logo width = aspect ratio × 32 (32px high), cart = drawer, vendor hidden, Dawn borders/shadows 0. Liquid `#` comments must sit on their own line.
 - 2026-12-14: Theme renamed IsshyNice 1.0.0 (`theme_info` and settings preset). Admin strings use US English to match the brand guide.
-- 2026-12-14: Dawn's own borders and shadows are set to 0 in the snippet; PMD component CSS adds the brand shadows in the base CSS step. Space between sections is 0 because each section carries `--section-pad`.
+- 2026-12-14: Base styles live in `assets/pmd-base.css`, loaded right after Dawn's `base.css` and overriding it with the same selectors (no `!important`). Dawn's `base.css` stays as shipped, for readable diffs and easy comparison with future Dawn releases. Measured cost: the overridden Dawn rules are 938 bytes gzipped (base.css is 13,519 gzipped). See backlog for merging before launch.
+- 2026-12-14: Secondary text uses `--color-text-secondary` per scheme (#6B6B6B on White/Grey, charcoal on Pink band, white on Dark), replacing Dawn's opacity-faded text, which isn't on the contrast list (e.g. `.subtitle` was ~4.2:1 on the pink band). Dawn's 50% focus ring (~2.9:1) is replaced by the brand ring.
+- 2026-12-14: Dawn's own borders and shadows are set to 0 in the snippet; PMD component CSS adds the brand shadows in the components step. Space between sections is 0 because each section carries `--section-pad`.
 - 2026-12-14: Fonts. Deliberate exception to the brand guide: the two font families are editable in global settings only, via Shopify's font library pickers (body and heading: Lato; display: Playfair Display). Sizes, weights and line heights stay locked in tokens. The pickers get PMD labels in step 3.
 - 2026-12-14: Section and block settings offer choices only, never free numbers. Padding and heading size from token steps; buttons by style (primary, secondary, light), never colour; text as rich text; images with an alt-text setting; `max_blocks` and `enabled_on` limit placement.
 
@@ -69,7 +72,13 @@ Read at the start of every session; update at the end. Sources and rules are in 
 
 ## Backlog (app-free build)
 
-- Nothing logged yet. Features that would need an app go here with their native alternative.
+Features that would need an app go here with their native alternative.
+
+- No app needs logged yet.
+
+### Technical backlog
+
+- Before launch (performance phase): consider merging `assets/pmd-base.css` into `base.css` and deleting the Dawn rules it overrides (saves ~938 bytes gzipped on first visit).
 
 ## Theme check results
 
@@ -81,6 +90,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-14 | `theme.liquid` wired to tokens | 0 errors; 26 warnings (Dawn's `UndefinedObject 'scheme_classes'` in theme.liquid gone) |
 | 2026-12-14 | Snippet + `password.liquid` + `gift_card.liquid` | 0 errors; 25 warnings (password.liquid's `scheme_classes` warning gone); all remaining are in Dawn's own files |
 | 2026-12-14 | Settings change set (47 files) | 0 errors; 25 warnings (unchanged). Also: 0 remaining references to removed settings, 0 `color_scheme` setting types, all 17 JSON files and 47 section schemas parse |
+| 2026-12-14 | Base CSS layer (`pmd-base.css` + 3 small edits) | 0 errors; 25 warnings (unchanged). `pmd-base.css`: no raw hex, px, rem or ms values outside comments; every `var(--…)` it uses exists |
 
 ## Glossary
 

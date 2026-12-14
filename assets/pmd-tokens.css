@@ -94,7 +94,8 @@
   --leading-ui: 1.4;
   --leading-small: 1.5;
 
-  --tracking-label: 0.08em;  /* Uppercase eyebrows and labels only */
+  --tracking-display: -0.01em; /* Playfair display headline only (mockup .t-display) */
+  --tracking-label: 0.08em;    /* Uppercase eyebrows and labels only */
   --measure: 68ch;           /* 60-75 characters per line */
 
   /* ---------- Spacing: base 8, x1.618 per step ---------- */
