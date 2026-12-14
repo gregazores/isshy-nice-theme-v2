@@ -5,8 +5,8 @@ Read at the start of every session; update at the end. Sources and rules are in 
 ## Current status
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
-- **Last session:** 2026-12-12
-- **Next step:** the first theme file: design tokens (from `docs/BRAND_GUIDE.md` and `brief/pmd-mockups/pmd-mockups/css/tokens.css`).
+- **Last session:** 2026-12-14
+- **Next step:** step 2 of the settings plan: rewire Dawn's CSS variables in `layout/theme.liquid` (then `password.liquid`, `gift_card.liquid`) to read the tokens. Load `pmd-tokens.css` before Dawn's inline style block; redefine `--font-body` / `--font-display` from the font pickers.
 
 ## Done
 
@@ -21,6 +21,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-12 | Progress log started | `PROGRESS.md` |
 | 2026-12-12 | Pushed `main` to GitHub (remote `origin`) | — |
 | 2026-12-12 | Theme Check config: Shopify's recommended checks, MatchingTranslations off | `.theme-check.yml` |
+| 2026-12-14 | Design tokens (not loaded yet; wired in step 2) | `assets/pmd-tokens.css` |
 
 ## Decisions
 
@@ -30,6 +31,11 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-12: No `.shopifyignore`. Shopify CLI only uploads theme folders, so docs and briefs never reach Shopify. Revisit `config/settings_data.json` before launch.
 - 2026-12-12: Developer runs Git add, commit and push in VS Code; Claude suggests the message and verifies afterwards.
 - 2026-12-12: MatchingTranslations is off in `.theme-check.yml`. Dawn ships ~40 partly translated language files, which produced 35,006 errors on the untouched base and would add ~40 per new English string. TranslationKeyExists stays on. Turn the check back on for specific languages if they are ever maintained.
+- 2026-12-14: Settings lock-down. The marketing team edits content in the theme editor; design lives in code (tokens). Global settings kept: logo, favicon, colour schemes, reveal on scroll, font pickers, brand information, social links, search, currency code, cart note, cart drawer collection, customer account menu. Everything else (typography scales, layout, buttons, pills, inputs, cards, containers, media, pop-ups, drawers, badges, logo width, cart type) is removed and fixed by tokens.
+- 2026-12-14: Build order for the lock-down: (1) tokens, (2) rewire Dawn's variables in `layout/theme.liquid` to the tokens, (3) new `settings_schema.json` and clean `settings_data.json` together, (4) fix leftover `settings.*` references (~490 across 43 files at baseline). Removing settings first would blank Dawn's CSS variables.
+- 2026-12-14: Colour schemes. Shopify's native scheme picker stays (31 Dawn sections need it), offering four named schemes: White, Grey, Pink band, Dark. The theme applies token colours by scheme ID and ignores the stored hex values; unknown schemes fall back to White. Contrast can't be broken from the editor.
+- 2026-12-14: Fonts. Deliberate exception to the brand guide: the two font families are editable in global settings only, via Shopify's font library pickers (body and heading: Lato; display: Playfair Display). Sizes, weights and line heights stay locked in tokens. The pickers get PMD labels in step 3.
+- 2026-12-14: Section and block settings offer choices only, never free numbers. Padding and heading size from token steps; buttons by style (primary, secondary, light), never colour; text as rich text; images with an alt-text setting; `max_blocks` and `enabled_on` limit placement.
 
 ## Needs you
 
@@ -56,6 +62,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | --- | --- | --- |
 | 2026-12-12 | Untouched Dawn 16.2.0, no config | 202 files; 35,006 errors (all MatchingTranslations, 41 locale files); 27 warnings |
 | 2026-12-12 | Untouched Dawn 16.2.0, with `.theme-check.yml` (baseline) | 202 files; 0 errors; 27 warnings (19 UnusedDocParam, 2 VariableName, 2 UnusedAssign, 2 UndefinedObject, 1 OrphanedSnippet, 1 LiquidComplexity), all in Dawn's own files |
+| 2026-12-14 | `assets/pmd-tokens.css` added | 0 errors; 27 warnings (baseline unchanged; none in the tokens file) |
 
 ## Glossary
 

@@ -1,0 +1,179 @@
+/* ==========================================================================
+   PMD Beauty: design tokens
+   Single source of truth for colour, type, spacing, layout, shape, focus,
+   motion and layers. Values match docs/BRAND_GUIDE.md and
+   brief/pmd-mockups/pmd-mockups/css/tokens.css; the brand guide has final say.
+
+   Rules
+   - Every other file uses these variables. No new hex values, font sizes or
+     spacing values anywhere else. Need a new value? Change it here, and in
+     the brand guide, first.
+   - Loaded in layout/theme.liquid before base.css. Dawn's own variables
+     (--page-width, --buttons-radius, ...) are mapped to these there.
+   - Fonts come from Shopify's font library via the two font pickers;
+     @font-face is output in layout/theme.liquid.
+   - Breakpoints (CSS variables can't be used in media queries, so they are
+     written as numbers): 600px, 900px, 1200px. Mobile first.
+   ========================================================================== */
+
+:root {
+  /* ---------- Colour: brand ---------- */
+  --color-brand-pink: #FF007F;       /* Logo, icons, stars, bars; text only >= 24px (19px bold) on white/#F2F2F2 */
+  --color-accent: #F7CED8;           /* Soft pink. Fills only: bands, secondary buttons, tiles. Never text, icon or border */
+  --color-accent-alt: #D6006D;       /* Magenta: links, sale prices, eyebrows, active nav, hover fill (5.15:1 on white) */
+  --color-accent-alt-deep: #A8005A;  /* Magenta text on the soft pink band (5.25:1); pressed buttons */
+
+  /* ---------- Colour: neutrals ---------- */
+  --color-text-strongest: #333333;   /* Headings, labels, primary buttons, announcement bar */
+  --color-text-strong: #4D4D4D;      /* Body text */
+  --color-text-medium: #6B6B6B;      /* Captions, struck-through prices, helper text */
+  --color-border-control: #8C8C8C;   /* Input, checkbox and control borders; empty stars (3.36:1) */
+  --color-border-subtle: #B3B3B3;    /* Decorative dividers only. Never text or control borders */
+  --color-base-subtle: #E1E1E1;      /* Card fills, separators, sold-out badge */
+  --color-base-lighter: #F2F2F2;     /* Alternating section background (scheme 2) */
+  --color-base: #FFFFFF;             /* Page background (scheme 1) */
+
+  /* ---------- Colour: feedback (text always on its own tint) ---------- */
+  --color-success: #1A6D42;  --color-success-bg: #C8E6C9;   /* 4.72:1 */
+  --color-info: #1F5FA8;     --color-info-bg: #BBDEFB;      /* 4.59:1 */
+  --color-alert: #A2221B;    --color-alert-bg: #F8BBD0;     /* 4.68:1 */
+  --color-warning: #8A5700;  --color-warning-bg: #FFE0B2;   /* 4.81:1 */
+
+  /* ---------- Colour: rating ---------- */
+  --color-rating: var(--color-brand-pink);           /* Filled stars */
+  --color-rating-empty: var(--color-border-control); /* Empty stars */
+
+  /* ---------- Colour: overlays ---------- */
+  --color-scrim-light: rgba(255, 255, 255, 0.94);  /* Behind dark text over photos */
+  --color-scrim-dark: rgba(51, 51, 51, 0.88);      /* Behind white text over photos */
+  --color-overlay: rgba(51, 51, 51, 0.55);         /* Dimmed page behind drawers and dialogs */
+
+  /* ---------- Typography ---------- */
+  /* Fallbacks only. The families come from Theme settings > Typography
+     (font pickers, defaults Lato and Playfair Display) and are redefined in
+     layout/theme.liquid, which loads after this file. */
+  --font-body: "Lato", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  /* Fluid sizes: mobile value at a 390px viewport, desktop value at 1440px.
+     rem-based so they follow the browser's text-size setting. */
+  --text-display: clamp(2.375rem, 1.8643rem + 2.0952vw, 3.75rem);    /* 38 -> 60 */
+  --text-h2:      clamp(2rem, 1.6518rem + 1.4286vw, 2.9375rem);      /* 32 -> 47 */
+  --text-h3:      clamp(1.625rem, 1.3696rem + 1.0476vw, 2.3125rem);  /* 26 -> 37 */
+  --text-h4:      clamp(1.4375rem, 1.2982rem + 0.5714vw, 1.8125rem); /* 23 -> 29 */
+  --text-lead:    clamp(1.25rem, 1.1804rem + 0.2857vw, 1.4375rem);   /* 20 -> 23 */
+  --text-body:    1.125rem;  /* 18 */
+  --text-ui:      1rem;      /* 16 */
+  --text-small:   0.875rem;  /* 14: legal, captions, review dates only. Nothing smaller */
+
+  --leading-display: 1.1;
+  --leading-h2: 1.15;
+  --leading-h3: 1.2;
+  --leading-h4: 1.25;
+  --leading-lead: 1.5;
+  --leading-body: 1.6;
+  --leading-ui: 1.4;
+  --leading-small: 1.5;
+
+  --tracking-label: 0.08em;  /* Uppercase eyebrows and labels only */
+  --measure: 68ch;           /* 60-75 characters per line */
+
+  /* ---------- Spacing: base 8, x1.618 per step ---------- */
+  --space-1: 0.5rem;     /*   8 */
+  --space-2: 0.8125rem;  /*  13 */
+  --space-3: 1.3125rem;  /*  21 */
+  --space-4: 2.125rem;   /*  34 */
+  --space-5: 3.4375rem;  /*  55 */
+  --space-6: 5.5625rem;  /*  89 */
+  --space-7: 9rem;       /* 144 */
+
+  --gutter: var(--space-3);                                            /* 21 mobile, 34 desktop */
+  --section-pad: clamp(var(--space-5), 2.4rem + 3vw, var(--space-6));  /* 55 -> 89 */
+  --hero-pad: clamp(var(--space-5), 1rem + 8vw, var(--space-7));       /* 55 -> 144 */
+  --grid-gap: var(--space-3);                                          /* 21 mobile, 34 desktop */
+
+  /* ---------- Layout ---------- */
+  --container: 80rem;          /* 1280 */
+  --reading: 45rem;            /* 720 */
+  --sidebar: 27.8125rem;       /* 445: 720 : 445 = 1.618 : 1 */
+  --split-major: 1.618fr;
+  --split-minor: 1fr;
+  --ratio-banner: 1.618 / 1;
+  --ratio-banner-mobile: 4 / 5;
+  --ratio-product: 1 / 1;
+  --ratio-portrait: 1 / 1.618;
+  --ratio-collection: 4 / 5;
+  --ratio-article: 2.618 / 1;
+  --header-h: 56px;
+  --announcement-h: 44px;
+  --target-min: 44px;          /* WCAG 2.2 target size floor for this theme */
+
+  /* ---------- Shape and depth ---------- */
+  --radius-s: 8px;
+  --radius-m: 13px;
+  --radius-l: 21px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 21px rgba(51, 51, 51, 0.08);
+  --shadow-card-hover: 0 13px 34px rgba(51, 51, 51, 0.14);
+  --shadow-header: 0 8px 21px rgba(51, 51, 51, 0.08);
+  --shadow-drawer: -13px 0 34px rgba(51, 51, 51, 0.14);
+  --border-control: 1px solid var(--color-border-control);
+  --border-subtle: 1px solid var(--color-border-subtle);
+
+  /* ---------- Focus ---------- */
+  --focus-ring: 2px solid var(--color-text-strongest);
+  --focus-ring-inverse: 2px solid var(--color-base);   /* On dark grounds (scheme 4) */
+  --focus-offset: 2px;
+  --focus-halo: 0 0 0 2px var(--color-base);           /* Paints the white gap between element and ring */
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 200ms;          /* Menu open delay, small state changes */
+  --duration-base: 350ms;          /* Hover, drawers, tabs, accordions */
+  --duration-slow: 900ms;          /* Section reveals, add to cart, progress fills */
+  --duration-page: 450ms;          /* Page transitions */
+  --duration-hero: 1400ms;         /* Hero settle, once */
+  --duration-count: 1400ms;        /* Stat count-up */
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);  /* Every transition */
+  --reveal-distance: 55px;         /* Rise on reveal (space-5) */
+  --stagger: 120ms;                /* Delay between grid children */
+  --lift: -8px;                    /* Card and tile lift on hover */
+  --nudge: 8px;                    /* Arrow nudge on hover */
+  --zoom: 1.08;                    /* Image zoom inside tiles on hover */
+  --drop: 13px;                    /* Menus and panels drop in from */
+  --marquee-duration: 40s;
+
+  /* ---------- Layers ---------- */
+  --z-header: 50;
+  --z-menu: 60;
+  --z-overlay: 90;
+  --z-drawer: 100;
+  --z-toast: 110;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --gutter: var(--space-4);    /* 34 */
+    --grid-gap: var(--space-4);  /* 34 */
+    --header-h: 64px;
+  }
+}
+
+/* Reduced motion: the OS setting, or the footer "Reduce motion" switch
+   (sets data-motion="reduce" on <html>). Every effect becomes an instant
+   state change. The two blocks must stay identical. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms;
+    --duration-page: 0ms; --duration-hero: 0ms; --duration-count: 0ms;
+    --reveal-distance: 0px; --stagger: 0ms; --lift: 0px; --nudge: 0px;
+    --zoom: 1; --drop: 0px; --marquee-duration: 0s;
+  }
+}
+:root[data-motion="reduce"] {
+  --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms;
+  --duration-page: 0ms; --duration-hero: 0ms; --duration-count: 0ms;
+  --reveal-distance: 0px; --stagger: 0ms; --lift: 0px; --nudge: 0px;
+  --zoom: 1; --drop: 0px; --marquee-duration: 0s;
+}
