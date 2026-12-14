@@ -1,3 +1,8 @@
+{%- liquid
+  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # = --container in pmd-tokens.css
+  assign pmd_page_width = 1280
+-%}
 {{ 'video-section.css' | asset_url | stylesheet_tag }}
 {{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
 
@@ -33,7 +38,7 @@
   {% if section.settings.full_width -%}
     100vw
   {%- else -%}
-    (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 }}px, (min-width: 750px)
+    (min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 100 }}px, (min-width: 750px)
     calc(100vw - 10rem), 100vw
   {%- endif %}
 {%- endcapture -%}
@@ -216,9 +221,15 @@
       "default": false
     },
     {
-      "type": "color_scheme",
+      "type": "select",
       "id": "color_scheme",
       "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
       "default": "scheme-1"
     },
     {

@@ -6,7 +6,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
 - **Last session:** 2026-12-14
-- **Next step:** steps 3 and 4 of the settings plan, as one change set (preview all files first): new `config/settings_schema.json` (colour scheme group replaced by an information block), cleaned `config/settings_data.json` (font pickers to `lato_n4` / `playfair_display_n4`; old scheme values remapped), labels and info text in `locales/en.default.schema.json`, the 35 `color_scheme` settings (31 sections + 4 global) turned into `select` dropdowns with the same IDs and values, and the 156 remaining references to removed global settings in 28 section and snippet files (largest group: `settings.page_width` in image `sizes`).
+- **Next step:** preview the dev theme (`shopify theme dev`) to confirm the settings change set, then Phase 1 base CSS: heading sizes and letter-spacing in `base.css`, page gutters (21/34px), brand shadows on cards, contrast check of Dawn's opacity-faded text, focus ring, media radius (check mockups).
 
 ## Done
 
@@ -25,6 +25,9 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-14 | Tokens converted to Dawn's 10px rem base; RGB channel tokens added for Dawn's `rgb(var(--x))` colours (same pixel values and colours) | `assets/pmd-tokens.css` |
 | 2026-12-14 | Shared head snippet: tokens link, font pickers, four fixed colour schemes, Dawn variable map, body-font preload | `snippets/pmd-head-styles.liquid` |
 | 2026-12-14 | Layouts and gift card wired to the snippet; cart is always the drawer; hover-effect class removed | `layout/theme.liquid`, `layout/password.liquid`, `templates/gift_card.liquid` |
+| 2026-12-14 | Settings lock-down applied: trimmed global settings (Colors = info only; Typography = 2 font pickers, Lato / Playfair Display); theme renamed IsshyNice 1.0.0; settings data cleaned | `config/settings_schema.json`, `config/settings_data.json`, `locales/en.default.schema.json` |
+| 2026-12-14 | 35 section colour scheme settings turned into 4-option dropdowns (same IDs and values); homepage banner `scheme-3` remapped to `scheme-1` | 31 `sections/*.liquid`, `templates/index.json` |
+| 2026-12-14 | 156 references to removed global settings replaced by fixed `pmd_*` values (one commented block per file); sale and sold-out badge colours from the mockup | 28 section and snippet files, `snippets/pmd-head-styles.liquid` |
 
 ## Decisions
 
@@ -42,6 +45,8 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-14: rem = 10px. Dawn's `html { font-size: 62.5% }` stays and the tokens are written for it (1.8rem = 18px). Switching to a 16px base would break every rem value in Dawn's CSS.
 - 2026-12-14: One shared head snippet (`pmd-head-styles`) for `theme.liquid`, `password.liquid` and `gift_card.liquid`, instead of three copies of the style block. Each layout keeps only what differs (html/body rules, gift card's four extra variables).
 - 2026-12-14: Fonts in code. The body picker drives body text and H2–H4 (bold); the second picker (`type_header_font`) drives `--font-display`, the hero headline only. Weight, style and scale are fixed (400/700, normal, 1). Only the body font is preloaded; the hero will preload the display font where it renders.
+- 2026-12-14: Removed global settings are replaced in Dawn's code by a commented `{%- liquid %}` block of `pmd_*` values at the top of each affected file (after `{% enddoc %}` in snippets), keeping Dawn's code otherwise unchanged until each component is rebuilt. Values: page width 1280 (= `--container`; Liquid can't read CSS variables), cards in Dawn's "card" style on White, badges top left, logo width = aspect ratio × 32 (32px high), cart = drawer, vendor hidden, Dawn borders/shadows 0. Liquid `#` comments must sit on their own line.
+- 2026-12-14: Theme renamed IsshyNice 1.0.0 (`theme_info` and settings preset). Admin strings use US English to match the brand guide.
 - 2026-12-14: Dawn's own borders and shadows are set to 0 in the snippet; PMD component CSS adds the brand shadows in the base CSS step. Space between sections is 0 because each section carries `--section-pad`.
 - 2026-12-14: Fonts. Deliberate exception to the brand guide: the two font families are editable in global settings only, via Shopify's font library pickers (body and heading: Lato; display: Playfair Display). Sizes, weights and line heights stay locked in tokens. The pickers get PMD labels in step 3.
 - 2026-12-14: Section and block settings offer choices only, never free numbers. Padding and heading size from token steps; buttons by style (primary, secondary, light), never colour; text as rich text; images with an alt-text setting; `max_blocks` and `enabled_on` limit placement.
@@ -75,6 +80,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-14 | `assets/pmd-tokens.css` added | 0 errors; 27 warnings (baseline unchanged; none in the tokens file) |
 | 2026-12-14 | `theme.liquid` wired to tokens | 0 errors; 26 warnings (Dawn's `UndefinedObject 'scheme_classes'` in theme.liquid gone) |
 | 2026-12-14 | Snippet + `password.liquid` + `gift_card.liquid` | 0 errors; 25 warnings (password.liquid's `scheme_classes` warning gone); all remaining are in Dawn's own files |
+| 2026-12-14 | Settings change set (47 files) | 0 errors; 25 warnings (unchanged). Also: 0 remaining references to removed settings, 0 `color_scheme` setting types, all 17 JSON files and 47 section schemas parse |
 
 ## Glossary
 

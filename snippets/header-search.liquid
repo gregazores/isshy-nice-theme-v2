@@ -6,6 +6,10 @@
   @example
   {% render 'header-search', input_id: 'Search-In-Modal' %}
 {% enddoc %}
+{%- liquid
+  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  assign pmd_inputs_shadow_vertical_offset = 0
+-%}
 
 <details-modal class="header__search">
   <details>
@@ -31,7 +35,7 @@
     >
       <div class="modal-overlay"></div>
       <div
-        class="search-modal__content{% if settings.inputs_shadow_vertical_offset != 0 and settings.inputs_shadow_vertical_offset < 0 %} search-modal__content-top{% else %} search-modal__content-bottom{% endif %}"
+        class="search-modal__content{% if pmd_inputs_shadow_vertical_offset != 0 and pmd_inputs_shadow_vertical_offset < 0 %} search-modal__content-top{% else %} search-modal__content-bottom{% endif %}"
         tabindex="-1"
       >
         {%- if settings.predictive_search_enabled -%}

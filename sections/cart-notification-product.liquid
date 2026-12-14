@@ -1,3 +1,8 @@
+{%- liquid
+  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # PMD is the only brand
+  assign pmd_show_vendor = false
+-%}
 {%- if cart != empty -%}
   {%- for item in cart.items -%}
     <div id="cart-notification-product-{{ item.key }}" class="cart-item">
@@ -13,7 +18,7 @@
         </div>
       {%- endif -%}
       <div>
-        {%- if settings.show_vendor -%}
+        {%- if pmd_show_vendor -%}
           <p class="caption-with-letter-spacing light">{{ item.product.vendor }}</p>
         {%- endif -%}
         <div class="cart-notification-product__title">

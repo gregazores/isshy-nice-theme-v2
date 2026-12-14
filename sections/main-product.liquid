@@ -1,3 +1,11 @@
+{%- liquid
+  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # mockup: white card, radius 13, shadow
+  assign pmd_card_style = 'card'
+  assign pmd_inputs_shadow_vertical_offset = 0
+  # = --container in pmd-tokens.css
+  assign pmd_page_width = 1280
+-%}
 <product-info
   id="MainProduct-{{ section.id }}"
   class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}"
@@ -79,7 +87,7 @@
         <div class="grid__item product__media-wrapper">
           {% render 'product-media-gallery', variant_images: variant_images %}
         </div>
-        <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        <div class="product__info-wrapper grid__item{% if pmd_page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
           <section
             id="ProductInfo-{{ section.id }}"
             class="product__info-container{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
@@ -231,7 +239,7 @@
                 {%- when 'quantity_selector' -%}
                   <div
                     id="Quantity-Form-{{ section.id }}"
-                    class="product-form__input product-form__quantity{% if settings.inputs_shadow_vertical_offset != 0 and settings.inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
+                    class="product-form__input product-form__quantity{% if pmd_inputs_shadow_vertical_offset != 0 and pmd_inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
                     {{ block.shopify_attributes }}
                   >
                     {%- assign cart_qty = cart
@@ -584,7 +592,7 @@
                               {%- for i in (1..number_of_slides) -%}
                                 <div
                                   id="Slide-{{ block.id }}-{{ forloop.index }}"
-                                  class="complementary-slide complementary-slide--{{ settings.card_style }} grid__item slider__slide slideshow__slide"
+                                  class="complementary-slide complementary-slide--{{ pmd_card_style }} grid__item slider__slide slideshow__slide"
                                   tabindex="-1"
                                   role="group"
                                   {% if number_of_slides > 1 %}
@@ -2158,9 +2166,15 @@
       "label": "t:sections.main-product.settings.enable_sticky_info.label"
     },
     {
-      "type": "color_scheme",
+      "type": "select",
       "id": "color_scheme",
       "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
       "default": "scheme-1"
     },
     {

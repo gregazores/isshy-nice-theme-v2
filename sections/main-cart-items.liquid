@@ -1,3 +1,10 @@
+{%- liquid
+  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # brand guide: cart is always the drawer
+  assign pmd_cart_type = 'drawer'
+  # PMD is the only brand
+  assign pmd_show_vendor = false
+-%}
 {{ 'component-cart.css' | asset_url | stylesheet_tag }}
 {{ 'component-cart-items.css' | asset_url | stylesheet_tag }}
 {{ 'component-totals.css' | asset_url | stylesheet_tag }}
@@ -19,7 +26,7 @@
   }
 {%- endstyle -%}
 
-{%- unless settings.cart_type == 'drawer' -%}
+{%- unless pmd_cart_type == 'drawer' -%}
   <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
 {%- endunless -%}
 
@@ -107,7 +114,7 @@
                     </td>
 
                     <td class="cart-item__details">
-                      {%- if settings.show_vendor -%}
+                      {%- if pmd_show_vendor -%}
                         <p class="caption-with-letter-spacing">{{ item.product.vendor }}</p>
                       {%- endif -%}
 
@@ -471,9 +478,15 @@
   "name": "t:sections.main-cart-items.name",
   "settings": [
     {
-      "type": "color_scheme",
+      "type": "select",
       "id": "color_scheme",
       "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
       "default": "scheme-1"
     },
     {

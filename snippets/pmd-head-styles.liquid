@@ -109,6 +109,20 @@
     background-color: rgb(var(--color-background));
   }
 
+  /* Badges (mockup components.css): sale = magenta with white text (5.15:1),
+     sold out = light grey with body grey text (6.46:1) */
+  .pmd-badge--sale {
+    --color-badge-background: var(--rgb-accent-alt);
+    --color-badge-foreground: var(--rgb-base);
+    --color-badge-border: var(--rgb-accent-alt);
+  }
+
+  .pmd-badge--sold-out {
+    --color-badge-background: var(--rgb-base-subtle);
+    --color-badge-foreground: var(--rgb-text-strong);
+    --color-badge-border: var(--rgb-base-subtle);
+  }
+
   :root {
     /* Fonts: families from the two pickers; weights, sizes and line
        heights from the tokens. H2-H4 use the body family in bold;

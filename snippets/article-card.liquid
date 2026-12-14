@@ -16,6 +16,16 @@
   @example
   {% render 'article-card', article: article, blog: blog, media_aspect_ratio: article.image.aspect_ratio, show_image: true, show_date: true %}
 {% enddoc %}
+{%- liquid
+  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # mockup: badges top left
+  assign pmd_badge_position = 'top left'
+  # White
+  assign pmd_blog_card_color_scheme = 'scheme-1'
+  assign pmd_blog_card_style = 'card'
+  # = --container in pmd-tokens.css
+  assign pmd_page_width = 1280
+-%}
 
 {%- if article and article != empty -%}
   {%- liquid
@@ -29,16 +39,16 @@
     <div
       class="
         card article-card
-        card--{{ settings.blog_card_style }}
+        card--{{ pmd_blog_card_style }}
         {% if media_height and media_height != 'adapt' %} article-card__image--{{ media_height }}{% endif %}
         {% if article.image and show_image %} card--media{% else %} card--text{% endif %}
-        {% if settings.blog_card_style == 'card' %} color-{{ settings.blog_card_color_scheme }} gradient{% endif %}
-        {% if settings.blog_card_style == 'card' and media_height == nil and article.image == empty or show_image == false %} ratio{% endif %}
+        {% if pmd_blog_card_style == 'card' %} color-{{ pmd_blog_card_color_scheme }} gradient{% endif %}
+        {% if pmd_blog_card_style == 'card' and media_height == nil and article.image == empty or show_image == false %} ratio{% endif %}
       "
       style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
     >
       <div
-        class="card__inner {% if settings.blog_card_style == 'standard' %} color-{{ settings.blog_card_color_scheme }} gradient{% endif %}{% if article.image and show_image or settings.blog_card_style == 'standard' %} ratio{% endif %}"
+        class="card__inner {% if pmd_blog_card_style == 'standard' %} color-{{ pmd_blog_card_color_scheme }} gradient{% endif %}{% if article.image and show_image or pmd_blog_card_style == 'standard' %} ratio{% endif %}"
         style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
       >
         {%- if show_image == true and article.image -%}
@@ -61,7 +71,7 @@
                   {{ article.image.src | image_url }} {{ article.image.src.width }}w
                 "
                 src="{{ article.image.src | image_url: width: 533 }}"
-                sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)"
+                sizes="(min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)"
                 alt="{{ article.image.src.alt | escape }}"
                 class="motion-reduce"
                 {% unless lazy_load == false %}
@@ -107,8 +117,8 @@
             {%- endif -%}
           </div>
           {%- if show_badge -%}
-            <div class="card__badge {{ settings.badge_position }}">
-              <span class="badge color-{{ settings.color_schemes | first }}">{{ 'blogs.article.blog' | t }}</span>
+            <div class="card__badge {{ pmd_badge_position }}">
+              <span class="badge color-scheme-1">{{ 'blogs.article.blog' | t }}</span>
             </div>
           {%- endif -%}
         </div>
@@ -146,8 +156,8 @@
           {%- endif -%}
         </div>
         {%- if show_badge -%}
-          <div class="card__badge {{ settings.badge_position }}">
-            <span class="badge color-{{ settings.color_schemes | first }}">{{ 'blogs.article.blog' | t }}</span>
+          <div class="card__badge {{ pmd_badge_position }}">
+            <span class="badge color-scheme-1">{{ 'blogs.article.blog' | t }}</span>
           </div>
         {%- endif -%}
       </div>

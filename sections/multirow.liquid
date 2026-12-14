@@ -1,3 +1,13 @@
+{%- liquid
+  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  assign pmd_media_border_opacity = 0
+  assign pmd_media_border_thickness = 0
+  # = --container in pmd-tokens.css
+  assign pmd_page_width = 1280
+  assign pmd_text_boxes_border_opacity = 0
+  assign pmd_text_boxes_border_thickness = 0
+  assign pmd_text_boxes_shadow_opacity = 0
+-%}
 {{ 'component-image-with-text.css' | asset_url | stylesheet_tag }}
 
 {%- style -%}
@@ -25,11 +35,11 @@
     assign no_content_background = true
   endif
 
-  if settings.text_boxes_shadow_opacity == 0 and settings.text_boxes_border_thickness == 0 or settings.text_boxes_border_opacity == 0
+  if pmd_text_boxes_shadow_opacity == 0 and pmd_text_boxes_border_thickness == 0 or pmd_text_boxes_border_opacity == 0
     assign no_content_styles = true
   endif
 
-  if settings.text_boxes_border_thickness > 0 and settings.text_boxes_border_opacity > 0 and settings.media_border_thickness > 0 and settings.media_border_opacity > 0
+  if pmd_text_boxes_border_thickness > 0 and pmd_text_boxes_border_opacity > 0 and pmd_media_border_thickness > 0 and pmd_media_border_opacity > 0
     assign borders_class = ' collapse-borders'
   endif
 
@@ -59,7 +69,7 @@
             >
               {%- if block.settings.image != blank -%}
                 {%- capture sizes -%}
-                  (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px,
+                  (min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 100 | divided_by: 2 }}px,
                   (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)
                 {%- endcapture -%}
                 {{
@@ -316,15 +326,27 @@
       "content": "t:sections.multirow.settings.header_3.content"
     },
     {
-      "type": "color_scheme",
+      "type": "select",
       "id": "section_color_scheme",
       "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
       "default": "scheme-1"
     },
     {
-      "type": "color_scheme",
+      "type": "select",
       "id": "row_color_scheme",
       "label": "t:sections.multirow.settings.container_color_scheme.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
       "default": "scheme-1"
     },
     {

@@ -144,6 +144,12 @@
         },
         "shadow": {
           "label": "Shadow"
+        },
+        "header__schemes": {
+          "content": "Color schemes"
+        },
+        "paragraph__schemes": {
+          "content": "Colors are fixed by the PMD brand guide and can't be changed here. Each section offers four schemes: White (default), Grey (alternate with White down the page), Pink band (brand moments only; at most one per page, never next to another pink band) and Dark (announcement bar only)."
         }
       }
     },
@@ -197,7 +203,8 @@
       "name": "Typography",
       "settings": {
         "type_header_font": {
-          "label": "Font"
+          "label": "Display font",
+          "info": "Hero headlines only. Default: Playfair Display."
         },
         "heading_scale": {
           "label": "Scale"
@@ -209,10 +216,14 @@
           "content": "Body"
         },
         "type_body_font": {
-          "label": "Font"
+          "label": "Body and heading font",
+          "info": "Body text and headings H2–H4. Default: Lato."
         },
         "body_scale": {
           "label": "Scale"
+        },
+        "paragraph__fonts": {
+          "content": "Only the font family can change here. Sizes, weights and line spacing are fixed by the PMD brand guide."
         }
       }
     },
@@ -411,7 +422,19 @@
       "spacing": "Spacing",
       "colors": {
         "label": "Color scheme",
-        "has_cards_info": "To change the card color scheme, update your theme settings."
+        "has_cards_info": "To change the card color scheme, update your theme settings.",
+        "options__1": {
+          "label": "White"
+        },
+        "options__2": {
+          "label": "Grey"
+        },
+        "options__3": {
+          "label": "Pink band"
+        },
+        "options__4": {
+          "label": "Dark"
+        }
       },
       "heading_size": {
         "label": "Heading size",
