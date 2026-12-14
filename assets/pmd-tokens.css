@@ -12,6 +12,9 @@
      (--page-width, --buttons-radius, ...) are mapped to these there.
    - Fonts come from Shopify's font library via the two font pickers;
      @font-face is output in layout/theme.liquid.
+   - rem here = 10px. Dawn sets html { font-size: 62.5% } in theme.liquid,
+     so 1.8rem = 18px at the default browser size, and still scales with
+     the browser's text-size setting.
    - Breakpoints (CSS variables can't be used in media queries, so they are
      written as numbers): 600px, 900px, 1200px. Mobile first.
    ========================================================================== */
@@ -48,6 +51,20 @@
   --color-scrim-dark: rgba(51, 51, 51, 0.88);      /* Behind white text over photos */
   --color-overlay: rgba(51, 51, 51, 0.55);         /* Dimmed page behind drawers and dialogs */
 
+  /* ---------- Colour: RGB channels for Dawn ----------
+     Dawn writes colours as rgb(var(--color-x)), so it needs "R, G, B".
+     Same colours as the hex tokens above; keep the two in step. */
+  --rgb-base: 255, 255, 255;            /* #FFFFFF */
+  --rgb-base-lighter: 242, 242, 242;    /* #F2F2F2 */
+  --rgb-base-subtle: 225, 225, 225;     /* #E1E1E1 */
+  --rgb-accent: 247, 206, 216;          /* #F7CED8 */
+  --rgb-accent-alt: 214, 0, 109;        /* #D6006D */
+  --rgb-accent-alt-deep: 168, 0, 90;    /* #A8005A */
+  --rgb-text-strongest: 51, 51, 51;     /* #333333 */
+  --rgb-text-strong: 77, 77, 77;        /* #4D4D4D */
+  --rgb-text-medium: 107, 107, 107;     /* #6B6B6B */
+  --rgb-border-control: 140, 140, 140;  /* #8C8C8C */
+
   /* ---------- Typography ---------- */
   /* Fallbacks only. The families come from Theme settings > Typography
      (font pickers, defaults Lato and Playfair Display) and are redefined in
@@ -59,14 +76,14 @@
 
   /* Fluid sizes: mobile value at a 390px viewport, desktop value at 1440px.
      rem-based so they follow the browser's text-size setting. */
-  --text-display: clamp(2.375rem, 1.8643rem + 2.0952vw, 3.75rem);    /* 38 -> 60 */
-  --text-h2:      clamp(2rem, 1.6518rem + 1.4286vw, 2.9375rem);      /* 32 -> 47 */
-  --text-h3:      clamp(1.625rem, 1.3696rem + 1.0476vw, 2.3125rem);  /* 26 -> 37 */
-  --text-h4:      clamp(1.4375rem, 1.2982rem + 0.5714vw, 1.8125rem); /* 23 -> 29 */
-  --text-lead:    clamp(1.25rem, 1.1804rem + 0.2857vw, 1.4375rem);   /* 20 -> 23 */
-  --text-body:    1.125rem;  /* 18 */
-  --text-ui:      1rem;      /* 16 */
-  --text-small:   0.875rem;  /* 14: legal, captions, review dates only. Nothing smaller */
+  --text-display: clamp(3.8rem, 2.9829rem + 2.0952vw, 6rem);       /* 38 -> 60 */
+  --text-h2:      clamp(3.2rem, 2.6429rem + 1.4286vw, 4.7rem);     /* 32 -> 47 */
+  --text-h3:      clamp(2.6rem, 2.1914rem + 1.0476vw, 3.7rem);     /* 26 -> 37 */
+  --text-h4:      clamp(2.3rem, 2.0771rem + 0.5714vw, 2.9rem);     /* 23 -> 29 */
+  --text-lead:    clamp(2rem, 1.8886rem + 0.2857vw, 2.3rem);       /* 20 -> 23 */
+  --text-body:    1.8rem;  /* 18 */
+  --text-ui:      1.6rem;  /* 16 */
+  --text-small:   1.4rem;  /* 14: legal, captions, review dates only. Nothing smaller */
 
   --leading-display: 1.1;
   --leading-h2: 1.15;
@@ -81,23 +98,23 @@
   --measure: 68ch;           /* 60-75 characters per line */
 
   /* ---------- Spacing: base 8, x1.618 per step ---------- */
-  --space-1: 0.5rem;     /*   8 */
-  --space-2: 0.8125rem;  /*  13 */
-  --space-3: 1.3125rem;  /*  21 */
-  --space-4: 2.125rem;   /*  34 */
-  --space-5: 3.4375rem;  /*  55 */
-  --space-6: 5.5625rem;  /*  89 */
-  --space-7: 9rem;       /* 144 */
+  --space-1: 0.8rem;   /*   8 */
+  --space-2: 1.3rem;   /*  13 */
+  --space-3: 2.1rem;   /*  21 */
+  --space-4: 3.4rem;   /*  34 */
+  --space-5: 5.5rem;   /*  55 */
+  --space-6: 8.9rem;   /*  89 */
+  --space-7: 14.4rem;  /* 144 */
 
   --gutter: var(--space-3);                                            /* 21 mobile, 34 desktop */
-  --section-pad: clamp(var(--space-5), 2.4rem + 3vw, var(--space-6));  /* 55 -> 89 */
-  --hero-pad: clamp(var(--space-5), 1rem + 8vw, var(--space-7));       /* 55 -> 144 */
+  --section-pad: clamp(var(--space-5), 3.84rem + 3vw, var(--space-6));  /* 55 -> 89 */
+  --hero-pad: clamp(var(--space-5), 1.6rem + 8vw, var(--space-7));      /* 55 -> 144 */
   --grid-gap: var(--space-3);                                          /* 21 mobile, 34 desktop */
 
   /* ---------- Layout ---------- */
-  --container: 80rem;          /* 1280 */
-  --reading: 45rem;            /* 720 */
-  --sidebar: 27.8125rem;       /* 445: 720 : 445 = 1.618 : 1 */
+  --container: 128rem;         /* 1280 */
+  --reading: 72rem;            /* 720 */
+  --sidebar: 44.5rem;          /* 445: 720 : 445 = 1.618 : 1 */
   --split-major: 1.618fr;
   --split-minor: 1fr;
   --ratio-banner: 1.618 / 1;
