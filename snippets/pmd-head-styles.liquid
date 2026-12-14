@@ -1,0 +1,251 @@
+{% doc %}
+  PMD head styles, shared by every layout (theme, password, gift card).
+  Loads the design tokens, the fonts from the two font pickers, the four
+  fixed colour schemes, and maps Dawn's CSS variables to the tokens.
+  Render in <head>, after content_for_header and before base.css.
+
+  @example
+  {% render 'pmd-head-styles' %}
+{% enddoc %}
+
+{%- comment -%}
+  PMD design tokens. Loaded before the inline style block below, so the
+  font families set there (from the font pickers) override the fallbacks
+  in the tokens file.
+{%- endcomment -%}
+{{ 'pmd-tokens.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
+  assign body_font_italic = settings.type_body_font | font_modify: 'style', 'italic'
+  assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
+%}
+
+{% style %}
+  {{ settings.type_body_font | font_face: font_display: 'swap' }}
+  {{ body_font_bold | font_face: font_display: 'swap' }}
+  {{ body_font_italic | font_face: font_display: 'swap' }}
+  {{ body_font_bold_italic | font_face: font_display: 'swap' }}
+  {{ settings.type_header_font | font_face: font_display: 'swap' }}
+
+  {% comment %}
+    Colour schemes, fixed in code; not editable in the theme editor.
+    Sections choose one by name from a dropdown:
+      scheme-1 White · scheme-2 Grey · scheme-3 Pink band · scheme-4 Dark
+    Every pair is on the brand guide's passing contrast list.
+  {% endcomment %}
+  :root,
+  .color-scheme-1 {
+    --color-background: var(--rgb-base);
+    --gradient-background: rgb(var(--rgb-base));
+    --color-foreground: var(--rgb-text-strongest);
+    --color-body-text: var(--rgb-text-strong);
+    --color-background-contrast: var(--rgb-border-control);
+    --color-button: var(--rgb-text-strongest);
+    --color-button-text: var(--rgb-base);
+    --color-secondary-button: var(--rgb-accent);
+    --color-secondary-button-text: var(--rgb-text-strongest);
+    --color-link: var(--rgb-accent-alt);
+  }
+
+  .color-scheme-2 {
+    --color-background: var(--rgb-base-lighter);
+    --gradient-background: rgb(var(--rgb-base-lighter));
+    --color-foreground: var(--rgb-text-strongest);
+    --color-body-text: var(--rgb-text-strong);
+    --color-background-contrast: var(--rgb-border-control);
+    --color-button: var(--rgb-text-strongest);
+    --color-button-text: var(--rgb-base);
+    --color-secondary-button: var(--rgb-accent);
+    --color-secondary-button-text: var(--rgb-text-strongest);
+    --color-link: var(--rgb-accent-alt);
+  }
+
+  .color-scheme-3 {
+    --color-background: var(--rgb-accent);
+    --gradient-background: rgb(var(--rgb-accent));
+    --color-foreground: var(--rgb-text-strongest);
+    --color-body-text: var(--rgb-text-strongest);
+    --color-background-contrast: var(--rgb-text-medium);
+    --color-button: var(--rgb-text-strongest);
+    --color-button-text: var(--rgb-base);
+    --color-secondary-button: var(--rgb-base);
+    --color-secondary-button-text: var(--rgb-text-strongest);
+    --color-link: var(--rgb-accent-alt-deep);
+  }
+
+  .color-scheme-4 {
+    --color-background: var(--rgb-text-strongest);
+    --gradient-background: rgb(var(--rgb-text-strongest));
+    --color-foreground: var(--rgb-base);
+    --color-body-text: var(--rgb-base);
+    --color-background-contrast: var(--rgb-border-control);
+    --color-button: var(--rgb-base);
+    --color-button-text: var(--rgb-text-strongest);
+    --color-secondary-button: var(--rgb-accent);
+    --color-secondary-button-text: var(--rgb-text-strongest);
+    --color-link: var(--rgb-base);
+  }
+
+  /* Shared by every scheme: derived from the values above */
+  :root,
+  .color-scheme-1,
+  .color-scheme-2,
+  .color-scheme-3,
+  .color-scheme-4 {
+    --color-shadow: var(--rgb-text-strongest);
+    --color-badge-foreground: var(--color-foreground);
+    --color-badge-background: var(--color-background);
+    --color-badge-border: var(--color-foreground);
+    --payment-terms-background-color: rgb(var(--color-background));
+  }
+
+  body,
+  .color-scheme-1,
+  .color-scheme-2,
+  .color-scheme-3,
+  .color-scheme-4 {
+    color: rgb(var(--color-body-text));
+    background-color: rgb(var(--color-background));
+  }
+
+  :root {
+    /* Fonts: families from the two pickers; weights, sizes and line
+       heights from the tokens. H2-H4 use the body family in bold;
+       the display font is for the hero headline only. */
+    --font-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    --font-display: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+
+    --font-body-family: var(--font-body);
+    --font-body-style: normal;
+    --font-body-weight: var(--weight-regular);
+    --font-body-weight-bold: var(--weight-bold);
+    --font-heading-family: var(--font-body);
+    --font-heading-style: normal;
+    --font-heading-weight: var(--weight-bold);
+    --font-body-scale: 1;
+    --font-heading-scale: 1;
+
+    /* Layout */
+    --page-width: var(--container);
+    --page-width-margin: 0rem;
+    --spacing-sections-desktop: 0px;
+    --spacing-sections-mobile: 0px;
+    --grid-desktop-vertical-spacing: var(--space-4);
+    --grid-desktop-horizontal-spacing: var(--space-4);
+    --grid-mobile-vertical-spacing: var(--space-3);
+    --grid-mobile-horizontal-spacing: var(--space-3);
+
+    /* Shape. Radii from the tokens. Dawn's own borders and shadows are
+       switched off (0); PMD component CSS adds the brand shadows
+       (--shadow-card etc.) in the base CSS step. */
+    --media-padding: 0px;
+    --media-border-opacity: 0;
+    --media-border-width: 0px;
+    --media-radius: 0px;
+    --media-shadow-opacity: 0;
+    --media-shadow-horizontal-offset: 0px;
+    --media-shadow-vertical-offset: 0px;
+    --media-shadow-blur-radius: 0px;
+    --media-shadow-visible: 0;
+
+    --product-card-image-padding: 0rem;
+    --product-card-corner-radius: var(--radius-m);
+    --product-card-text-alignment: left;
+    --product-card-border-width: 0rem;
+    --product-card-border-opacity: 0;
+    --product-card-shadow-opacity: 0;
+    --product-card-shadow-visible: 0;
+    --product-card-shadow-horizontal-offset: 0rem;
+    --product-card-shadow-vertical-offset: 0rem;
+    --product-card-shadow-blur-radius: 0rem;
+
+    --collection-card-image-padding: 0rem;
+    --collection-card-corner-radius: var(--radius-m);
+    --collection-card-text-alignment: left;
+    --collection-card-border-width: 0rem;
+    --collection-card-border-opacity: 0;
+    --collection-card-shadow-opacity: 0;
+    --collection-card-shadow-visible: 0;
+    --collection-card-shadow-horizontal-offset: 0rem;
+    --collection-card-shadow-vertical-offset: 0rem;
+    --collection-card-shadow-blur-radius: 0rem;
+
+    --blog-card-image-padding: 0rem;
+    --blog-card-corner-radius: var(--radius-m);
+    --blog-card-text-alignment: left;
+    --blog-card-border-width: 0rem;
+    --blog-card-border-opacity: 0;
+    --blog-card-shadow-opacity: 0;
+    --blog-card-shadow-visible: 0;
+    --blog-card-shadow-horizontal-offset: 0rem;
+    --blog-card-shadow-vertical-offset: 0rem;
+    --blog-card-shadow-blur-radius: 0rem;
+
+    --badge-corner-radius: var(--radius-pill);
+
+    --popup-border-width: 0px;
+    --popup-border-opacity: 0;
+    --popup-corner-radius: var(--radius-m);
+    --popup-shadow-opacity: 0;
+    --popup-shadow-horizontal-offset: 0px;
+    --popup-shadow-vertical-offset: 0px;
+    --popup-shadow-blur-radius: 0px;
+
+    --drawer-border-width: 0px;
+    --drawer-border-opacity: 0;
+    --drawer-shadow-opacity: 0;
+    --drawer-shadow-horizontal-offset: 0px;
+    --drawer-shadow-vertical-offset: 0px;
+    --drawer-shadow-blur-radius: 0px;
+
+    --text-boxes-border-opacity: 0;
+    --text-boxes-border-width: 0px;
+    --text-boxes-radius: var(--radius-m);
+    --text-boxes-shadow-opacity: 0;
+    --text-boxes-shadow-visible: 0;
+    --text-boxes-shadow-horizontal-offset: 0px;
+    --text-boxes-shadow-vertical-offset: 0px;
+    --text-boxes-shadow-blur-radius: 0px;
+
+    /* Controls: pills with a 1px border (as --border-control) */
+    --buttons-radius: var(--radius-pill);
+    --buttons-radius-outset: calc(var(--radius-pill) + 1px);
+    --buttons-border-width: 1px;
+    --buttons-border-opacity: 1;
+    --buttons-shadow-opacity: 0;
+    --buttons-shadow-visible: 0;
+    --buttons-shadow-horizontal-offset: 0px;
+    --buttons-shadow-vertical-offset: 0px;
+    --buttons-shadow-blur-radius: 0px;
+    --buttons-border-offset: 0.3px;
+
+    --inputs-radius: var(--radius-pill);
+    --inputs-border-width: 1px;
+    --inputs-border-opacity: 1;
+    --inputs-shadow-opacity: 0;
+    --inputs-shadow-horizontal-offset: 0px;
+    --inputs-margin-offset: 0px;
+    --inputs-shadow-vertical-offset: 0px;
+    --inputs-shadow-blur-radius: 0px;
+    --inputs-radius-outset: calc(var(--radius-pill) + 1px);
+
+    --variant-pills-radius: var(--radius-pill);
+    --variant-pills-border-width: 1px;
+    --variant-pills-border-opacity: 1;
+    --variant-pills-shadow-opacity: 0;
+    --variant-pills-shadow-horizontal-offset: 0px;
+    --variant-pills-shadow-vertical-offset: 0px;
+    --variant-pills-shadow-blur-radius: 0px;
+  }
+{% endstyle %}
+
+{%- comment -%}
+  Preload the body font only. The display font is used by the hero alone,
+  so the hero section will preload it where it renders.
+{%- endcomment -%}
+{%- unless settings.type_body_font.system? -%}
+  {% comment %}theme-check-disable AssetPreload{% endcomment %}
+  <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
+  {% comment %}theme-check-enable AssetPreload{% endcomment %}
+{%- endunless -%}
