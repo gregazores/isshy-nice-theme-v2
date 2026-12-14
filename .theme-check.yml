@@ -1,0 +1,13 @@
+# Theme Check settings for the PMD Beauty theme.
+# Read automatically by `shopify theme check` and the Shopify Liquid VS Code extension.
+
+# Start from Shopify's recommended set of checks (the same set used with no config).
+extends: theme-check:recommended
+
+# Compares every language file against English and reports each missing key.
+# Off because Dawn ships ~40 partly translated language files (filled in by
+# Shopify's admin language editor), so each new English string would add ~40 errors
+# and hide real problems. TranslationKeyExists stays on, so a missing English key
+# used in Liquid is still caught. Decided 2026-12-12; see PROGRESS.md.
+MatchingTranslations:
+  enabled: false
