@@ -6,8 +6,9 @@ Read at the start of every session; update at the end. Sources and rules are in 
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
 - **Last session:** 2026-12-16
-- **Next step:** header, part 1 "main bar" (draft not started; the developer says "start main bar"). Proposed order, one part at a time: (1) main bar, `sections/header.liquid`: one sticky bar, logo left, menu centre, search/account/cart right, hides on scroll down and returns on scroll up, shadow after 8px; (2) announcement bar; (3) mega menus; (4) mobile drill-down drawer; (5) search panel (final style for the compact search field). Then footer, then cart drawer. Also proposed, not yet confirmed: remove the country and language selectors from the header (US only; both are on in `sections/header-group.json`). Design reference: `brief/pmd-mockups/pmd-mockups/index.html`.
-- **Still to check in the preview:** focus rings on the stepper, header search and search page; form fields on the contact and product pages; newsletter field; price filter; add to cart and the "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
+- **Next step:** header, part 2 "announcement bar". Header order, one part at a time: (1) main bar, done; (2) announcement bar; (3) mega menus; (4) mobile drill-down drawer; (5) search panel (final style for the compact search field). Then footer, then cart drawer. Design reference: `brief/pmd-mockups/pmd-mockups/index.html`.
+- **Checked in the preview by the developer (2026-12-16):** focus rings, contact form, add to cart.
+- **Still to check in the preview:** main bar (logo from Brand settings, account pop-up, hide and return on scroll, cart count after add to cart); newsletter field; price filter; "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
 
 ## Done
 
@@ -37,6 +38,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-16 | Text cleanup: 72 one-line swaps (small sizes to the 14px token, faded text to full-strength scheme colours), plus floating field labels, cart count pill and other `base.css` overrides | 22 Dawn stylesheets, `assets/pmd-base.css` (section 5) |
 | 2026-12-16 | Form fields: label above the field, white 48px pill with the control-grey border in every scheme, focus and error states, tinted error and success messages, matching selects and steppers. New token `--input-h`. Two Dawn bugs fixed on the password page (label not linked in other languages, missing error icon) | `assets/pmd-base.css` (section 9), `assets/pmd-tokens.css`, `assets/icon-error.svg`, `assets/icon-success.svg`, `snippets/header-search.liquid`, `snippets/country-localization.liquid`, `snippets/share-button.liquid`, `sections/main-password-header.liquid` |
 | 2026-12-16 | Focus ring fix: stepper ring follows the pill; buttons inside fields (minus, plus, arrow, search, clear) get a round ring inside the button. Also fixed: clear and search buttons overlapping on the search page, search icons invisible on Dark | `assets/pmd-base.css` (section 9) |
+| 2026-12-16 | Header main bar: logo left, menu centre, search, account and cart right; 56/64px; hides on scroll down, returns on scroll up, shadow after 8px; mockup outline icons. New token `--logo-h` | new `assets/pmd-header.css`, `sections/header.liquid`, `sections/header-group.json`, `assets/pmd-tokens.css`, `locales/en.default.schema.json`, `assets/component-search.css`, 5 icons (`icon-cart`, `icon-cart-empty`, `icon-account`, `icon-search`, `icon-hamburger`) |
 
 ## Decisions
 
@@ -67,6 +69,9 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-16: Product badges. Sale and Sold out are automatic and come first; Best seller, New and Award winner come from the product tags `badge-best-seller`, `badge-new`, `badge-award` (lowercase). Two at most. Quick add keeps the labels "Add to cart" and "Choose options" instead of the mockup's "Quick add", because they say which one opens a pop-up.
 - 2026-12-16: Text colours and sizes in Dawn's component and section stylesheets are edited in place (values only, same selectors), because those files load after `pmd-base.css`. `base.css` stays as shipped. Supporting text uses `--color-text-secondary`; links and controls use the full foreground colour. Fades on disabled, loading and image states are kept.
 - 2026-12-16: Form labels are moved above the field with CSS (`order: -1`), so Dawn's form HTML stays as shipped. The border is on the input, not on the `.field` wrapper. Fields with no room above (header search, country search, share link) have the class `field--inline` and keep Dawn's floating label.
+- 2026-12-16: Header settings are menu, sticky behaviour, show search, and White or Grey background. Country and language selectors, logo position, menu type, spacing, separator line and the app block slot are removed from the header.
+- 2026-12-16: Header logo = Theme settings > Logo, falling back to the admin's Brand settings (`shop.brand.logo`).
+- 2026-12-16: The full menu shows from 1200px, as in the mockup (Dawn: 990px). The account icon stays in the bar on mobile until the mobile drawer has an account link (part 4).
 
 ## Needs you
 
@@ -75,7 +80,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - [ ] Search Console Core Web Vitals; GA4 bounce rate, top landing pages, device split.
 - [ ] Dev store content that mirrors production: products, collections, pages, blogs, menus.
 - [ ] Preview the dev theme (`shopify theme dev`) after the settings change set: brand colours, Lato at 18px, pill buttons, cart drawer. Theme Check can't see the rendered page.
-- [ ] Logo and favicon uploaded in the theme editor (files are in `brief/`, not in Git).
+- [ ] Favicon uploaded in the theme editor (files are in `brief/`, not in Git). The logo is uploaded in the admin's Brand settings.
 - [ ] Main menu in Shopify admin, before the mega menu step: Shop, Best Sellers, Bundle & Save, Learn, About Us, Blog, with their sub-links (exact list in the mockup).
 - [ ] Quiz scope: questions, concerns, product mapping (if a device finder is wanted).
 - [ ] Legal wording for clinical and warranty claims.
@@ -107,6 +112,9 @@ Features that would need an app go here with their native alternative.
 - Newsletter section: separate "Sign up" button beside the field, as in the mockup; the arrow stays inside the field for now.
 - Contact form: the phone field's pattern `[0-9\-]*` rejects spaces, `+` and parentheses.
 - Cart page: the order note box has a square bottom-right corner (Dawn's, for the drag handle).
+- Password page and gift card still read only `settings.logo`; add the Brand settings fallback.
+- Home page: the header logo is wrapped in the `<h1>` (Dawn); remove it when the hero has its own H1.
+- `snippets/header-mega-menu.liquid` and `snippets/cart-notification.liquid` are no longer used; delete or replace them with the mega menu and cart drawer steps.
 
 ## Theme check results
 
@@ -126,6 +134,7 @@ Features that would need an app go here with their native alternative.
 | 2026-12-16 | Text cleanup (23 files) | 0 errors; 25 warnings (unchanged). No text under 14px left in component and section stylesheets, except the gift card page |
 | 2026-12-16 | Form fields (8 files) | 0 errors; 25 warnings (unchanged) |
 | 2026-12-16 | Focus ring fix (`pmd-base.css`) | 0 errors; 25 warnings (unchanged) |
+| 2026-12-16 | Header main bar (11 files) | 0 errors; 28 warnings (25 before): 2 unused Dawn snippets and 2 unused drawer parameters added, 1 old warning gone |
 
 ## Glossary
 

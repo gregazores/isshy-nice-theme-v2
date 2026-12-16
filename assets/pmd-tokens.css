@@ -126,6 +126,7 @@
   --ratio-collection: 4 / 5;
   --ratio-article: 2.618 / 1;
   --header-h: 56px;
+  --logo-h: 24px;              /* Header logo: 24 mobile, 32 from 1200px */
   --announcement-h: 44px;
   --target-min: 44px;          /* WCAG 2.2 target size floor for this theme */
   --button-h: 48px;            /* Default button height (mockup .btn) */
@@ -178,6 +179,12 @@
     --gutter: var(--space-4);    /* 34 */
     --grid-gap: var(--space-4);  /* 34 */
     --header-h: 64px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --logo-h: 32px;
   }
 }
 

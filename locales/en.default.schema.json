@@ -1162,6 +1162,9 @@
             "label": "Drawer"
           }
         },
+        "show_search": {
+          "label": "Show search"
+        },
         "show_line_separator": {
           "label": "Separator line"
         },
