@@ -14,25 +14,126 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
-        "announcement-bar-0": {
+        "announcement_3CNyPx": {
           "type": "announcement",
           "settings": {
-            "text": "Welcome to our store",
+            "image": "shopify://shop_images/Offer_Drawer_Special_Gift_SMAS_Mist_77e185ce-97d3-4c57-9bb0-233b92971bc5.webp",
+            "image_alt": "",
+            "link": ""
+          }
+        },
+        "announcement_KRR3U6": {
+          "type": "announcement",
+          "settings": {
+            "image": "shopify://shop_images/Offer_Drawer_Special_Gift_SMAS_Mist_77e185ce-97d3-4c57-9bb0-233b92971bc5.webp",
+            "image_alt": "",
+            "link": ""
+          }
+        },
+        "announcement_UjwAaQ": {
+          "type": "announcement",
+          "settings": {
+            "image": "shopify://shop_images/Offer_Drawer_Special_Gift_SMAS_Mist_77e185ce-97d3-4c57-9bb0-233b92971bc5.webp",
+            "image_alt": "",
+            "link": ""
+          }
+        },
+        "announcement_dPT7z7": {
+          "type": "announcement",
+          "settings": {
+            "image": "shopify://shop_images/Offer_Drawer_Special_Gift_SMAS_Mist_77e185ce-97d3-4c57-9bb0-233b92971bc5.webp",
+            "image_alt": "",
+            "link": ""
+          }
+        },
+        "announcement_KtEFAf": {
+          "type": "announcement",
+          "settings": {
+            "image": "shopify://shop_images/Offer_Drawer_Special_Gift_SMAS_Mist_77e185ce-97d3-4c57-9bb0-233b92971bc5.webp",
+            "image_alt": "",
+            "link": ""
+          }
+        },
+        "announcement_DgwP4G": {
+          "type": "announcement",
+          "settings": {
+            "image": "shopify://shop_images/Offer_Drawer_Special_Gift_SMAS_Mist_77e185ce-97d3-4c57-9bb0-233b92971bc5.webp",
+            "image_alt": "",
+            "link": ""
+          }
+        },
+        "announcement_nCbpBe": {
+          "type": "announcement",
+          "settings": {
+            "image": "shopify://shop_images/Offer_Drawer_Special_Gift_SMAS_Mist_77e185ce-97d3-4c57-9bb0-233b92971bc5.webp",
+            "image_alt": "",
+            "link": ""
+          }
+        },
+        "announcement_bHECLe": {
+          "type": "announcement",
+          "settings": {
+            "image": "shopify://shop_images/Offer_Drawer_Special_Gift_SMAS_Mist_77e185ce-97d3-4c57-9bb0-233b92971bc5.webp",
+            "image_alt": "",
             "link": ""
           }
         }
       },
       "block_order": [
-        "announcement-bar-0"
+        "announcement_3CNyPx",
+        "announcement_KRR3U6",
+        "announcement_UjwAaQ",
+        "announcement_dPT7z7",
+        "announcement_KtEFAf",
+        "announcement_DgwP4G",
+        "announcement_nCbpBe",
+        "announcement_bHECLe"
       ],
       "settings": {
-        "auto_rotate": false,
-        "change_slides_speed": 5,
-        "color_scheme": "scheme-1",
-        "show_line_separator": true,
-        "show_social": false,
-        "enable_country_selector": false,
-        "enable_language_selector": false
+        "text": "Stocking Stuffers | 25% off sitewide with code HOLIDAY",
+        "text_alignment": "center",
+        "hide_drawer": false,
+        "drawer_text": "See Offers",
+        "drawer_title": "Today's Offers",
+        "drawer_disclaimer": "<p>Discounts exclude extended warranties, gift cards, and subscriptions. Coupons cannot be combined.</p>"
+      }
+    },
+    "announcement-messages": {
+      "type": "announcement-messages",
+      "blocks": {
+        "message-1": {
+          "type": "announcement",
+          "settings": {
+            "text": "Free US shipping over $75 | <strong>Stocking Stuffers: 25% off sitewide with code HOLIDAY</strong>",
+            "link_label": "See offers",
+            "link": "/collections/all"
+          }
+        },
+        "message-2": {
+          "type": "announcement",
+          "settings": {
+            "text": "Sign up and unlock <strong>30% off your first order</strong>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "message-3": {
+          "type": "announcement",
+          "settings": {
+            "text": "<strong>HSA/FSA eligible</strong> on selected devices",
+            "link_label": "Shop eligible devices",
+            "link": "/collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "message-1",
+        "message-2",
+        "message-3"
+      ],
+      "disabled": true,
+      "settings": {
+        "auto_rotate": false
       }
     },
     "header": {
@@ -47,6 +148,7 @@
   },
   "order": [
     "announcement-bar",
+    "announcement-messages",
     "header"
   ]
 }

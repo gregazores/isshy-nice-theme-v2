@@ -1,0 +1,291 @@
+/* ==========================================================================
+   PMD Beauty: announcement bar and offers drawer
+   Loaded by sections/announcement-bar.liquid only. Values come from
+   pmd-tokens.css; colours and focus rings from the colour schemes.
+   Sections: 1 bar · 2 strip on phones · 3 drawer · 4 drawer motion
+   ========================================================================== */
+
+/* ---------- 1. Bar above the header ---------- */
+.announcement {
+  display: block;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.announcement__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--space-1);
+  min-height: var(--announcement-h);
+  text-align: center;
+}
+
+.announcement__inner--left {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.announcement__inner--right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.announcement__text {
+  margin: 0;
+  color: rgb(var(--color-foreground));
+}
+
+.announcement__open,
+.announcement__strip,
+.offers__close {
+  border: 0;
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  cursor: pointer;
+}
+
+.announcement__open {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-s);
+  background: transparent;
+  font-weight: var(--weight-bold);
+}
+
+/* A thin line at rest; on hover or focus a thicker one draws in from the left,
+   as on the menu links */
+.announcement__open::before,
+.announcement__open::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-1);
+  bottom: var(--space-1);
+  border-bottom: var(--buttons-border-width) solid currentColor;
+}
+
+.announcement__open::after {
+  border-bottom-width: var(--focus-offset);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.announcement__open:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .announcement__open:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.announcement .icon {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Arrow: down when the drawer is closed, turns to point up while it is open */
+.announcement__open .icon {
+  transform: rotate(90deg);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.announcement:has(.offers[open]) .announcement__open .icon {
+  transform: rotate(270deg);
+}
+
+/* ---------- 2. Strip fixed to the bottom of the screen, phones only ---------- */
+.announcement__strip {
+  display: none;
+}
+
+@media screen and (max-width: 599px) {
+  .announcement--has-drawer .announcement__bar {
+    display: none;
+  }
+
+  /* Under the header, so the open mobile menu covers it */
+  .announcement__strip {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: calc(var(--z-header) - 1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--space-1) var(--gutter);
+    line-height: var(--leading-ui);
+    text-align: left;
+  }
+
+  .announcement__strip-content {
+    display: grid;
+  }
+
+  .announcement__strip-title {
+    font-weight: var(--weight-bold);
+    text-decoration: underline;
+    text-underline-offset: calc(var(--space-1) / 2);
+  }
+
+  /* The drawer opens upwards from the strip, so this arrow starts pointing up */
+  .announcement__strip .icon {
+    transform: rotate(-90deg);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .announcement:has(.offers[open]) .announcement__strip .icon {
+    transform: rotate(90deg);
+  }
+
+  /* The strip never covers the footer or a focused control */
+  body:has(.announcement__strip) {
+    padding-bottom: var(--announcement-strip-h, var(--announcement-h));
+  }
+
+  html:has(.announcement__strip) {
+    scroll-padding-bottom: calc(var(--announcement-strip-h, var(--announcement-h)) + var(--space-1));
+  }
+}
+
+/* ---------- 3. Drawer ---------- */
+.offers {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  border: 0;
+}
+
+.offers::backdrop {
+  background-color: var(--color-overlay);
+}
+
+.offers__header {
+  display: grid;
+  grid-template-columns: var(--target-min) 1fr var(--target-min);
+  align-items: center;
+  padding-inline: var(--space-1);
+}
+
+.offers__title {
+  grid-column: 2;
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  text-align: center;
+}
+
+.offers__close {
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .offers__close:hover {
+    box-shadow: inset 0 0 0 var(--buttons-border-width) currentColor;
+  }
+}
+
+/* One row of images, 200px high; scrolls sideways when they don't fit */
+.offers__scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.offers__list {
+  display: flex;
+  gap: var(--space-2);
+  width: max-content;
+  margin: 0 auto;
+  padding: var(--space-3) var(--gutter);
+  list-style: none;
+}
+
+.offers__item {
+  flex: none;
+}
+
+.offers__link {
+  display: block;
+  border-radius: var(--radius-m);
+}
+
+.offers__image {
+  display: block;
+  width: auto;
+  height: 20rem;
+  border-radius: var(--radius-m);
+}
+
+.offers__image.placeholder-svg {
+  aspect-ratio: var(--ratio-banner);
+}
+
+.offers__disclaimer {
+  padding: var(--space-1) var(--gutter);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  text-align: center;
+}
+
+.offers__disclaimer p {
+  margin: 0;
+}
+
+/* ---------- 4. Drawer motion: slides up, page dims ----------
+   Older browsers that can't animate a closing dialog just close it. */
+.offers,
+.offers::backdrop {
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+.offers {
+  transform: translateY(100%);
+  transition-property: transform, display, overlay;
+}
+
+.offers::backdrop {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+}
+
+.offers[open] {
+  transform: none;
+}
+
+.offers[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .offers[open] {
+    transform: translateY(100%);
+  }
+
+  .offers[open]::backdrop {
+    opacity: 0;
+  }
+}

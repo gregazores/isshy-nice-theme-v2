@@ -1,0 +1,260 @@
+{%- comment -%}
+  PMD announcement messages: up to three messages, one visible at a time, always on
+  the Dark scheme. Styles: assets/pmd-announcement-messages.css.
+  Every message is in the page and stacked in one grid cell, so the bar keeps
+  the height of the tallest one and the page never jumps.
+  The version with the offers drawer is sections/announcement-bar.liquid.
+{%- endcomment -%}
+
+{%- liquid
+  assign message_count = 0
+  for block in section.blocks
+    if block.settings.text != blank
+      assign message_count = message_count | plus: 1
+    endif
+  endfor
+
+  assign rotates = false
+  if section.settings.auto_rotate and message_count > 1
+    assign rotates = true
+  endif
+-%}
+
+{%- if message_count > 0 -%}
+  {{ 'pmd-announcement-messages.css' | asset_url | stylesheet_tag }}
+
+  {%- comment -%} Runs before the bar is drawn, so a closed bar doesn't flash on the next page {%- endcomment -%}
+  <script>
+    try {
+      if (sessionStorage.getItem('pmd-announcement-messages-closed') && !(window.Shopify && Shopify.designMode)) {
+        document.documentElement.classList.add('announcement-messages-closed');
+      }
+    } catch (error) {}
+  </script>
+
+  <announcement-messages
+    class="announcement-messages color-scheme-4"
+    role="region"
+    aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
+    {% if rotates %}
+      data-rotate
+    {% endif %}
+  >
+    <div class="announcement-messages__inner page-width">
+      {%- if message_count > 1 -%}
+        <button
+          type="button"
+          class="announcement-messages__button announcement-messages__button--previous focus-inset"
+          aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
+          data-previous
+        >
+          {{- 'icon-chevron.svg' | inline_asset_content -}}
+        </button>
+      {%- endif -%}
+
+      <div class="announcement-messages__list" aria-live="polite" data-messages>
+        {%- assign message_index = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.text != blank -%}
+            <p
+              class="announcement-messages__message{% if message_index == 0 %} is-active{% endif %}"
+              data-message
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.text }}
+              {% if block.settings.link != blank and block.settings.link_label != blank %}
+                <a href="{{ block.settings.link }}" class="announcement-messages__link focus-inset">
+                  {{- block.settings.link_label | escape -}}
+                </a>
+              {% endif %}
+            </p>
+            {%- assign message_index = message_index | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if message_count > 1 -%}
+        <button
+          type="button"
+          class="announcement-messages__button focus-inset"
+          aria-label="{{ 'sections.announcements.next_announcement' | t }}"
+          data-next
+        >
+          {{- 'icon-chevron.svg' | inline_asset_content -}}
+        </button>
+      {%- endif -%}
+
+      {%- if rotates -%}
+        <button
+          type="button"
+          class="announcement-messages__button announcement-messages__button--rotate focus-inset"
+          aria-label="{{ 'sections.announcements.pause' | t }}"
+          data-rotate-toggle
+          data-pause-label="{{ 'sections.announcements.pause' | t }}"
+          data-play-label="{{ 'sections.announcements.play' | t }}"
+        >
+          {{- 'icon-pause.svg' | inline_asset_content -}}
+          {{- 'icon-play.svg' | inline_asset_content -}}
+        </button>
+      {%- endif -%}
+
+      <button
+        type="button"
+        class="announcement-messages__button focus-inset"
+        aria-label="{{ 'sections.announcements.close' | t }}"
+        data-close
+      >
+        {{- 'icon-close-outline.svg' | inline_asset_content -}}
+      </button>
+    </div>
+  </announcement-messages>
+{%- endif -%}
+
+{% javascript %}
+  class AnnouncementMessages extends HTMLElement {
+    connectedCallback() {
+      this.messages = [...this.querySelectorAll('[data-message]')];
+      this.liveRegion = this.querySelector('[data-messages]');
+      this.rotateToggle = this.querySelector('[data-rotate-toggle]');
+      this.index = 0;
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+
+      this.addEventListener('click', (event) => this.onClick(event), { signal });
+
+      if (this.rotateToggle) {
+        // Hovering or tabbing into the bar holds the current message
+        ['pointerenter', 'focusin'].forEach((name) => this.addEventListener(name, () => this.stopTimer(), { signal }));
+        ['pointerleave', 'focusout'].forEach((name) => this.addEventListener(name, () => this.startTimer(), { signal }));
+
+        const reduceMotion =
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          document.documentElement.dataset.motion === 'reduce';
+        this.setPlaying(!reduceMotion);
+      }
+
+      // Theme editor: show the message being edited
+      this.addEventListener(
+        'shopify:block:select',
+        (event) => {
+          this.setPlaying(false);
+          this.show(this.messages.indexOf(event.target));
+        },
+        { signal }
+      );
+    }
+
+    disconnectedCallback() {
+      this.controller.abort();
+      this.stopTimer();
+    }
+
+    onClick(event) {
+      const button = event.target.closest('button');
+      if (!button) return;
+
+      if (button === this.rotateToggle) this.setPlaying(!this.playing);
+      else if (button.matches('[data-close]')) this.close();
+      else {
+        // Choosing a message by hand ends the rotation
+        this.setPlaying(false);
+        this.show(this.index + (button.matches('[data-next]') ? 1 : -1));
+      }
+    }
+
+    show(index) {
+      const count = this.messages.length;
+      this.index = (index + count) % count;
+      this.messages.forEach((message, i) => message.classList.toggle('is-active', i === this.index));
+    }
+
+    setPlaying(playing) {
+      if (!this.rotateToggle) return;
+      this.playing = playing;
+      this.toggleAttribute('data-playing', playing);
+      this.rotateToggle.setAttribute(
+        'aria-label',
+        playing ? this.rotateToggle.dataset.pauseLabel : this.rotateToggle.dataset.playLabel
+      );
+      // Screen readers hear a message the shopper asked for, not every rotation
+      this.liveRegion.setAttribute('aria-live', playing ? 'off' : 'polite');
+      this.startTimer();
+    }
+
+    startTimer() {
+      this.stopTimer();
+      if (!this.playing || this.matches(':hover') || this.contains(document.activeElement)) return;
+      this.timer = setInterval(() => this.show(this.index + 1), 7000);
+    }
+
+    stopTimer() {
+      clearInterval(this.timer);
+    }
+
+    close() {
+      this.stopTimer();
+      document.documentElement.classList.add('announcement-messages-closed');
+      try {
+        sessionStorage.setItem('pmd-announcement-messages-closed', '1');
+      } catch (error) {}
+      // The button is gone, so keyboard focus moves on to the logo
+      document.querySelector('.header__logo')?.focus();
+    }
+  }
+
+  customElements.define('announcement-messages', AnnouncementMessages);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.announcement-messages.name",
+  "max_blocks": 3,
+  "class": "announcement-messages-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "t:sections.announcement-messages.settings.auto_rotate.label",
+      "info": "t:sections.announcement-messages.settings.auto_rotate.info",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "t:sections.announcement-messages.blocks.announcement.name",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "default": "t:sections.announcement-messages.blocks.announcement.settings.text.default",
+          "label": "t:sections.announcement-messages.blocks.announcement.settings.text.label"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "t:sections.announcement-messages.blocks.announcement.settings.link_label.label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.announcement-messages.blocks.announcement.settings.link.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.announcement-messages.presets.name",
+      "blocks": [
+        {
+          "type": "announcement"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

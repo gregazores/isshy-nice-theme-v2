@@ -504,52 +504,53 @@
       }
     },
     "announcement-bar": {
-      "name": "Announcement bar",
+      "name": "Announcement with offers",
       "settings": {
-        "auto_rotate": {
-          "label": "Auto rotate announcements"
+        "text": {
+          "label": "Text",
+          "default": "Welcome to our store"
         },
-        "change_slides_speed": {
-          "label": "Change every"
+        "text_alignment": {
+          "label": "Text alignment",
+          "options__1": {
+            "label": "Left"
+          },
+          "options__2": {
+            "label": "Center"
+          },
+          "options__3": {
+            "label": "Right"
+          }
         },
-        "heading_utilities": {
-         "content": "Utilities"
+        "header_drawer": {
+          "content": "Offers drawer"
         },
-        "paragraph": {
-          "content": "Appear only on large screens"
-        },                     
-        "show_social": {
-          "label": "Social media icons",
-          "info": "[Manage social accounts](/editor?context=theme&category=social%20media)"
+        "hide_drawer": {
+          "label": "Hide offers drawer"
         },
-        "enable_country_selector": {
-          "label": "Country/region selector",
-          "info": "[Manage countries/regions](/admin/settings/markets)"
+        "drawer_text": {
+          "label": "Button text",
+          "default": "See Offers"
         },
-        "enable_language_selector": {
-          "label": "Language selector",
-          "info": "[Manage languages](/admin/settings/languages)"
+        "drawer_title": {
+          "label": "Drawer title",
+          "default": "Today's Offers"
+        },
+        "drawer_disclaimer": {
+          "label": "Disclaimer",
+          "default": "<p>Discounts exclude extended warranties, gift cards, and subscriptions. Coupons cannot be combined.</p>"
         }
       },
       "blocks": {
         "announcement": {
-          "name": "Announcement",
+          "name": "Offer",
           "settings": {
-            "text": {
-              "label": "Text",
-              "default": "Welcome to our store"
+            "image": {
+              "label": "Image"
             },
-            "text_alignment": {
-              "label": "Text alignment",
-              "options__1": {
-                "label": "Left"
-              },
-              "options__2": {
-                "label": "Center"
-              },
-              "options__3": {
-                "label": "Right"
-              }
+            "image_alt": {
+              "label": "Image description (alt text)",
+              "info": "Include all the text shown in the image, such as the discount and code"
             },
             "link": {
               "label": "Link"
@@ -558,7 +559,36 @@
         }
       },
       "presets": {
-        "name": "Announcement bar"
+        "name": "Announcement with offers"
+      }
+    },
+    "announcement-messages": {
+      "name": "Announcement messages",
+      "settings": {
+        "auto_rotate": {
+          "label": "Auto rotate messages",
+          "info": "Changes every 7 seconds and adds a pause button"
+        }
+      },
+      "blocks": {
+        "announcement": {
+          "name": "Message",
+          "settings": {
+            "text": {
+              "label": "Text",
+              "default": "Welcome to our store"
+            },
+            "link_label": {
+              "label": "Link text"
+            },
+            "link": {
+              "label": "Link"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Announcement messages"
       }
     },
     "apps": {

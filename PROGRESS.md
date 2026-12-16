@@ -6,9 +6,9 @@ Read at the start of every session; update at the end. Sources and rules are in 
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
 - **Last session:** 2026-12-16
-- **Next step:** header, part 2 "announcement bar". Header order, one part at a time: (1) main bar, done; (2) announcement bar; (3) mega menus; (4) mobile drill-down drawer; (5) search panel (final style for the compact search field). Then footer, then cart drawer. Design reference: `brief/pmd-mockups/pmd-mockups/index.html`.
+- **Next step:** header, part 3 "mega menus" (needs the main menu in the admin, see Needs you). Header order, one part at a time: (1) main bar, done; (2) announcement bar, done; (3) mega menus; (4) mobile drill-down drawer; (5) search panel (final style for the compact search field). Then footer, then cart drawer. Design reference: `brief/pmd-mockups/pmd-mockups/index.html`.
 - **Checked in the preview by the developer (2026-12-16):** focus rings, contact form, add to cart.
-- **Still to check in the preview:** main bar (logo from Brand settings, account pop-up, hide and return on scroll, cart count after add to cart); newsletter field; price filter; "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
+- **Still to check in the preview:** main bar (logo from Brand settings, account pop-up, hide and return on scroll, cart count after add to cart); announcement bar (drawer opens when the section is selected in the theme editor, real offer images); newsletter field; price filter; "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
 
 ## Done
 
@@ -39,6 +39,9 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-16 | Form fields: label above the field, white 48px pill with the control-grey border in every scheme, focus and error states, tinted error and success messages, matching selects and steppers. New token `--input-h`. Two Dawn bugs fixed on the password page (label not linked in other languages, missing error icon) | `assets/pmd-base.css` (section 9), `assets/pmd-tokens.css`, `assets/icon-error.svg`, `assets/icon-success.svg`, `snippets/header-search.liquid`, `snippets/country-localization.liquid`, `snippets/share-button.liquid`, `sections/main-password-header.liquid` |
 | 2026-12-16 | Focus ring fix: stepper ring follows the pill; buttons inside fields (minus, plus, arrow, search, clear) get a round ring inside the button. Also fixed: clear and search buttons overlapping on the search page, search icons invisible on Dark | `assets/pmd-base.css` (section 9) |
 | 2026-12-16 | Header main bar: logo left, menu centre, search, account and cart right; 56/64px; hides on scroll down, returns on scroll up, shadow after 8px; mockup outline icons. New token `--logo-h` | new `assets/pmd-header.css`, `sections/header.liquid`, `sections/header-group.json`, `assets/pmd-tokens.css`, `locales/en.default.schema.json`, `assets/component-search.css`, 5 icons (`icon-cart`, `icon-cart-empty`, `icon-account`, `icon-search`, `icon-hamburger`) |
+| 2026-12-16 | Announcement bar with offers drawer: one line and "See Offers" button above the header, fixed bottom strip on phones, drawer of offer images from the bottom | `sections/announcement-bar.liquid`, new `assets/pmd-announcement.css`, new `assets/icon-chevron.svg`, `assets/icon-close-outline.svg`, `sections/header-group.json`, `locales/en.default.schema.json`, `sections/featured-product.liquid` (loads `component-slider.css` itself) |
+| 2026-12-16 | Second announcement section, "Announcement messages": up to three text messages with arrows, close button and optional auto-rotate; hidden by default | new `sections/announcement-messages.liquid`, new `assets/pmd-announcement-messages.css`, `sections/header-group.json`, `locales/en.default.json`, `locales/en.default.schema.json` |
+| 2026-12-16 | Offers drawer: mouse wheel scrolls the photos sideways, "See Offers" hover and focus line, arrow turns as the drawer opens and closes | `sections/announcement-bar.liquid`, `assets/pmd-announcement.css` |
 
 ## Decisions
 
@@ -72,6 +75,8 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-16: Header settings are menu, sticky behaviour, show search, and White or Grey background. Country and language selectors, logo position, menu type, spacing, separator line and the app block slot are removed from the header.
 - 2026-12-16: Header logo = Theme settings > Logo, falling back to the admin's Brand settings (`shop.brand.logo`).
 - 2026-12-16: The full menu shows from 1200px, as in the mockup (Dawn: 990px). The account icon stays in the bar on mobile until the mobile drawer has an account link (part 4).
+- 2026-12-16: The announcement bar follows the old theme's design at the developer's request (one line plus an offers drawer), not the mockup's three rotating messages. Rebuilt on tokens with the browser's `<dialog>`. Always on the Dark scheme. Phone strip below 600px.
+- 2026-12-16: Two announcement sections, switched with the eye icon in the theme editor: "Announcement with offers" (drawer, showing) and "Announcement messages" (the mockup's version, hidden). Separate element and class names, so both can run together.
 
 ## Needs you
 
@@ -82,6 +87,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - [ ] Preview the dev theme (`shopify theme dev`) after the settings change set: brand colours, Lato at 18px, pill buttons, cart drawer. Theme Check can't see the rendered page.
 - [ ] Favicon uploaded in the theme editor (files are in `brief/`, not in Git). The logo is uploaded in the admin's Brand settings.
 - [ ] Main menu in Shopify admin, before the mega menu step: Shop, Best Sellers, Bundle & Save, Learn, About Us, Blog, with their sub-links (exact list in the mockup).
+- [ ] Announcement bar: the 8 offers all use the same test photo (SMAS mist gift) with no description or link; set the real photos, descriptions and links, then pull `sections/header-group.json` from the development theme; confirm the 25% / HOLIDAY text and the disclaimer before launch. If "Announcement messages" is used, also confirm $75 free shipping, 30% off first order and HSA/FSA, and set its links (now `/collections/all`).
 - [ ] Quiz scope: questions, concerns, product mapping (if a device finder is wanted).
 - [ ] Legal wording for clinical and warranty claims.
 - [ ] How the EU, CA and AU domains are set up, and what they do while only US is live.
@@ -115,6 +121,7 @@ Features that would need an app go here with their native alternative.
 - Password page and gift card still read only `settings.logo`; add the Brand settings fallback.
 - Home page: the header logo is wrapped in the `<h1>` (Dawn); remove it when the hero has its own H1.
 - `snippets/header-mega-menu.liquid` and `snippets/cart-notification.liquid` are no longer used; delete or replace them with the mega menu and cart drawer steps.
+- Product page, phones: the planned sticky "Add to cart" bar and the announcement strip both sit at the bottom of the screen; decide which one shows.
 
 ## Theme check results
 
@@ -135,6 +142,9 @@ Features that would need an app go here with their native alternative.
 | 2026-12-16 | Form fields (8 files) | 0 errors; 25 warnings (unchanged) |
 | 2026-12-16 | Focus ring fix (`pmd-base.css`) | 0 errors; 25 warnings (unchanged) |
 | 2026-12-16 | Header main bar (11 files) | 0 errors; 28 warnings (25 before): 2 unused Dawn snippets and 2 unused drawer parameters added, 1 old warning gone |
+| 2026-12-16 | Announcement bar (7 files) | 0 errors; 28 warnings (unchanged) |
+| 2026-12-16 | Announcement messages (5 files) | 0 errors; 28 warnings (unchanged) |
+| 2026-12-16 | Offers drawer wheel, hover and arrow (2 files) | 0 errors; 28 warnings (unchanged) |
 
 ## Glossary
 

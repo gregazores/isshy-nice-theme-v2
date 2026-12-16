@@ -1,0 +1,125 @@
+/* ==========================================================================
+   PMD Beauty: announcement messages (arrows version)
+   Loaded by sections/announcement-messages.liquid only. Values come from
+   pmd-tokens.css; colours and the white focus ring from the Dark scheme.
+   ========================================================================== */
+
+.announcement-messages {
+  display: block;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+/* Set on <html> when the shopper closes the bar; lasts for the browser session */
+.announcement-messages-closed .announcement-messages {
+  display: none;
+}
+
+.announcement-messages__inner {
+  display: flex;
+  align-items: center;
+  min-height: var(--announcement-h);
+  /* The buttons bring their own space on phones, so the text gets more room */
+  padding-inline: var(--space-1);
+}
+
+/* ---------- Messages: stacked in one cell, only the active one shows ---------- */
+.announcement-messages__list {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-1);
+  text-align: center;
+}
+
+.announcement-messages__message {
+  grid-area: 1 / 1;
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Only the incoming message fades, so two never overlap */
+.announcement-messages__message.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.announcement-messages__message a {
+  color: inherit;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: calc(var(--space-1) / 2);
+}
+
+.announcement-messages__message a:hover {
+  text-decoration-thickness: var(--focus-offset);
+}
+
+/* 44px tall to tap; inline padding doesn't change the height of the bar */
+.announcement-messages__link {
+  padding-block: calc((var(--target-min) - var(--text-ui) * var(--leading-ui)) / 2);
+  border-radius: var(--radius-s);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.announcement-messages__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: rgb(var(--color-foreground));
+  background: transparent;
+  cursor: pointer;
+}
+
+/* No script, no working buttons; hidden without moving the text */
+announcement-messages:not(:defined) .announcement-messages__button {
+  visibility: hidden;
+}
+
+.announcement-messages__button .icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.announcement-messages__button--rotate .icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.announcement-messages__button--previous .icon {
+  transform: scaleX(-1);
+}
+
+.announcement-messages[data-playing] .icon-play,
+.announcement-messages:not([data-playing]) .icon-pause {
+  display: none;
+}
+
+@media (hover: hover) {
+  .announcement-messages__button:hover {
+    box-shadow: inset 0 0 0 var(--buttons-border-width) currentColor;
+  }
+}
+
+/* Phones: the next arrow loops through every message */
+@media screen and (max-width: 599px) {
+  .announcement-messages__button--previous {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 600px) {
+  .announcement-messages__inner {
+    padding-inline: var(--gutter);
+  }
+}
