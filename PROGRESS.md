@@ -6,7 +6,8 @@ Read at the start of every session; update at the end. Sources and rules are in 
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
 - **Last session:** 2026-12-16
-- **Next step:** preview the dev theme (`shopify theme dev`): product cards with quick add on (add to cart, "Choose options" pop-up, touch layout, sliders); the text cleanup on filters, search, product page, cart and footer; headings, gutters, Lato. Then form fields (visible labels above the field, `#8C8C8C` pill border, error style), the next Phase 1 component.
+- **Next step:** header, part 1 "main bar" (draft not started; the developer says "start main bar"). Proposed order, one part at a time: (1) main bar, `sections/header.liquid`: one sticky bar, logo left, menu centre, search/account/cart right, hides on scroll down and returns on scroll up, shadow after 8px; (2) announcement bar; (3) mega menus; (4) mobile drill-down drawer; (5) search panel (final style for the compact search field). Then footer, then cart drawer. Also proposed, not yet confirmed: remove the country and language selectors from the header (US only; both are on in `sections/header-group.json`). Design reference: `brief/pmd-mockups/pmd-mockups/index.html`.
+- **Still to check in the preview:** focus rings on the stepper, header search and search page; form fields on the contact and product pages; newsletter field; price filter; add to cart and the "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
 
 ## Done
 
@@ -34,6 +35,8 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-16 | Card shadow settings: global "Show card shadows" checkbox (Theme settings > Cards) and a "Card shadow" dropdown (Use theme setting / Show / Hide) in the 9 sections with cards | `config/settings_schema.json`, `locales/en.default.schema.json`, `snippets/pmd-head-styles.liquid`, `assets/component-card.css`, 9 `sections/*.liquid` |
 | 2026-12-16 | Product card content: quick add over the photo (under the text on touch), rating with number and count, swatches (4, then +N), up to two badges, screen-reader "Save $" | `snippets/card-product.liquid`, new `snippets/pmd-badges.liquid`, `snippets/pmd-rating.liquid`, `snippets/pmd-swatches.liquid`, `assets/component-card.css`, `locales/en.default.json` |
 | 2026-12-16 | Text cleanup: 72 one-line swaps (small sizes to the 14px token, faded text to full-strength scheme colours), plus floating field labels, cart count pill and other `base.css` overrides | 22 Dawn stylesheets, `assets/pmd-base.css` (section 5) |
+| 2026-12-16 | Form fields: label above the field, white 48px pill with the control-grey border in every scheme, focus and error states, tinted error and success messages, matching selects and steppers. New token `--input-h`. Two Dawn bugs fixed on the password page (label not linked in other languages, missing error icon) | `assets/pmd-base.css` (section 9), `assets/pmd-tokens.css`, `assets/icon-error.svg`, `assets/icon-success.svg`, `snippets/header-search.liquid`, `snippets/country-localization.liquid`, `snippets/share-button.liquid`, `sections/main-password-header.liquid` |
+| 2026-12-16 | Focus ring fix: stepper ring follows the pill; buttons inside fields (minus, plus, arrow, search, clear) get a round ring inside the button. Also fixed: clear and search buttons overlapping on the search page, search icons invisible on Dark | `assets/pmd-base.css` (section 9) |
 
 ## Decisions
 
@@ -63,6 +66,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-16: Exception to the settings lock-down, at the developer's request: card shadows can be switched on or off globally and per section; the section wins. On/off only; the shadow values stay in the tokens (`--card-shadow` points to `--shadow-card` or `none`). Default on. The hover lift is not affected. New card sections need the `card_shadow` setting and the `card-shadow-…` class on their wrapper.
 - 2026-12-16: Product badges. Sale and Sold out are automatic and come first; Best seller, New and Award winner come from the product tags `badge-best-seller`, `badge-new`, `badge-award` (lowercase). Two at most. Quick add keeps the labels "Add to cart" and "Choose options" instead of the mockup's "Quick add", because they say which one opens a pop-up.
 - 2026-12-16: Text colours and sizes in Dawn's component and section stylesheets are edited in place (values only, same selectors), because those files load after `pmd-base.css`. `base.css` stays as shipped. Supporting text uses `--color-text-secondary`; links and controls use the full foreground colour. Fades on disabled, loading and image states are kept.
+- 2026-12-16: Form labels are moved above the field with CSS (`order: -1`), so Dawn's form HTML stays as shipped. The border is on the input, not on the `.field` wrapper. Fields with no room above (header search, country search, share link) have the class `field--inline` and keep Dawn's floating label.
 
 ## Needs you
 
@@ -72,6 +76,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - [ ] Dev store content that mirrors production: products, collections, pages, blogs, menus.
 - [ ] Preview the dev theme (`shopify theme dev`) after the settings change set: brand colours, Lato at 18px, pill buttons, cart drawer. Theme Check can't see the rendered page.
 - [ ] Logo and favicon uploaded in the theme editor (files are in `brief/`, not in Git).
+- [ ] Main menu in Shopify admin, before the mega menu step: Shop, Best Sellers, Bundle & Save, Learn, About Us, Blog, with their sub-links (exact list in the mockup).
 - [ ] Quiz scope: questions, concerns, product mapping (if a device finder is wanted).
 - [ ] Legal wording for clinical and warranty claims.
 - [ ] How the EU, CA and AU domains are set up, and what they do while only US is live.
@@ -98,6 +103,10 @@ Features that would need an app go here with their native alternative.
 - Arrow nudge on button hover: add with the first section that has an arrow button.
 - Collection tiles as in the mockup (4:5 photo, white text): build with the Shop by Collection section.
 - Horizontal add-on cards: style with the product page.
+- `field--inline` fields (header search, country search, share link): restyle with the header rebuild.
+- Newsletter section: separate "Sign up" button beside the field, as in the mockup; the arrow stays inside the field for now.
+- Contact form: the phone field's pattern `[0-9\-]*` rejects spaces, `+` and parentheses.
+- Cart page: the order note box has a square bottom-right corner (Dawn's, for the drag handle).
 
 ## Theme check results
 
@@ -115,6 +124,8 @@ Features that would need an app go here with their native alternative.
 | 2026-12-16 | Card shadow settings (13 files) | 0 errors; 25 warnings (unchanged) |
 | 2026-12-16 | Product card content (6 files) | 0 errors; 25 warnings (unchanged) |
 | 2026-12-16 | Text cleanup (23 files) | 0 errors; 25 warnings (unchanged). No text under 14px left in component and section stylesheets, except the gift card page |
+| 2026-12-16 | Form fields (8 files) | 0 errors; 25 warnings (unchanged) |
+| 2026-12-16 | Focus ring fix (`pmd-base.css`) | 0 errors; 25 warnings (unchanged) |
 
 ## Glossary
 

@@ -3,7 +3,7 @@
    Loaded right after base.css; same selectors, later in the cascade, so these
    rules win without !important. Values come from pmd-tokens.css only.
    Sections: 1 motion · 2 per-scheme colours · 3 links · 4 type · 5 small text
-             6 layout · 7 focus ring · 8 buttons
+             6 layout · 7 focus ring · 8 buttons · 9 form fields
    ========================================================================== */
 
 /* ---------- 1. Motion: Dawn's timings mapped to PMD tokens ----------
@@ -369,4 +369,200 @@ blockquote,
   order: -1;
   height: auto;
   transform: none;
+}
+
+/* ---------- 9. Form fields (brand guide §8) ----------
+   Dawn floats the label inside the field and draws the border on .field. Here
+   the label sits above and the border is on the input itself, so labels,
+   errors and buttons can't overlap it. .field--inline keeps Dawn's compact
+   layout where there is no room above (header search, country search, share). */
+.field:where(:not(.field--inline)) {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.field:where(:not(.field--inline))::before,
+.field:where(:not(.field--inline))::after {
+  content: none;
+}
+
+/* Label: first in the row and full width. It follows the input in the HTML;
+   for/id still connects them for screen readers. */
+.field:where(:not(.field--inline)) > .field__input ~ .field__label {
+  position: static;
+  order: -1;
+  width: 100%;
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: normal;
+  color: rgb(var(--color-foreground));
+  transition: none;
+}
+
+/* Input: white in every colour scheme, so its border always has contrast */
+.field:where(:not(.field--inline)) > .field__input {
+  height: auto;
+  min-height: var(--input-h);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: var(--border-control);
+  color: var(--color-text-strongest);
+  background-color: var(--color-base);
+  box-shadow: none;
+  transition: none;
+}
+
+.field:where(:not(.field--inline)) > .field__input:hover,
+.field:where(:not(.field--inline)) > .field__input:focus {
+  border-color: var(--color-text-strongest);
+}
+
+.field:where(:not(.field--inline)) > .field__input:focus-visible {
+  box-shadow: var(--focus-halo);
+}
+
+.field:where(:not(.field--inline)) > .field__input[aria-invalid='true'] {
+  border-color: var(--color-alert);
+  box-shadow: inset 0 0 0 var(--inputs-border-width) var(--color-alert);
+}
+
+/* Text areas are too tall for pill ends */
+.field:where(:not(.field--inline)) > .text-area.field__input {
+  --inputs-radius: var(--radius-l);
+  padding-block: var(--space-2);
+  resize: vertical;
+}
+
+/* Buttons inside a field (newsletter arrow, search): centred on the input */
+.field:where(:not(.field--inline)) > .field__button {
+  top: auto;
+  right: var(--space-1);
+  bottom: calc((var(--input-h) - var(--target-min)) / 2);
+  width: var(--target-min);
+  height: var(--target-min);
+  border-radius: 50%;
+  color: var(--color-text-strongest);
+}
+
+/* Icons in compact fields: charcoal too, as the field is always white */
+.field--inline > .field__button {
+  color: var(--color-text-strongest);
+}
+
+/* Search page: the clear button sits to the left of the search button */
+.field:where(:not(.field--inline)) > .reset__button {
+  right: calc(var(--space-1) + var(--target-min));
+}
+
+.field:where(:not(.field--inline)) > .search__input {
+  padding-right: calc(var(--space-2) + var(--target-min) * 2);
+}
+
+/* Currency sign in the price filter: level with the input, not the label */
+.facets__price span.field-currency {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  height: var(--input-h);
+}
+
+/* Product selects, steppers and inline fields: also white in every scheme,
+   with Dawn's outline in the control grey */
+.product-form__input .select,
+.quantity,
+.field--inline {
+  --color-background: var(--rgb-base);
+  --color-foreground: var(--rgb-text-strongest);
+  --color-text-secondary: var(--rgb-text-medium);
+}
+
+/* Shows Dawn's rounded background layer, which sits behind the section */
+.quantity {
+  isolation: isolate;
+}
+
+/* Typing a quantity: the ring goes around the whole pill, as on other fields */
+.quantity:has(.quantity__input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* On the background layer, because Dawn's buttons inherit the pill's shadow */
+.quantity:has(.quantity__input:focus-visible)::before {
+  box-shadow: var(--focus-halo);
+}
+
+.quantity__input:focus,
+.quantity__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+/* Buttons inside a pill (minus, plus, arrow, search, clear): a round ring inside
+   the button. Always charcoal, because the pill is white in every scheme. */
+.quantity__button:focus,
+.field > .field__button:focus {
+  background-color: transparent;
+}
+
+.quantity__button:focus-visible,
+.field > .field__button:focus-visible {
+  border-radius: var(--radius-pill);
+  outline: var(--focus-ring);
+  outline-color: var(--color-text-strongest);
+  outline-offset: calc(var(--focus-offset) * -2);
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.select::after,
+.quantity::after,
+.field--inline::after {
+  box-shadow: 0 0 0 var(--inputs-border-width) var(--color-border-control);
+}
+
+/* Messages: tint, icon and text (brand guide §3) */
+.icon-error {
+  color: var(--color-alert);
+}
+
+.icon-success {
+  color: var(--color-success);
+}
+
+.form__message:has(.icon-error),
+.form__message:has(.icon-success) {
+  width: fit-content;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-m);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.form__message:has(.icon-error) {
+  color: var(--color-alert);
+  background-color: var(--color-alert-bg);
+}
+
+.form__message:has(.icon-success) {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
+.form__message .form-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: inherit;
+}
+
+.form__message .icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  margin: 0;
 }

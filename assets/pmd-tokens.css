@@ -129,6 +129,7 @@
   --announcement-h: 44px;
   --target-min: 44px;          /* WCAG 2.2 target size floor for this theme */
   --button-h: 48px;            /* Default button height (mockup .btn) */
+  --input-h: 48px;             /* Text field height (mockup .input) */
 
   /* ---------- Shape and depth ---------- */
   --radius-s: 8px;
