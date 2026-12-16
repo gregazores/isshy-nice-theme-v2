@@ -86,6 +86,10 @@
     "loading": "Loading...",
     "total_reviews": "total reviews",
     "star_reviews_info": "{{ rating_value }} out of {{ rating_max }} stars",
+    "rating_summary": {
+      "one": "{{ rating_value }} out of {{ rating_max }}, {{ count }} review",
+      "other": "{{ rating_value }} out of {{ rating_max }}, {{ count }} reviews"
+    },
     "collapsible_content_title": "Collapsible content",
     "complementary_products": "Complementary products"
   },
@@ -127,6 +131,15 @@
       "inventory_out_of_stock_continue_selling": "In stock",
       "sku": "SKU",
       "on_sale": "Sale",
+      "badges": {
+        "best_seller": "Best seller",
+        "new": "New",
+        "award": "Award winner"
+      },
+      "swatch_count": {
+        "one": "{{ option }}: {{ count }} option",
+        "other": "{{ option }}: {{ count }} options"
+      },
       "product_variants": "Product variants",
       "media": {
         "gallery_viewer": "Gallery Viewer",
@@ -176,6 +189,7 @@
       "price": {
         "from_price_html": "From {{ price }}",
         "regular_price": "Regular price",
+        "save_html": "Save {{ amount }}",
         "sale_price": "Sale price",
         "unit_price": "Unit price"
       },

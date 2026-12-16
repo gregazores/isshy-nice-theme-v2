@@ -17,7 +17,7 @@
 {%- endstyle -%}
 
 {%- paginate blog.articles by 6 -%}
-  <div class="main-blog page-width section-{{ section.id }}-padding">
+  <div class="main-blog page-width section-{{ section.id }}-padding card-shadow-{{ section.settings.card_shadow }}">
     <h1 class="title--primary{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
       {{ blog.title | escape }}
     </h1>
@@ -113,6 +113,26 @@
       "id": "show_author",
       "default": false,
       "label": "t:sections.main-blog.settings.show_author.label"
+    },
+    {
+      "type": "select",
+      "id": "card_shadow",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:sections.all.card_shadow.options__1.label"
+        },
+        {
+          "value": "show",
+          "label": "t:sections.all.card_shadow.options__2.label"
+        },
+        {
+          "value": "hide",
+          "label": "t:sections.all.card_shadow.options__3.label"
+        }
+      ],
+      "default": "theme",
+      "label": "t:sections.all.card_shadow.label"
     },
     {
       "type": "header",

@@ -20,7 +20,7 @@
   }
 {%- endstyle -%}
 
-<div class="color-{{ section.settings.color_scheme }} gradient">
+<div class="color-{{ section.settings.color_scheme }} gradient card-shadow-{{ section.settings.card_shadow }}">
   <product-recommendations
     class="related-products page-width section-{{ section.id }}-padding isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
     data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.products_to_show }}"
@@ -149,6 +149,26 @@
         { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
       ],
       "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "card_shadow",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:sections.all.card_shadow.options__1.label"
+        },
+        {
+          "value": "show",
+          "label": "t:sections.all.card_shadow.options__2.label"
+        },
+        {
+          "value": "hide",
+          "label": "t:sections.all.card_shadow.options__3.label"
+        }
+      ],
+      "default": "theme",
+      "label": "t:sections.all.card_shadow.label"
     },
     {
       "type": "header",

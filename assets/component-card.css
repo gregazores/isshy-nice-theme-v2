@@ -146,7 +146,7 @@
 .card-information .card__information-volume-pricing-note {
   margin-top: 0.6rem;
   line-height: calc(0.5 + 0.4 / var(--font-body-scale));
-  color: rgba(var(--color-foreground), 0.75);
+  color: rgb(var(--color-text-secondary));
 }
 
 .card__information-volume-pricing-note--button,
@@ -312,7 +312,7 @@
 .card--horizontal .card__heading,
 .card--horizontal .price__container .price-item,
 .card--horizontal__quick-add {
-  font-size: calc(var(--font-heading-scale) * 1.2rem);
+  font-size: var(--text-small);
 }
 
 .card--horizontal
@@ -330,7 +330,7 @@
   .card--horizontal .card__heading,
   .card--horizontal .price__container .price-item,
   .card--horizontal__quick-add {
-    font-size: calc(var(--font-heading-scale) * 1.3rem);
+    font-size: var(--text-small);
   }
 }
 
@@ -381,26 +381,6 @@
 }
 
 @media screen and (min-width: 990px) {
-  .card .media.media--hover-effect > img:only-child,
-  .card-wrapper .media.media--hover-effect > img:only-child {
-    transition: transform var(--duration-long) ease;
-  }
-
-  .card:hover .media.media--hover-effect > img:first-child:only-child,
-  .card-wrapper:hover .media.media--hover-effect > img:first-child:only-child {
-    transform: scale(1.03);
-  }
-
-  .card-wrapper:hover .media.media--hover-effect > img:first-child:not(:only-child) {
-    opacity: 0;
-  }
-
-  .card-wrapper:hover .media.media--hover-effect > img + img {
-    opacity: 1;
-    transition: transform var(--duration-long) ease;
-    transform: scale(1.03);
-  }
-
   .underline-links-hover:hover a {
     text-decoration: underline;
     text-underline-offset: 0.3rem;
@@ -479,7 +459,7 @@
 }
 
 .card--horizontal .card-information > .price {
-  color: rgba(var(--color-foreground), 0.75);
+  color: rgb(var(--color-foreground));
 }
 
 .card-information > .rating {
@@ -592,4 +572,306 @@
   .grid__item:nth-child(8n) .product-card-wrapper:hover .shape--blob {
     clip-path: polygon(var(--shape--blob-5));
   }
+}
+
+/* ==========================================================================
+   PMD cards (brand guide §7, §8, §10): shared by product, collection and
+   article cards. Horizontal cards (product page add-ons) keep Dawn's layout.
+   Hover is read from .card-wrapper, which doesn't move, so the lift never
+   flickers at the card's edge.
+   ========================================================================== */
+
+/* Section setting "Card shadow". "Use theme setting" has no rule, so the value
+   from pmd-head-styles.liquid applies. */
+.card-shadow-show {
+  --card-shadow: var(--shadow-card);
+  --card-shadow-hover: var(--shadow-card-hover);
+}
+
+.card-shadow-hide {
+  --card-shadow: none;
+  --card-shadow-hover: none;
+}
+
+/* Shell: resting shadow and lift. isolation replaces Dawn's perspective(0),
+   which would block the lift, and keeps the hover shadow behind the content. */
+.card-wrapper > .card--card:not(.card--horizontal) {
+  isolation: isolate;
+  box-shadow: var(--card-shadow);
+  transform: none;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* Hover shadow: always there, faded in with opacity (box-shadow itself is
+   never animated) */
+.card-wrapper > .card--card:not(.card--horizontal)::after {
+  box-shadow: var(--card-shadow-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+/* Keyboard focus gets the same effect as hover */
+.card-wrapper > .card--card:not(.card--horizontal):focus-within {
+  transform: translateY(var(--lift));
+}
+
+.card-wrapper > .card--card:not(.card--horizontal):focus-within::after {
+  opacity: 1;
+}
+
+/* Images: product cards cross-fade to the second image; collection and
+   article cards zoom */
+.card-wrapper .media--hover-effect > img + img {
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.card-wrapper:focus-within .media--hover-effect > img + img {
+  opacity: 1;
+}
+
+.collection-card-wrapper .media--hover-effect > img,
+.article-card-wrapper .media--hover-effect > img {
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.collection-card-wrapper:focus-within .media--hover-effect > img,
+.article-card-wrapper:focus-within .media--hover-effect > img {
+  transform: scale(var(--zoom));
+}
+
+/* Arrow after a collection name */
+.collection-card-wrapper .icon-wrap {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.collection-card-wrapper:focus-within .icon-wrap {
+  transform: translateX(var(--nudge));
+}
+
+/* Only where a real pointer exists, so a tapped card doesn't stay lifted */
+@media (hover: hover) {
+  .card-wrapper:hover > .card--card:not(.card--horizontal) {
+    transform: translateY(var(--lift));
+  }
+
+  .card-wrapper:hover > .card--card:not(.card--horizontal)::after,
+  .card-wrapper:hover .media--hover-effect > img + img {
+    opacity: 1;
+  }
+
+  .collection-card-wrapper:hover .media--hover-effect > img,
+  .article-card-wrapper:hover .media--hover-effect > img {
+    transform: scale(var(--zoom));
+  }
+
+  .collection-card-wrapper:hover .icon-wrap {
+    transform: translateX(var(--nudge));
+  }
+}
+
+/* Body: one padding, from the tokens (13px sides on mobile, 21px from 600px) */
+.card-wrapper > .card--card:not(.card--horizontal) > .card__content {
+  padding: 0;
+}
+
+.card-wrapper > .card--card:not(.card--horizontal) > .card__content > .card__information {
+  padding: var(--space-2) var(--space-2) var(--space-3);
+}
+
+.card-wrapper > .card--card:not(.card--horizontal) > .card__content > .quick-add {
+  margin: 0 var(--space-2) var(--space-2);
+}
+
+@media screen and (min-width: 600px) {
+  .card-wrapper > .card--card:not(.card--horizontal) > .card__content > .card__information {
+    padding: var(--space-3);
+  }
+
+  .card-wrapper > .card--card:not(.card--horizontal) > .card__content > .quick-add {
+    margin: 0 var(--space-3) var(--space-3);
+  }
+}
+
+/* Titles: card titles at H4, product names at UI size (mockup .card__name) */
+.card-wrapper > .card--card:not(.card--horizontal) .card__heading {
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+  overflow-wrap: anywhere;
+}
+
+.product-card-wrapper > .card--card:not(.card--horizontal) .card__heading {
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+/* Brand focus ring around the whole card; Dawn's is a 50% ring */
+.card__heading a::after {
+  border-radius: var(--radius-m);
+}
+
+.card__heading a:focus-visible:after {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+/* Price: bold; sale in magenta, old price in secondary grey. Dawn's old price
+   is 13px and faded; the brand floor is 14px. */
+.card-information .price {
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: normal;
+}
+
+.card-information .price--on-sale .price-item--sale {
+  color: var(--color-accent-alt);
+}
+
+.card-information .price--on-sale .price-item--regular {
+  font-size: var(--text-ui);
+  font-weight: var(--weight-regular);
+  color: rgb(var(--color-text-secondary));
+}
+
+/* ---------- Product card content ---------- */
+
+.product-card-wrapper > .card--card:not(.card--horizontal) .card-information {
+  margin-top: var(--space-1);
+}
+
+/* Price on the left, swatches on the right; wraps when tight */
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+/* Rating: five stars cut out of a two-colour bar, so any value fills exactly.
+   Sizes in em follow the text size. */
+.pmd-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-ui);
+}
+
+.pmd-rating__stars {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 16'%3E%3Cpath d='M8 0l2.06 4.17 4.6.67-3.33 3.25.79 4.58L8 10.5l-4.12 2.17.79-4.58L1.34 4.84l4.6-.67z'/%3E%3C/svg%3E");
+  width: calc(5em * 17 / 16);
+  height: 1em;
+  background: linear-gradient(
+    90deg,
+    var(--color-rating) var(--rating-percent),
+    var(--color-rating-empty) var(--rating-percent)
+  );
+  -webkit-mask: var(--star) 0 0 / 20% 100% repeat-x;
+  mask: var(--star) 0 0 / 20% 100% repeat-x;
+  forced-color-adjust: none;
+}
+
+.pmd-swatches {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+  font-size: var(--text-ui);
+}
+
+.pmd-swatch {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px var(--color-border-control);
+  forced-color-adjust: none;
+}
+
+.pmd-swatches__more {
+  font-size: var(--text-small);
+  color: rgb(var(--color-text-secondary));
+}
+
+/* Badges: sale and sold-out colours are in pmd-head-styles.liquid */
+.product-card-wrapper .card__badge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.product-card-wrapper .badge {
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-button);
+}
+
+.pmd-badge--best-seller {
+  --color-badge-background: var(--rgb-accent);
+  --color-badge-foreground: var(--rgb-text-strongest);
+  --color-badge-border: var(--rgb-accent);
+}
+
+.pmd-badge--new {
+  --alpha-badge-border: 1;
+  --color-badge-background: var(--rgb-base);
+  --color-badge-foreground: var(--rgb-text-strongest);
+  --color-badge-border: var(--rgb-border-control);
+}
+
+.pmd-badge--award {
+  --color-badge-background: var(--rgb-text-strongest);
+  --color-badge-foreground: var(--rgb-base);
+  --color-badge-border: var(--rgb-text-strongest);
+}
+
+/* Quick add over the photo, only where a real pointer exists. The wrapper
+   covers the photo exactly (its padding is the photo's height) and clips the
+   button while it slides. On touch screens the button stays under the text. */
+.card-wrapper > .card--card:not(.card--horizontal) .quick-add__submit {
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-2);
+}
+
+@media (hover: hover) {
+  .card-wrapper > .card--media:not(.card--horizontal) > .card__content > .quick-add {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: 0;
+    margin: 0;
+    padding-top: var(--ratio-percent);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .card-wrapper > .card--media:not(.card--horizontal) .quick-add > :is(modal-opener, product-form) {
+    position: absolute;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    left: var(--space-2);
+    opacity: 0;
+    transform: translateY(calc(100% + var(--space-2)));
+    transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+  }
+
+  .card-wrapper:hover > .card--media:not(.card--horizontal) .quick-add > :is(modal-opener, product-form),
+  .card-wrapper > .card--media:not(.card--horizontal):focus-within .quick-add > :is(modal-opener, product-form) {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  /* Sold out: a solid ground, so the label stays readable over the photo */
+  .card-wrapper > .card--media:not(.card--horizontal) .quick-add__submit:disabled {
+    background-color: rgb(var(--color-background));
+  }
+}
+
+/* Sliders clip whatever leaves their box: leave room for lift and shadow */
+.contains-card .slider__slide {
+  --shadow-padding-top: var(--space-4);
+  --shadow-padding-bottom: var(--space-5);
 }

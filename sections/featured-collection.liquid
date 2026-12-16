@@ -70,7 +70,7 @@
 -%}
 
 <div
-  class="color-{{ section.settings.color_scheme }} isolate gradient"
+  class="color-{{ section.settings.color_scheme }} isolate gradient card-shadow-{{ section.settings.card_shadow }}"
 >
   <div
     class="collection{% if section.settings.quick_add == 'bulk' %} collection-quick-add-bulk{% endif %} section-{{ section.id }}-padding{% if section.settings.full_width %} collection--full-width{% endif %}"
@@ -376,6 +376,26 @@
         { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
       ],
       "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "card_shadow",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:sections.all.card_shadow.options__1.label"
+        },
+        {
+          "value": "show",
+          "label": "t:sections.all.card_shadow.options__2.label"
+        },
+        {
+          "value": "hide",
+          "label": "t:sections.all.card_shadow.options__3.label"
+        }
+      ],
+      "default": "theme",
+      "label": "t:sections.all.card_shadow.label"
     },
     {
       "type": "header",

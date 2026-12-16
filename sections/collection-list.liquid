@@ -29,7 +29,7 @@
   endif
 -%}
 
-<div class="color-{{ section.settings.color_scheme }} gradient">
+<div class="color-{{ section.settings.color_scheme }} gradient card-shadow-{{ section.settings.card_shadow }}">
   <div class="collection-list-wrapper page-width isolate{% if show_mobile_slider %} page-width-desktop{% endif %}{% if section.settings.title == blank %} no-heading{% endif %}{% if section.settings.show_view_all == false or section.blocks.size > collections.size %} no-mobile-link{% endif %} section-{{ section.id }}-padding">
     {%- unless section.settings.title == blank -%}
       <div class="title-wrapper-with-link{% if show_mobile_slider %} title-wrapper--self-padded-tablet-down{% else %} title-wrapper--self-padded-mobile{% endif %} title-wrapper--no-top-margin">
@@ -227,6 +227,26 @@
         { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
       ],
       "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "card_shadow",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:sections.all.card_shadow.options__1.label"
+        },
+        {
+          "value": "show",
+          "label": "t:sections.all.card_shadow.options__2.label"
+        },
+        {
+          "value": "hide",
+          "label": "t:sections.all.card_shadow.options__3.label"
+        }
+      ],
+      "default": "theme",
+      "label": "t:sections.all.card_shadow.label"
     },
     {
       "type": "checkbox",

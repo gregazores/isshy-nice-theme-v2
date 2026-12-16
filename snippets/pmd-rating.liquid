@@ -1,0 +1,27 @@
+{% doc %}
+  Renders a product's star rating with its value and review count, from the
+  standard metafields reviews.rating and reviews.rating_count.
+  Renders nothing when the product has no rating.
+
+  @param {product} product - The product whose rating to show.
+
+  @example
+  {% render 'pmd-rating', product: product %}
+{% enddoc %}
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+-%}
+{%- if rating != blank -%}
+  {%- liquid
+    assign rating_percent = rating.rating | times: 100.0 | divided_by: rating.scale_max
+    assign rating_max = rating.scale_max | round
+  -%}
+  <div class="pmd-rating">
+    <span class="pmd-rating__stars" style="--rating-percent: {{ rating_percent }}%;" aria-hidden="true"></span>
+    <span aria-hidden="true"><strong>{{ rating.rating }}</strong> ({{ rating_count }})</span>
+    <span class="visually-hidden">
+      {{- 'accessibility.rating_summary' | t: rating_value: rating.rating, rating_max: rating_max, count: rating_count -}}
+    </span>
+  </div>
+{%- endif -%}

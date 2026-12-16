@@ -1,0 +1,41 @@
+{% doc %}
+  Renders up to four small colour swatches and a "+N" count, for the first
+  product option that has swatches set in the Shopify admin. Display only.
+  Renders nothing when no option has swatches.
+
+  @param {product} product - The product whose swatches to show.
+
+  @example
+  {% render 'pmd-swatches', product: product %}
+{% enddoc %}
+{%- liquid
+  assign swatch_option = null
+  for option in product.options_with_values
+    for value in option.values
+      if value.swatch and swatch_option == null
+        assign swatch_option = option
+      endif
+    endfor
+  endfor
+-%}
+{%- if swatch_option -%}
+  <div class="pmd-swatches">
+    <span class="visually-hidden">
+      {{- 'products.product.swatch_count' | t: count: swatch_option.values.size, option: swatch_option.name -}}
+    </span>
+    {%- for value in swatch_option.values limit: 4 -%}
+      <span
+        class="pmd-swatch"
+        {% if value.swatch.image %}
+          style="background-image: url({{ value.swatch.image | image_url: width: 48 }});"
+        {% elsif value.swatch.color %}
+          style="background-color: {{ value.swatch.color }};"
+        {% endif %}
+        aria-hidden="true"
+      ></span>
+    {%- endfor -%}
+    {%- if swatch_option.values.size > 4 -%}
+      <span class="pmd-swatches__more" aria-hidden="true">+{{ swatch_option.values.size | minus: 4 }}</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

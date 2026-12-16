@@ -196,6 +196,16 @@
     --blog-card-shadow-vertical-offset: 0rem;
     --blog-card-shadow-blur-radius: 0rem;
 
+    /* Card shadows: Theme settings > Cards. A section can override this with
+       its Card shadow setting (classes in component-card.css). */
+    {% if settings.card_shadows %}
+      --card-shadow: var(--shadow-card);
+      --card-shadow-hover: var(--shadow-card-hover);
+    {% else %}
+      --card-shadow: none;
+      --card-shadow-hover: none;
+    {% endif %}
+
     --badge-corner-radius: var(--radius-pill);
 
     --popup-border-width: 0px;

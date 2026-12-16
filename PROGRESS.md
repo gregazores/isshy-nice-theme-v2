@@ -5,8 +5,8 @@ Read at the start of every session; update at the end. Sources and rules are in 
 ## Current status
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
-- **Last session:** 2026-12-14
-- **Next step:** preview the dev theme (`shopify theme dev`): Tab through the home page to see the focus ring; check headings, gutters and Lato. Then Phase 1 components, starting with buttons (magenta sweep, 48px height) and cards (brand shadow, media radius), and the ~29 small font sizes and faded-text rules left in 15 component stylesheets.
+- **Last session:** 2026-12-16
+- **Next step:** preview the dev theme (`shopify theme dev`): product cards with quick add on (add to cart, "Choose options" pop-up, touch layout, sliders); the text cleanup on filters, search, product page, cart and footer; headings, gutters, Lato. Then form fields (visible labels above the field, `#8C8C8C` pill border, error style), the next Phase 1 component.
 
 ## Done
 
@@ -29,6 +29,11 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-14 | 35 section colour scheme settings turned into 4-option dropdowns (same IDs and values); homepage banner `scheme-3` remapped to `scheme-1` | 31 `sections/*.liquid`, `templates/index.json` |
 | 2026-12-14 | Base CSS layer over Dawn: motion timings mapped to tokens, secondary-text colour per scheme, full-strength links, brand type scale (H1 = H2 size; Dawn's large headings = Playfair display), 14px text floor, 21/34px gutters, brand focus ring (white on Dark). New token `--tracking-display` | `assets/pmd-base.css`, `assets/pmd-tokens.css`, `layout/theme.liquid`, `layout/password.liquid` |
 | 2026-12-14 | 156 references to removed global settings replaced by fixed `pmd_*` values (one commented block per file); sale and sold-out badge colours from the mockup | 28 section and snippet files, `snippets/pmd-head-styles.liquid` |
+| 2026-12-16 | Buttons: 48px pills, magenta sweep on hover and focus, pressed, disabled (outline only) and loading (spinner + label) states; new `.button--light`. New tokens `--button-h`, `--tracking-button` | `assets/pmd-base.css` (section 8), `assets/pmd-tokens.css` |
+| 2026-12-16 | Shared card styles for product, collection and article cards: brand shadow, 8px lift, second-image fade (products), zoom (collections, articles), token padding, title sizes, sale price colours, brand focus ring, room for shadows in sliders | `assets/component-card.css` |
+| 2026-12-16 | Card shadow settings: global "Show card shadows" checkbox (Theme settings > Cards) and a "Card shadow" dropdown (Use theme setting / Show / Hide) in the 9 sections with cards | `config/settings_schema.json`, `locales/en.default.schema.json`, `snippets/pmd-head-styles.liquid`, `assets/component-card.css`, 9 `sections/*.liquid` |
+| 2026-12-16 | Product card content: quick add over the photo (under the text on touch), rating with number and count, swatches (4, then +N), up to two badges, screen-reader "Save $" | `snippets/card-product.liquid`, new `snippets/pmd-badges.liquid`, `snippets/pmd-rating.liquid`, `snippets/pmd-swatches.liquid`, `assets/component-card.css`, `locales/en.default.json` |
+| 2026-12-16 | Text cleanup: 72 one-line swaps (small sizes to the 14px token, faded text to full-strength scheme colours), plus floating field labels, cart count pill and other `base.css` overrides | 22 Dawn stylesheets, `assets/pmd-base.css` (section 5) |
 
 ## Decisions
 
@@ -53,6 +58,11 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-14: Dawn's own borders and shadows are set to 0 in the snippet; PMD component CSS adds the brand shadows in the components step. Space between sections is 0 because each section carries `--section-pad`.
 - 2026-12-14: Fonts. Deliberate exception to the brand guide: the two font families are editable in global settings only, via Shopify's font library pickers (body and heading: Lato; display: Playfair Display). Sizes, weights and line heights stay locked in tokens. The pickers get PMD labels in step 3.
 - 2026-12-14: Section and block settings offer choices only, never free numbers. Padding and heading size from token steps; buttons by style (primary, secondary, light), never colour; text as rich text; images with an alt-text setting; `max_blocks` and `enabled_on` limit placement.
+- 2026-12-16: Buttons live in `pmd-base.css` (used on nearly every page). Secondary buttons are always solid, including over photos, where Dawn makes them see-through. On the pink band, secondary = white with the grey outline. Hover applies only on devices with a real pointer. Dawn's `.button--tertiary` is excluded; it's used for remove icons, chips and close buttons.
+- 2026-12-16: Card styles are added at the end of Dawn's `component-card.css`, which already loads wherever cards render, instead of a new file linked in ~10 places. Dawn's image hover rules were removed from it. Horizontal cards (product page add-ons) keep Dawn's layout for now.
+- 2026-12-16: Exception to the settings lock-down, at the developer's request: card shadows can be switched on or off globally and per section; the section wins. On/off only; the shadow values stay in the tokens (`--card-shadow` points to `--shadow-card` or `none`). Default on. The hover lift is not affected. New card sections need the `card_shadow` setting and the `card-shadow-…` class on their wrapper.
+- 2026-12-16: Product badges. Sale and Sold out are automatic and come first; Best seller, New and Award winner come from the product tags `badge-best-seller`, `badge-new`, `badge-award` (lowercase). Two at most. Quick add keeps the labels "Add to cart" and "Choose options" instead of the mockup's "Quick add", because they say which one opens a pop-up.
+- 2026-12-16: Text colours and sizes in Dawn's component and section stylesheets are edited in place (values only, same selectors), because those files load after `pmd-base.css`. `base.css` stays as shipped. Supporting text uses `--color-text-secondary`; links and controls use the full foreground colour. Fades on disabled, loading and image states are kept.
 
 ## Needs you
 
@@ -65,10 +75,11 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - [ ] Quiz scope: questions, concerns, product mapping (if a device finder is wanted).
 - [ ] Legal wording for clinical and warranty claims.
 - [ ] How the EU, CA and AU domains are set up, and what they do while only US is live.
+- [ ] Product card data: tag products with the badge tags; set colours on the Color option (swatches); turn on quick add and product rating in the section settings.
 
 ## Open questions
 
-- None yet.
+- Reviews: where do ratings and review text come from in an app-free build? The theme reads the standard `reviews.rating` and `reviews.rating_count` metafields; nothing fills them yet.
 
 ## Backlog (app-free build)
 
@@ -79,6 +90,14 @@ Features that would need an app go here with their native alternative.
 ### Technical backlog
 
 - Before launch (performance phase): consider merging `assets/pmd-base.css` into `base.css` and deleting the Dawn rules it overrides (saves ~938 bytes gzipped on first visit).
+- Buttons, with the product page: style "Buy it now" (`.shopify-payment-button__button--unbranded`), still on Dawn's styles.
+- Gift card page: two 12px sizes and four faded texts left in `template-giftcard.css`; fix with its buttons.
+- Buttons, gift card page: `template-giftcard.css` has its own button rules and doesn't load `pmd-base.css`.
+- Buttons, with the article page: the comment submit in `sections/main-article.liquid` is an `<input>`, which can't show the sweep; change it to `<button>`.
+- `.button--tertiary` text is charcoal on the Dark scheme, so it can't be seen there (already so before the button step).
+- Arrow nudge on button hover: add with the first section that has an arrow button.
+- Collection tiles as in the mockup (4:5 photo, white text): build with the Shop by Collection section.
+- Horizontal add-on cards: style with the product page.
 
 ## Theme check results
 
@@ -91,6 +110,11 @@ Features that would need an app go here with their native alternative.
 | 2026-12-14 | Snippet + `password.liquid` + `gift_card.liquid` | 0 errors; 25 warnings (password.liquid's `scheme_classes` warning gone); all remaining are in Dawn's own files |
 | 2026-12-14 | Settings change set (47 files) | 0 errors; 25 warnings (unchanged). Also: 0 remaining references to removed settings, 0 `color_scheme` setting types, all 17 JSON files and 47 section schemas parse |
 | 2026-12-14 | Base CSS layer (`pmd-base.css` + 3 small edits) | 0 errors; 25 warnings (unchanged). `pmd-base.css`: no raw hex, px, rem or ms values outside comments; every `var(--…)` it uses exists |
+| 2026-12-16 | Buttons (`pmd-base.css` section 8, 2 tokens) | 0 errors; 25 warnings (unchanged; none in PMD files). Every `var(--…)` in section 8 exists |
+| 2026-12-16 | Cards (`component-card.css`) | 0 errors; 25 warnings (unchanged) |
+| 2026-12-16 | Card shadow settings (13 files) | 0 errors; 25 warnings (unchanged) |
+| 2026-12-16 | Product card content (6 files) | 0 errors; 25 warnings (unchanged) |
+| 2026-12-16 | Text cleanup (23 files) | 0 errors; 25 warnings (unchanged). No text under 14px left in component and section stylesheets, except the gift card page |
 
 ## Glossary
 

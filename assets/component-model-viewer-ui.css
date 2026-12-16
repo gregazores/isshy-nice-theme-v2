@@ -4,16 +4,16 @@
 }
 
 .shopify-model-viewer-ui .shopify-model-viewer-ui__button {
-  color: rgba(var(--color-foreground), 0.75);
+  color: rgb(var(--color-foreground));
 }
 
 .shopify-model-viewer-ui .shopify-model-viewer-ui__button--control:hover {
-  color: rgba(var(--color-foreground), 0.55);
+  color: var(--color-accent-alt);
 }
 
 .shopify-model-viewer-ui .shopify-model-viewer-ui__button--control:active,
 .shopify-model-viewer-ui .shopify-model-viewer-ui__button--control.focus-visible:focus {
-  color: rgba(var(--color-foreground), 0.55);
+  color: var(--color-accent-alt);
   background: rgba(var(--color-foreground), 0.04);
 }
 

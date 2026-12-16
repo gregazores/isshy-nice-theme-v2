@@ -1,7 +1,7 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'section-collection-list.css' | asset_url | stylesheet_tag }}
 
-<div class="page-width">
+<div class="page-width card-shadow-{{ section.settings.card_shadow }}">
   <h1 class="title title--primary inline-richtext{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
     {{ section.settings.title }}
   </h1>
@@ -118,6 +118,26 @@
       "step": 1,
       "default": 3,
       "label": "t:sections.main-list-collections.settings.columns_desktop.label"
+    },
+    {
+      "type": "select",
+      "id": "card_shadow",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:sections.all.card_shadow.options__1.label"
+        },
+        {
+          "value": "show",
+          "label": "t:sections.all.card_shadow.options__2.label"
+        },
+        {
+          "value": "hide",
+          "label": "t:sections.all.card_shadow.options__3.label"
+        }
+      ],
+      "default": "theme",
+      "label": "t:sections.all.card_shadow.label"
     },
     {
       "type": "select",

@@ -71,6 +71,18 @@
     ]
   },
   {
+    "name": "t:settings_schema.pmd_cards.name",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "card_shadows",
+        "label": "t:settings_schema.pmd_cards.settings.card_shadows.label",
+        "info": "t:settings_schema.pmd_cards.settings.card_shadows.info",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.brand_information.name",
     "settings": [
       {

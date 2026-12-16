@@ -3,7 +3,7 @@
    Loaded right after base.css; same selectors, later in the cascade, so these
    rules win without !important. Values come from pmd-tokens.css only.
    Sections: 1 motion · 2 per-scheme colours · 3 links · 4 type · 5 small text
-             6 layout · 7 focus ring
+             6 layout · 7 focus ring · 8 buttons
    ========================================================================== */
 
 /* ---------- 1. Motion: Dawn's timings mapped to PMD tokens ----------
@@ -157,6 +157,56 @@ blockquote,
   letter-spacing: normal;
 }
 
+.utility-bar .localization-wrapper .disclosure .localization-form__select,
+.utility-bar .localization-wrapper .disclosure__link {
+  font-size: var(--text-small);
+}
+
+/* Field label once it moves up inside the field (10px in Dawn). Its line
+   height keeps it clear of the typed text. */
+.field__input:focus ~ .field__label,
+.field__input:not(:placeholder-shown) ~ .field__label,
+.field__input:-webkit-autofill ~ .field__label {
+  font-size: var(--text-small);
+  line-height: var(--leading-h3);
+  letter-spacing: normal;
+}
+
+/* Cart count: grows with its number instead of a fixed 17px circle */
+.cart-count-bubble {
+  width: auto;
+  min-width: var(--space-3);
+  height: var(--space-3);
+  padding-inline: calc(var(--space-1) / 2);
+  border-radius: var(--radius-pill);
+}
+
+/* Text Dawn fades with opacity, at full strength: supporting text in the
+   secondary colour, links and typed text in the main one */
+.light {
+  opacity: 1;
+  color: rgb(var(--color-text-secondary));
+}
+
+.field__label {
+  color: rgb(var(--color-text-secondary));
+}
+
+.select__select,
+.header__menu-item,
+.header__heading-link .h2 {
+  color: rgb(var(--color-foreground));
+}
+
+.quantity__input {
+  opacity: 1;
+}
+
+.link--text:hover,
+.share-button__fallback button:hover {
+  color: rgb(var(--color-link));
+}
+
 /* ---------- 6. Layout: brand gutters (21px mobile, 34px from 900px) ---------- */
 .page-width {
   padding-inline: var(--gutter);
@@ -200,4 +250,123 @@ blockquote,
 .customer select:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+/* ---------- 8. Buttons (brand guide §8) ----------
+   Dawn's .button--tertiary (remove icons, filter chips, close buttons) is left
+   out with :where(), which adds no specificity, so component CSS still wins.
+   States only change variables; the sweep itself is written once, in ::before. */
+:root,
+.color-scheme-1,
+.color-scheme-2,
+.color-scheme-4 {
+  --color-secondary-button-outline: transparent;
+}
+
+/* On the pink band the secondary button is white, so it gets the light
+   button's outline */
+.color-scheme-3 {
+  --color-secondary-button-outline: var(--color-border-control);
+}
+
+.button:where(:not(.button--tertiary)),
+.shopify-challenge__button {
+  --button-outline: transparent;
+  --button-sweep: 0;
+  --button-sweep-color: var(--color-accent-alt);
+  isolation: isolate;
+  overflow: hidden;
+  gap: var(--space-1);
+  min-height: var(--button-h);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-button);
+  text-align: center;
+  background-color: rgb(var(--color-button));
+  box-shadow: inset 0 0 0 var(--buttons-border-width) var(--button-outline);
+  /* The label switches colour in one step, once the sweep has reached it */
+  transition: color 0s linear calc(var(--duration-base) * 0.4);
+}
+
+.button--secondary {
+  --button-outline: var(--color-secondary-button-outline);
+}
+
+/* White with a grey outline, for pink and grey grounds */
+.button--light {
+  --color-button: var(--rgb-base);
+  --color-button-text: var(--rgb-text-strongest);
+  --button-outline: var(--color-border-control);
+}
+
+/* The sweep: a magenta layer behind the label, scaled from the left edge */
+.button:where(:not(.button--tertiary))::before,
+.shopify-challenge__button::before {
+  border-radius: 0;
+  box-shadow: none;
+  background-color: var(--button-sweep-color);
+  transform: scaleX(var(--button-sweep));
+  transform-origin: left center;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* Dawn draws its button border here; ours is the outline above */
+.button:where(:not(.button--tertiary))::after,
+.shopify-challenge__button::after {
+  content: none;
+}
+
+/* Only where a real pointer exists, so a tapped button doesn't stay magenta */
+@media (hover: hover) {
+  .button:where(:not(.button--tertiary)):hover,
+  .shopify-challenge__button:hover {
+    --button-sweep: 1;
+    color: var(--color-base);
+  }
+}
+
+.button:where(:not(.button--tertiary)):focus-visible,
+.shopify-challenge__button:focus-visible {
+  --button-sweep: 1;
+  color: var(--color-base);
+}
+
+.button:where(:not(.button--tertiary)):active,
+.shopify-challenge__button:active {
+  --button-sweep: 1;
+  --button-sweep-color: var(--color-accent-alt-deep);
+  color: var(--color-base);
+}
+
+/* Dawn drops the box-shadow after a mouse click; keep the outline */
+.button:where(:not(.button--tertiary)):focus:not(:focus-visible):not(.focused) {
+  box-shadow: inset 0 0 0 var(--buttons-border-width) var(--button-outline);
+}
+
+/* Disabled: outline only, readable label, no fade */
+.button:where(:not(.button--tertiary)):disabled,
+.button:where(:not(.button--tertiary))[aria-disabled='true'],
+.button:where(:not(.button--tertiary)).disabled {
+  --button-outline: var(--color-border-control);
+  --button-sweep: 0;
+  opacity: 1;
+  color: rgb(var(--color-text-secondary));
+  background-color: transparent;
+}
+
+/* Loading: Dawn also sets aria-disabled, so restore the fill and show the
+   spinner beside the label instead of hiding the label */
+.button:where(:not(.button--tertiary)).loading {
+  --button-outline: transparent;
+  color: rgb(var(--color-button-text));
+  background-color: rgb(var(--color-button));
+}
+
+.button:where(:not(.button--tertiary)).loading > .loading__spinner {
+  position: static;
+  order: -1;
+  height: auto;
+  transform: none;
 }

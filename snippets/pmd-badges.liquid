@@ -1,0 +1,50 @@
+{% doc %}
+  Renders up to two product badges: sold out or sale first, then badges set
+  with product tags (badge-best-seller, badge-new, badge-award).
+  Renders nothing when the product has no badges.
+
+  @param {product} product - The product to label.
+  @param {string} id - ID for the wrapper, so a link can reference it with aria-labelledby.
+  @param {string} [class] - Extra classes for the wrapper, such as the position on a card.
+
+  @example
+  {% render 'pmd-badges', product: product, id: 'Badge-1', class: 'top left' %}
+{% enddoc %}
+{%- liquid
+  assign keys = ''
+  if product.available == false
+    assign keys = 'sold-out,'
+  elsif product.compare_at_price > product.price
+    assign keys = 'sale,'
+  endif
+  if product.tags contains 'badge-best-seller'
+    assign keys = keys | append: 'best-seller,'
+  endif
+  if product.tags contains 'badge-new'
+    assign keys = keys | append: 'new,'
+  endif
+  if product.tags contains 'badge-award'
+    assign keys = keys | append: 'award,'
+  endif
+  assign keys = keys | split: ','
+-%}
+{%- if keys.size > 0 -%}
+  <div id="{{ id }}" class="card__badge {{ class }}">
+    {%- for key in keys limit: 2 -%}
+      <span class="badge pmd-badge--{{ key }}">
+        {%- case key -%}
+          {%- when 'sold-out' -%}
+            {{- 'products.product.sold_out' | t -}}
+          {%- when 'sale' -%}
+            {{- 'products.product.on_sale' | t -}}
+          {%- when 'best-seller' -%}
+            {{- 'products.product.badges.best_seller' | t -}}
+          {%- when 'new' -%}
+            {{- 'products.product.badges.new' | t -}}
+          {%- when 'award' -%}
+            {{- 'products.product.badges.award' | t -}}
+        {%- endcase -%}
+      </span>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

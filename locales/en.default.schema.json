@@ -52,6 +52,15 @@
         }
       }
     },
+    "pmd_cards": {
+      "name": "Cards",
+      "settings": {
+        "card_shadows": {
+          "label": "Show card shadows",
+          "info": "Applies to product, collection and blog cards. Each section can override this."
+        }
+      }
+    },
     "cards": {
       "name": "Product cards",
       "settings": {
@@ -396,6 +405,18 @@
   },
   "sections": {
     "all": {
+      "card_shadow": {
+        "label": "Card shadow",
+        "options__1": {
+          "label": "Use theme setting"
+        },
+        "options__2": {
+          "label": "Show"
+        },
+        "options__3": {
+          "label": "Hide"
+        }
+      },
       "animation": {
         "content": "Animations",
         "image_behavior": {

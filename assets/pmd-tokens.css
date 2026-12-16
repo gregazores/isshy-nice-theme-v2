@@ -95,6 +95,7 @@
   --leading-small: 1.5;
 
   --tracking-display: -0.01em; /* Playfair display headline only (mockup .t-display) */
+  --tracking-button: 0.02em;   /* Button labels (mockup .btn) */
   --tracking-label: 0.08em;    /* Uppercase eyebrows and labels only */
   --measure: 68ch;           /* 60-75 characters per line */
 
@@ -127,6 +128,7 @@
   --header-h: 56px;
   --announcement-h: 44px;
   --target-min: 44px;          /* WCAG 2.2 target size floor for this theme */
+  --button-h: 48px;            /* Default button height (mockup .btn) */
 
   /* ---------- Shape and depth ---------- */
   --radius-s: 8px;
