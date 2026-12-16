@@ -8,7 +8,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - **Last session:** 2026-12-16
 - **Next step:** header, part 3 "mega menus" (needs the main menu in the admin, see Needs you). Header order, one part at a time: (1) main bar, done; (2) announcement bar, done; (3) mega menus; (4) mobile drill-down drawer; (5) search panel (final style for the compact search field). Then footer, then cart drawer. Design reference: `brief/pmd-mockups/pmd-mockups/index.html`.
 - **Checked in the preview by the developer (2026-12-16):** focus rings, contact form, add to cart.
-- **Still to check in the preview:** main bar (logo from Brand settings, account pop-up, hide and return on scroll, cart count after add to cart); announcement bar (drawer opens when the section is selected in the theme editor, real offer images); newsletter field; price filter; "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
+- **Still to check in the preview:** main bar (logo from Brand settings, account pop-up, hide and return on scroll, cart count after add to cart); offers drawer on a real phone (swipe, strip at the bottom); "Announcement messages" when shown; newsletter field; price filter; "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
 
 ## Done
 
@@ -77,6 +77,8 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-16: The full menu shows from 1200px, as in the mockup (Dawn: 990px). The account icon stays in the bar on mobile until the mobile drawer has an account link (part 4).
 - 2026-12-16: The announcement bar follows the old theme's design at the developer's request (one line plus an offers drawer), not the mockup's three rotating messages. Rebuilt on tokens with the browser's `<dialog>`. Always on the Dark scheme. Phone strip below 600px.
 - 2026-12-16: Two announcement sections, switched with the eye icon in the theme editor: "Announcement with offers" (drawer, showing) and "Announcement messages" (the mockup's version, hidden). Separate element and class names, so both can run together.
+- 2026-12-16: No mouse dragging in the offers drawer (tried in a draft, dropped by the developer). The wheel scrolls it on desktop, swiping on phones.
+- 2026-12-16: Theme editor changes are saved on the development theme and may not be in the local files. Before a commit, pull the changed JSON files from "Development (64c1fb-IsshyNice)" and compare first. The editor and preview only show local changes while `shopify theme dev` is running.
 
 ## Needs you
 
@@ -96,6 +98,7 @@ Read at the start of every session; update at the end. Sources and rules are in 
 ## Open questions
 
 - Reviews: where do ratings and review text come from in an app-free build? The theme reads the standard `reviews.rating` and `reviews.rating_count` metafields; nothing fills them yet.
+- Home page, Featured collection: the theme editor has collection `frontpage` and quick add `standard`; `templates/index.json` has `all` and `none`. Keep the editor's version? (asked 2026-12-16, not answered)
 
 ## Backlog (app-free build)
 
