@@ -1,0 +1,343 @@
+/* ==========================================================================
+   PMD Beauty: mobile menu drawer (below 1200px)
+   Loaded by snippets/pmd-menu-drawer.liquid, used by both headers.
+   Values come from pmd-tokens.css. Links inside level-2 panels reuse the
+   mega menu classes from pmd-header.css (.pmd-mega__list, .pmd-mega__link,
+   .pmd-mega__all).
+   Sections: 1 menu button · 2 drawer and motion · 3 head · 4 panels
+             5 level 1 · 6 level 2 · 7 utility links · 8 bottom sheet
+   ========================================================================== */
+
+/* ---------- 1. Menu button: in the bar below 1200px only ---------- */
+.header__bar .pmd-menu-drawer {
+  display: flex;
+}
+
+@media screen and (min-width: 1200px) {
+  .header__bar .pmd-menu-drawer {
+    display: none;
+  }
+}
+
+/* ---------- 2. Drawer: slides in from the left, page dims ----------
+   (Header setting "Opens from": Left side. Bottom is section 8.)
+   Older browsers that can't animate a closing dialog just close it. */
+.pmd-drawer {
+  inset: 0 auto 0 0;
+  width: min(var(--sidebar), 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background-color: rgb(var(--color-background));
+}
+
+.pmd-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.pmd-drawer::backdrop {
+  background-color: var(--color-overlay);
+}
+
+.pmd-drawer,
+.pmd-drawer::backdrop {
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+.pmd-drawer {
+  transform: translateX(-100%);
+  transition-property: transform, display, overlay;
+}
+
+.pmd-drawer::backdrop {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+}
+
+.pmd-drawer[open] {
+  transform: none;
+}
+
+.pmd-drawer[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .pmd-drawer[open] {
+    transform: translateX(-100%);
+  }
+
+  .pmd-drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* ---------- 3. Head: logo and close button, as tall as the bar ---------- */
+.pmd-drawer__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--header-h);
+  padding-inline: var(--gutter) var(--space-1);
+  border-bottom: var(--border-subtle);
+}
+
+.pmd-drawer__logo {
+  display: block;
+  width: auto;
+  height: var(--logo-h);
+}
+
+.pmd-drawer__shop-name {
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+}
+
+.pmd-drawer__close {
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+}
+
+.pmd-drawer__close .icon {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+@media (hover: hover) {
+  .pmd-drawer__close:hover {
+    box-shadow: inset 0 0 0 var(--buttons-border-width) currentColor;
+  }
+}
+
+/* ---------- 4. Panels: level 2 slides in over level 1 ---------- */
+.pmd-drawer__nav {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.pmd-drawer__panel {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--gutter) var(--space-4);
+  background-color: rgb(var(--color-background));
+}
+
+.pmd-drawer__panel--sub {
+  visibility: hidden;
+  transform: translateX(100%);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--duration-base);
+}
+
+.pmd-drawer__panel--sub.is-open {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* ---------- 5. Level 1: one row per bar item ---------- */
+.pmd-drawer__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pmd-drawer__list > li {
+  border-bottom: var(--border-subtle);
+}
+
+.pmd-drawer__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  /* Same height as the bar's row */
+  min-height: var(--header-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: rgb(var(--color-foreground));
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pmd-drawer__link.is-active {
+  color: rgb(var(--color-link));
+}
+
+.pmd-drawer__link .svg-wrapper,
+.pmd-drawer__back .svg-wrapper {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.pmd-drawer__link .icon,
+.pmd-drawer__back .icon {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 6. Level 2: back, title, groups ---------- */
+.pmd-drawer__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--header-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: rgb(var(--color-link));
+  font-family: inherit;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+/* The chevron points right; turned to point back */
+.pmd-drawer__back .icon {
+  transform: rotate(180deg);
+}
+
+.pmd-drawer__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+}
+
+.pmd-drawer__group {
+  padding-block: var(--space-2);
+}
+
+.pmd-drawer__group + .pmd-drawer__group {
+  border-top: var(--border-subtle);
+}
+
+/* Small uppercase label (brand guide: tracking on uppercase labels only) */
+.pmd-drawer__heading {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  margin: 0;
+  color: rgb(var(--color-text-secondary));
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-small);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.pmd-drawer__heading-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  border-radius: var(--radius-s);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.pmd-drawer__heading-link.is-active {
+  color: rgb(var(--color-link));
+}
+
+/* ---------- 7. Utility links: account, help, shipping ---------- */
+.pmd-drawer__utility {
+  display: grid;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pmd-drawer__utility-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  border-radius: var(--radius-s);
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+}
+
+a.pmd-drawer__utility-link {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  a.pmd-drawer__utility-link:hover {
+    color: rgb(var(--color-link));
+    text-decoration-color: currentColor;
+  }
+}
+
+.pmd-drawer__utility-link .svg-wrapper {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.pmd-drawer__utility-link .icon {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* The account and close icons are outline icons; keep them unfilled */
+.pmd-drawer__utility-link .icon-account {
+  fill: none;
+}
+
+/* ---------- 8. Bottom sheet (Header setting "Opens from": Bottom) ----------
+   Rises from the bottom edge and stops below the bar, so the logo and
+   icons stay in view above the dimmed page. Panels still slide sideways. */
+.pmd-drawer--bottom {
+  inset: auto 0 0;
+  width: 100%;
+  height: calc(100dvh - var(--header-h));
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  transform: translateY(100%);
+}
+
+.pmd-drawer--bottom[open] {
+  transform: none;
+}
+
+@starting-style {
+  .pmd-drawer--bottom[open] {
+    transform: translateY(100%);
+  }
+}

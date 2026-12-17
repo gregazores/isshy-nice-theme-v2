@@ -1,0 +1,32 @@
+{% doc %}
+  One link in a mega menu column, with an optional round thumbnail taken
+  from the linked collection's or product's own image.
+
+  @param {object} link - A menu link
+  @param {boolean} [show_thumbs] - Show the round thumbnail
+
+  @example
+  {% render 'pmd-mega-menu-link', link: grandchildlink, show_thumbs: true %}
+{% enddoc %}
+
+<a
+  href="{{ link.url }}"
+  class="pmd-mega__link focus-inset{% if link.active or link.child_active %} is-active{% endif %}"
+  {% if link.current %}
+    aria-current="page"
+  {% endif %}
+>
+  {%- if show_thumbs -%}
+    {%- assign thumb = link.object.featured_image -%}
+    <span class="pmd-mega__thumb" aria-hidden="true">
+      {%- if thumb != blank -%}
+        {{
+          thumb
+          | image_url: width: 68, height: 68, crop: 'center'
+          | image_tag: width: 34, height: 34, loading: 'lazy', alt: ''
+        }}
+      {%- endif -%}
+    </span>
+  {%- endif -%}
+  <span>{{- link.title | escape -}}</span>
+</a>

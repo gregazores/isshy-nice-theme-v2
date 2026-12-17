@@ -1,0 +1,21 @@
+/* ==========================================================================
+   PMD Beauty: Header V2 additions
+   Loaded by sections/header-v2.liquid after pmd-header.css, which holds all
+   the shared bar and mega menu styles. Only the rules that name Header's own
+   elements (sticky-header, pmd-mega-nav) are repeated here for V2's.
+   ========================================================================== */
+
+/* Sticky bar (pmd-header.css section 1) */
+.section-header:has(> pmd-header-v2) {
+  position: sticky;
+  top: 0;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* Before the script loads, keyboard focus opens a panel (section 7) */
+pmd-header-v2-nav:not(:defined) .pmd-nav__item:focus-within > .pmd-mega {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}

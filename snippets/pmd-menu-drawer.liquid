@@ -1,0 +1,345 @@
+{% doc %}
+  Mobile menu drawer (below 1200px), shared by both headers: the menu
+  button in the bar and a <dialog> that slides in from the left.
+  Level 1 lists the bar's items and the utility links; a mega menu item
+  slides in its own panel (level 2, pmd-menu-drawer-panel.liquid).
+  - Header passes its nested main menu (menu), plus its blocks for the
+    "Shop all" labels.
+  - Header V2 passes only its blocks.
+  Highlighting is worked out in Liquid, the same way as the desktop menus.
+  Styles: assets/pmd-menu-drawer.css.
+
+  @param {object} [menu] - Header: the nested main menu (section.settings.menu)
+  @param {object[]} [blocks] - The header's blocks (section.blocks)
+  @param {object} [logo] - Logo image, shown at the top of the drawer
+  @param {string} [help_link] - "Help and support" link
+  @param {string} [shipping_text] - Shipping message, e.g. free shipping threshold
+  @param {string} [shipping_link] - Link for the shipping message
+  @param {string} [position] - 'left' (default) or 'bottom': where the drawer slides in from
+
+  @example
+  {% render 'pmd-menu-drawer', blocks: section.blocks, logo: logo %}
+{% enddoc %}
+
+{{ 'pmd-menu-drawer.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign default_view_all = 'sections.header.view_all' | t
+  assign panels = ''
+-%}
+
+<pmd-menu-drawer class="pmd-menu-drawer">
+  <button
+    type="button"
+    class="header__icon header__icon--menu link focus-inset"
+    aria-haspopup="dialog"
+    aria-label="{{ 'sections.header.menu' | t }}"
+    data-open
+  >
+    <span class="svg-wrapper">{{- 'icon-hamburger.svg' | inline_asset_content -}}</span>
+  </button>
+
+  <dialog
+    class="pmd-drawer pmd-drawer--{{ position | default: 'left' }} color-scheme-1"
+    aria-label="{{ 'sections.header.menu' | t }}"
+  >
+    <div class="pmd-drawer__head">
+      {%- if logo != blank -%}
+        {%- assign logo_width = logo.aspect_ratio | times: 24 | ceil -%}
+        {{
+          logo
+          | image_url: width: 300
+          | image_tag:
+            class: 'pmd-drawer__logo',
+            width: logo_width,
+            height: 24,
+            loading: 'lazy',
+            alt: ''
+        }}
+      {%- else -%}
+        <span class="pmd-drawer__shop-name" aria-hidden="true">{{ shop.name }}</span>
+      {%- endif -%}
+      <button
+        type="button"
+        class="pmd-drawer__close focus-inset"
+        aria-label="{{ 'sections.header.close_menu' | t }}"
+        data-close
+      >
+        {{- 'icon-close-outline.svg' | inline_asset_content -}}
+      </button>
+    </div>
+
+    <nav class="pmd-drawer__nav" aria-label="{{ 'sections.header.menu' | t }}">
+      <div class="pmd-drawer__panel pmd-drawer__panel--main">
+        <ul class="pmd-drawer__list" role="list">
+          {%- if menu != blank -%}
+            {%- comment -%} Header: the nested main menu {%- endcomment -%}
+            {%- for link in menu.links -%}
+              {%- if link.links == blank -%}
+                <li>
+                  <a
+                    href="{{ link.url }}"
+                    class="pmd-drawer__link focus-inset{% if link.active %} is-active{% endif %}"
+                    {% if link.current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{- link.title | escape -}}
+                  </a>
+                </li>
+              {%- else -%}
+                {%- liquid
+                  assign panel_id = 'MenuDrawer-' | append: link.handle
+                  assign view_all_url = ''
+                  if link.url != '#'
+                    assign view_all_url = link.url
+                  endif
+                  # "Shop all" label from the matching Mega menu block, as on desktop
+                  assign view_all_label = default_view_all
+                  for block in blocks
+                    assign block_handle = block.settings.menu_item | handleize
+                    if block.type == 'mega_menu' and block_handle == link.handle and block.settings.view_all_label != blank
+                      assign view_all_label = block.settings.view_all_label
+                    endif
+                  endfor
+                -%}
+                <li>
+                  <button
+                    type="button"
+                    class="pmd-drawer__link focus-inset{% if link.active or link.child_active %} is-active{% endif %}"
+                    aria-expanded="false"
+                    aria-controls="{{ panel_id }}"
+                    data-panel
+                  >
+                    {{- link.title | escape -}}
+                    <span class="svg-wrapper" aria-hidden="true">{{ 'icon-chevron.svg' | inline_asset_content }}</span>
+                  </button>
+                </li>
+                {%- capture panel -%}
+                  {% render 'pmd-menu-drawer-panel',
+                    panel_id: panel_id,
+                    title: link.title,
+                    links: link.links,
+                    view_all_url: view_all_url,
+                    view_all_label: view_all_label
+                  %}
+                {%- endcapture -%}
+                {%- assign panels = panels | append: panel -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- comment -%} Header V2: one item per block {%- endcomment -%}
+            {%- for block in blocks -%}
+              {%- if block.type == 'link' -%}
+                {%- liquid
+                  # Same rule as the desktop bar: same path = current page,
+                  # a path under it = its section
+                  assign link_url = block.settings.link
+                  assign is_current = false
+                  assign is_active = false
+                  if link_url != blank
+                    if request.path == link_url
+                      assign is_current = true
+                      assign is_active = true
+                    endif
+                    assign link_prefix = link_url | append: '/'
+                    assign path_start = request.path | slice: 0, link_prefix.size
+                    if path_start == link_prefix
+                      assign is_active = true
+                    endif
+                  endif
+                -%}
+                {%- if block.settings.title != blank and link_url != blank -%}
+                  <li>
+                    <a
+                      href="{{ link_url }}"
+                      class="pmd-drawer__link focus-inset{% if is_active %} is-active{% endif %}"
+                      {% if is_current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{- block.settings.title | escape -}}
+                    </a>
+                  </li>
+                {%- endif -%}
+              {%- else -%}
+                {%- liquid
+                  assign sub_menu = block.settings.menu
+                  assign label = block.settings.title | default: sub_menu.title
+                  assign panel_id = 'MenuDrawer-' | append: block.id
+                  assign view_all_url = block.settings.view_all_link
+                  assign view_all_label = block.settings.view_all_label | default: default_view_all
+                  assign menu_active = false
+                  if view_all_url != blank and request.path == view_all_url
+                    assign menu_active = true
+                  endif
+                  for childlink in sub_menu.links
+                    if childlink.active or childlink.child_active
+                      assign menu_active = true
+                    endif
+                  endfor
+                -%}
+                {%- if sub_menu.links != blank -%}
+                  <li>
+                    <button
+                      type="button"
+                      class="pmd-drawer__link focus-inset{% if menu_active %} is-active{% endif %}"
+                      aria-expanded="false"
+                      aria-controls="{{ panel_id }}"
+                      data-panel
+                    >
+                      {{- label | escape -}}
+                      <span class="svg-wrapper" aria-hidden="true">{{ 'icon-chevron.svg' | inline_asset_content }}</span>
+                    </button>
+                  </li>
+                  {%- capture panel -%}
+                    {% render 'pmd-menu-drawer-panel',
+                      panel_id: panel_id,
+                      title: label,
+                      links: sub_menu.links,
+                      view_all_url: view_all_url,
+                      view_all_label: view_all_label
+                    %}
+                  {%- endcapture -%}
+                  {%- assign panels = panels | append: panel -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+
+        {%- comment -%} Utility links: account, help, shipping message {%- endcomment -%}
+        <ul class="pmd-drawer__utility" role="list">
+          {%- if shop.customer_accounts_enabled -%}
+            <li>
+              <a href="{{ routes.account_url }}" class="pmd-drawer__utility-link focus-inset">
+                <span class="svg-wrapper" aria-hidden="true">{{ 'icon-account.svg' | inline_asset_content }}</span>
+                {{- 'customer.account.title' | t -}}
+              </a>
+            </li>
+          {%- endif -%}
+          {%- if help_link != blank -%}
+            <li>
+              <a href="{{ help_link }}" class="pmd-drawer__utility-link focus-inset">
+                <span class="svg-wrapper" aria-hidden="true">{{ 'icon-chat-bubble.svg' | inline_asset_content }}</span>
+                {{- 'sections.header.help' | t -}}
+              </a>
+            </li>
+          {%- endif -%}
+          {%- if shipping_text != blank -%}
+            <li>
+              {%- if shipping_link != blank -%}
+                <a href="{{ shipping_link }}" class="pmd-drawer__utility-link focus-inset">
+              {%- else -%}
+                <span class="pmd-drawer__utility-link">
+              {%- endif -%}
+              <span class="svg-wrapper" aria-hidden="true">{{ 'icon-truck.svg' | inline_asset_content }}</span>
+              {{- shipping_text | escape -}}
+              {%- if shipping_link != blank -%}
+                </a>
+              {%- else -%}
+                </span>
+              {%- endif -%}
+            </li>
+          {%- endif -%}
+        </ul>
+      </div>
+
+      {{ panels }}
+    </nav>
+  </dialog>
+</pmd-menu-drawer>
+
+{% javascript %}
+  // Mobile menu drawer: <dialog> keeps focus inside, dims the page and
+  // closes on Escape by itself. A level-2 panel slides in over level 1;
+  // Escape or "Back to menu" returns to level 1 first.
+  class PmdMenuDrawer extends HTMLElement {
+    connectedCallback() {
+      this.dialog = this.querySelector('dialog');
+      this.main = this.querySelector('.pmd-drawer__panel--main');
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+
+      this.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target;
+          if (target.closest('[data-open]')) this.open();
+          else if (target.closest('[data-panel]')) this.showPanel(target.closest('[data-panel]'));
+          else if (target.closest('[data-back]')) this.hidePanel();
+          // A click on the dimmed page lands on the dialog element itself
+          else if (target.closest('[data-close]') || target === this.dialog) this.dialog.close();
+        },
+        { signal }
+      );
+
+      // Escape on a level-2 panel goes back to level 1 instead of closing
+      this.dialog.addEventListener(
+        'cancel',
+        (event) => {
+          if (!this.trigger) return;
+          event.preventDefault();
+          this.hidePanel();
+        },
+        { signal }
+      );
+      this.dialog.addEventListener('close', () => this.onClose(), { signal });
+
+      // The drawer is for small screens only: close it if the window grows
+      this.wide = window.matchMedia('(min-width: 1200px)');
+      this.wide.addEventListener('change', (event) => event.matches && this.dialog.close(), { signal });
+    }
+
+    disconnectedCallback() {
+      this.controller.abort();
+      if (this.dialog.open) document.body.classList.remove('overflow-hidden');
+    }
+
+    open() {
+      if (this.dialog.open) return;
+      this.reset();
+      this.dialog.showModal();
+      document.body.classList.add('overflow-hidden');
+    }
+
+    onClose() {
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    showPanel(button) {
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      if (!panel) return;
+      this.trigger = button;
+      this.panel = panel;
+      button.setAttribute('aria-expanded', 'true');
+      panel.inert = false;
+      panel.classList.add('is-open');
+      this.main.inert = true;
+      // preventScroll: the panel is still sliding in, and a normal focus
+      // would scroll the menu sideways to reach it
+      panel.querySelector('[data-back]').focus({ preventScroll: true });
+    }
+
+    hidePanel() {
+      if (!this.trigger) return;
+      const button = this.trigger;
+      this.reset();
+      button.focus({ preventScroll: true });
+    }
+
+    // Back to level 1 with no panel open
+    reset() {
+      this.trigger?.setAttribute('aria-expanded', 'false');
+      if (this.panel) {
+        this.panel.classList.remove('is-open');
+        this.panel.inert = true;
+      }
+      this.main.inert = false;
+      this.trigger = null;
+      this.panel = null;
+    }
+  }
+
+  if (!customElements.get('pmd-menu-drawer')) customElements.define('pmd-menu-drawer', PmdMenuDrawer);
+{% endjavascript %}

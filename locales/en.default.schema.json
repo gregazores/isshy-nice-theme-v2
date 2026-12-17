@@ -1244,6 +1244,164 @@
         },
         "customer_account_menu": {
           "content": "Manage customer accounts in [theme settings](/editor?context=theme&category=customer%20accounts)."
+        },
+        "mobile_menu_header": {
+          "content": "Mobile menu"
+        },
+        "mobile_menu_position": {
+          "label": "Opens from",
+          "options__1": {
+            "label": "Left side"
+          },
+          "options__2": {
+            "label": "Bottom"
+          }
+        },
+        "help_link": {
+          "label": "Help and support link",
+          "info": "Shown at the bottom of the mobile menu, with Account. Leave empty to hide."
+        },
+        "shipping_text": {
+          "label": "Shipping message",
+          "info": "Shown at the bottom of the mobile menu. Leave empty to hide."
+        },
+        "shipping_link": {
+          "label": "Shipping message link"
+        }
+      },
+      "blocks": {
+        "mega_menu": {
+          "name": "Mega menu",
+          "settings": {
+            "menu_item": {
+              "label": "Menu item",
+              "info": "Type the top menu item's title exactly as it is in Content > Menus, for example Shop. Its sub-links fill the columns: column headings, then the links under them."
+            },
+            "layout": {
+              "label": "Layout",
+              "info": "Menu items with sub-links but no mega menu block show as columns without images.",
+              "options__1": {
+                "label": "Columns + 1 image"
+              },
+              "options__2": {
+                "label": "Grid + 2 images"
+              },
+              "options__3": {
+                "label": "1 column + 2 images"
+              }
+            },
+            "show_thumbnails": {
+              "label": "Show link thumbnails",
+              "info": "Round photo beside links to collections and products, taken from the collection or product"
+            },
+            "view_all_label": {
+              "label": "View all link label",
+              "info": "Link to the menu item's own page, under the columns. Hidden when the menu item's link is #"
+            },
+            "promo_1": {
+              "content": "Image 1"
+            },
+            "promo_2": {
+              "content": "Image 2",
+              "info": "Not shown with Columns + 1 image"
+            },
+            "promo_image": {
+              "label": "Image"
+            },
+            "promo_alt": {
+              "label": "Image description (alt text)",
+              "info": "Describe the photo for people who can't see it"
+            },
+            "promo_title": {
+              "label": "Title"
+            },
+            "promo_text": {
+              "label": "Text"
+            },
+            "promo_link_label": {
+              "label": "Link label"
+            },
+            "promo_link": {
+              "label": "Link"
+            }
+          }
+        }
+      }
+    },
+    "header-v2": {
+      "name": "Header V2",
+      "blocks": {
+        "link": {
+          "name": "Link",
+          "settings": {
+            "title": {
+              "label": "Label"
+            },
+            "link": {
+              "label": "Link",
+              "info": "Highlighted on this page and on pages under it, such as products in the collection"
+            }
+          }
+        },
+        "mega_columns": {
+          "name": "Mega menu: columns + 1 image"
+        },
+        "mega_grid": {
+          "name": "Mega menu: grid + 2 images"
+        },
+        "mega_list": {
+          "name": "Mega menu: 1 column + 2 images"
+        },
+        "mega": {
+          "settings": {
+            "menu": {
+              "label": "Menu",
+              "info": "Create it in Content > Menus. Its items are the column headings; their sub-items are the links under each heading."
+            },
+            "title": {
+              "label": "Label in the bar",
+              "info": "Leave empty to use the menu's name"
+            },
+            "show_thumbnails": {
+              "label": "Show link thumbnails",
+              "info": "Round photo beside links to collections and products, taken from the collection or product"
+            },
+            "view_all": {
+              "content": "Shop all link"
+            },
+            "view_all_link": {
+              "label": "Link",
+              "info": "Shown under the columns. Leave empty for no link."
+            },
+            "view_all_label": {
+              "label": "Label"
+            },
+            "promo_1": {
+              "content": "Image 1"
+            },
+            "promo_2": {
+              "content": "Image 2"
+            },
+            "promo_image": {
+              "label": "Image"
+            },
+            "promo_alt": {
+              "label": "Image description (alt text)",
+              "info": "Describe the photo for people who can't see it"
+            },
+            "promo_title": {
+              "label": "Title"
+            },
+            "promo_text": {
+              "label": "Text"
+            },
+            "promo_link_label": {
+              "label": "Link label"
+            },
+            "promo_link": {
+              "label": "Link"
+            }
+          }
         }
       }
     },

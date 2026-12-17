@@ -1,7 +1,8 @@
 {%- comment -%}
   PMD header, main bar: logo left, menu centre, search, account and cart right.
-  Styles: assets/pmd-header.css. Dropdown, drawer and search overlay are Dawn's
-  snippets until their own steps.
+  Desktop menu: snippets/pmd-mega-menu.liquid, laid out by the "Mega menu" blocks.
+  Mobile menu: snippets/pmd-menu-drawer.liquid (shared with Header V2).
+  Styles: assets/pmd-header.css. The search overlay is Dawn's until its step.
 {%- endcomment -%}
 
 {%- liquid
@@ -32,7 +33,15 @@
 >
   <header class="header__bar page-width{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if show_social_links %} header--has-social{% endif %}">
     {%- if section.settings.menu != blank -%}
-      {% render 'header-drawer', show_social_links: show_social_links %}
+      {% render 'pmd-menu-drawer',
+        menu: section.settings.menu,
+        blocks: section.blocks,
+        logo: logo,
+        help_link: section.settings.help_link,
+        shipping_text: section.settings.shipping_text,
+        shipping_link: section.settings.shipping_link,
+        position: section.settings.mobile_menu_position
+      %}
     {%- endif -%}
 
     {%- if request.page_type == 'index' -%}
@@ -69,7 +78,7 @@
     {%- endif -%}
 
     {%- if section.settings.menu != blank -%}
-      {% render 'header-dropdown-menu' %}
+      {% render 'pmd-mega-menu', menu: section.settings.menu, blocks: section.blocks %}
     {%- endif -%}
 
     <div class="header__icons">
@@ -204,6 +213,141 @@
   );
 
   customElements.define('sticky-header', StickyHeader);
+
+  // Mega menus: open on hover after 200ms (--duration-fast), on click, or with
+  // the down arrow; close on Escape, a click elsewhere, or when focus leaves.
+  // One panel at a time. While one is open, the sticky bar stays in place.
+  class PmdMegaNav extends HTMLElement {
+    static OPEN_DELAY = 200;
+    static CLOSE_DELAY = 150;
+
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      this.stickyHeader = this.closest('sticky-header');
+      this.triggers = [...this.querySelectorAll('button[aria-controls]')];
+
+      this.triggers.forEach((trigger) => {
+        const item = trigger.parentElement;
+        const panel = this.panelOf(trigger);
+
+        trigger.addEventListener('click', () => this.onClick(trigger), { signal });
+
+        trigger.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.key !== 'ArrowDown') return;
+            event.preventDefault();
+            this.setOpen(trigger, true);
+            panel.querySelector('a')?.focus();
+          },
+          { signal }
+        );
+
+        // Mouse only: touch and pen use the click
+        item.addEventListener(
+          'pointerenter',
+          (event) => {
+            if (event.pointerType !== 'mouse') return;
+            this.schedule(() => this.setOpen(trigger, true, 'hover'), PmdMegaNav.OPEN_DELAY);
+          },
+          { signal }
+        );
+
+        item.addEventListener(
+          'pointerleave',
+          (event) => {
+            if (event.pointerType !== 'mouse') return;
+            this.schedule(() => {
+              if (this.openedBy === 'hover' && !item.contains(document.activeElement)) this.setOpen(trigger, false);
+            }, PmdMegaNav.CLOSE_DELAY);
+          },
+          { signal }
+        );
+
+        item.addEventListener(
+          'focusout',
+          (event) => {
+            // No relatedTarget = a click on empty panel space or outside the
+            // page; the outside-click listener below handles the latter
+            if (event.relatedTarget && !item.contains(event.relatedTarget)) this.setOpen(trigger, false);
+          },
+          { signal }
+        );
+
+        // Theme editor: selecting a "Mega menu" block opens its panel
+        panel.addEventListener('shopify:block:select', () => this.setOpen(trigger, true), { signal });
+        panel.addEventListener('shopify:block:deselect', () => this.setOpen(trigger, false), { signal });
+      });
+
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          const open = this.openTrigger();
+          if (event.key !== 'Escape' || !open) return;
+          this.setOpen(open, false);
+          open.focus();
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (!this.contains(event.target)) this.closeAll();
+        },
+        { signal }
+      );
+    }
+
+    disconnectedCallback() {
+      this.controller.abort();
+      clearTimeout(this.timer);
+    }
+
+    panelOf(trigger) {
+      return document.getElementById(trigger.getAttribute('aria-controls'));
+    }
+
+    openTrigger() {
+      return this.triggers.find((trigger) => trigger.getAttribute('aria-expanded') === 'true');
+    }
+
+    // One timer for hover open and close, so moving between items never
+    // leaves two panels fighting
+    schedule(callback, delay) {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(callback, delay);
+    }
+
+    // A click on a panel that hover just opened keeps it open
+    onClick(trigger) {
+      clearTimeout(this.timer);
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      if (isOpen && this.openedBy === 'hover') {
+        this.openedBy = 'click';
+        return;
+      }
+      this.setOpen(trigger, !isOpen, 'click');
+    }
+
+    setOpen(trigger, open, openedBy = 'click') {
+      if (open) {
+        this.triggers.forEach((other) => other !== trigger && this.setOpen(other, false));
+        if (trigger.getAttribute('aria-expanded') !== 'true') this.openedBy = openedBy;
+      }
+      trigger.setAttribute('aria-expanded', String(open));
+      this.panelOf(trigger).classList.toggle('is-open', open);
+      if (this.stickyHeader) this.stickyHeader.preventHide = Boolean(this.openTrigger());
+    }
+
+    closeAll() {
+      clearTimeout(this.timer);
+      this.triggers.forEach((trigger) => this.setOpen(trigger, false));
+    }
+  }
+
+  customElements.define('pmd-mega-nav', PmdMegaNav);
 {% endjavascript %}
 
 <script type="application/ld+json">
@@ -289,8 +433,152 @@
       "default": "scheme-1"
     },
     {
+      "type": "header",
+      "content": "t:sections.header.settings.mobile_menu_header.content"
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu_position",
+      "options": [
+        { "value": "left", "label": "t:sections.header.settings.mobile_menu_position.options__1.label" },
+        { "value": "bottom", "label": "t:sections.header.settings.mobile_menu_position.options__2.label" }
+      ],
+      "default": "left",
+      "label": "t:sections.header.settings.mobile_menu_position.label"
+    },
+    {
+      "type": "url",
+      "id": "help_link",
+      "label": "t:sections.header.settings.help_link.label",
+      "info": "t:sections.header.settings.help_link.info"
+    },
+    {
+      "type": "text",
+      "id": "shipping_text",
+      "label": "t:sections.header.settings.shipping_text.label",
+      "info": "t:sections.header.settings.shipping_text.info"
+    },
+    {
+      "type": "url",
+      "id": "shipping_link",
+      "label": "t:sections.header.settings.shipping_link.label"
+    },
+    {
       "type": "paragraph",
       "content": "t:sections.header.settings.customer_account_menu.content"
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "mega_menu",
+      "name": "t:sections.header.blocks.mega_menu.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "default": "Shop",
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_item.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu_item.info"
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "options": [
+            { "value": "columns", "label": "t:sections.header.blocks.mega_menu.settings.layout.options__1.label" },
+            { "value": "grid", "label": "t:sections.header.blocks.mega_menu.settings.layout.options__2.label" },
+            { "value": "list", "label": "t:sections.header.blocks.mega_menu.settings.layout.options__3.label" }
+          ],
+          "default": "columns",
+          "label": "t:sections.header.blocks.mega_menu.settings.layout.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.layout.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_thumbnails",
+          "default": true,
+          "label": "t:sections.header.blocks.mega_menu.settings.show_thumbnails.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.show_thumbnails.info"
+        },
+        {
+          "type": "text",
+          "id": "view_all_label",
+          "default": "Shop all",
+          "label": "t:sections.header.blocks.mega_menu.settings.view_all_label.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.view_all_label.info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.promo_1.content"
+        },
+        {
+          "type": "image_picker",
+          "id": "promo_1_image",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_image.label"
+        },
+        {
+          "type": "text",
+          "id": "promo_1_alt",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_alt.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.promo_alt.info"
+        },
+        {
+          "type": "text",
+          "id": "promo_1_title",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_title.label"
+        },
+        {
+          "type": "text",
+          "id": "promo_1_text",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_text.label"
+        },
+        {
+          "type": "text",
+          "id": "promo_1_link_label",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_link_label.label"
+        },
+        {
+          "type": "url",
+          "id": "promo_1_link",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_link.label"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.promo_2.content",
+          "info": "t:sections.header.blocks.mega_menu.settings.promo_2.info"
+        },
+        {
+          "type": "image_picker",
+          "id": "promo_2_image",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_image.label"
+        },
+        {
+          "type": "text",
+          "id": "promo_2_alt",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_alt.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.promo_alt.info"
+        },
+        {
+          "type": "text",
+          "id": "promo_2_title",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_title.label"
+        },
+        {
+          "type": "text",
+          "id": "promo_2_text",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_text.label"
+        },
+        {
+          "type": "text",
+          "id": "promo_2_link_label",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_link_label.label"
+        },
+        {
+          "type": "url",
+          "id": "promo_2_link",
+          "label": "t:sections.header.blocks.mega_menu.settings.promo_link.label"
+        }
+      ]
     }
   ]
 }

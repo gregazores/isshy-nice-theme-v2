@@ -1,0 +1,221 @@
+{% doc %}
+  PMD mega menu: the header's desktop menu, shown from 1200px.
+  Links come from the menu in Content > Menus, nested up to 3 levels:
+  top item > column heading > links. Layout and promo images come from the
+  header's "Mega menu" blocks, matched to a top item by its title.
+  Open and close: <pmd-mega-nav> script in sections/header.liquid.
+  Styles: assets/pmd-header.css, section 7.
+
+  @param {object} menu - The header's menu (section.settings.menu)
+  @param {object[]} blocks - The header section's blocks (section.blocks)
+
+  @example
+  {% render 'pmd-mega-menu', menu: section.settings.menu, blocks: section.blocks %}
+{% enddoc %}
+
+<pmd-mega-nav class="header__inline-menu" role="navigation" aria-label="{{ 'sections.header.menu' | t }}">
+  <ul class="list-menu list-menu--inline" role="list">
+    {%- for link in menu.links -%}
+      <li class="pmd-nav__item">
+        {%- if link.links == blank -%}
+          <a
+            href="{{ link.url }}"
+            class="header__menu-item list-menu__item link focus-inset{% if link.active %} is-active{% endif %}"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span>{{- link.title | escape -}}</span>
+          </a>
+        {%- else -%}
+          {%- liquid
+            # The block whose "Menu item" matches this title, if any
+            assign mega = nil
+            for block in blocks
+              assign block_handle = block.settings.menu_item | handleize
+              if block.type == 'mega_menu' and block_handle == link.handle
+                assign mega = block
+                break
+              endif
+            endfor
+
+            # No block: columns without images
+            assign layout = 'columns'
+            assign promo_count = 0
+            if mega
+              assign layout = mega.settings.layout
+              assign promo_count = 2
+              if layout == 'columns'
+                assign promo_count = 1
+              endif
+            endif
+            assign show_thumbs = mega.settings.show_thumbnails | default: false
+
+            # Two-level menus (no column headings): all links go in one list
+            assign has_groups = false
+            for childlink in link.links
+              if childlink.links != blank
+                assign has_groups = true
+                break
+              endif
+            endfor
+
+            assign panel_id = 'MegaMenu-' | append: link.handle
+          -%}
+          <button
+            type="button"
+            class="header__menu-item list-menu__item link focus-inset{% if link.active or link.child_active %} is-active{% endif %}"
+            aria-expanded="false"
+            aria-controls="{{ panel_id }}"
+          >
+            <span>{{- link.title | escape -}}</span>
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </button>
+
+          <div
+            id="{{ panel_id }}"
+            class="pmd-mega pmd-mega--{{ layout }}{% if promo_count > 0 %} pmd-mega--promos{% endif %}"
+            {{ mega.shopify_attributes }}
+          >
+            <div class="page-width pmd-mega__inner">
+              <div class="pmd-mega__main">
+                <div class="pmd-mega__links">
+                  {%- if has_groups -%}
+                    {%- for childlink in link.links -%}
+                      {%- assign heading_id = panel_id | append: '-' | append: childlink.handle -%}
+                      <div class="pmd-mega__group" style="--i: {{ forloop.index0 }};">
+                        <p class="pmd-mega__heading" id="{{ heading_id }}">
+                          {%- if childlink.url != '#' and childlink.url != blank -%}
+                            <a
+                              href="{{ childlink.url }}"
+                              class="pmd-mega__heading-link focus-inset{% if childlink.active or childlink.child_active %} is-active{% endif %}"
+                              {% if childlink.current %}
+                                aria-current="page"
+                              {% endif %}
+                            >
+                              {{- childlink.title | escape -}}
+                            </a>
+                          {%- else -%}
+                            {{- childlink.title | escape -}}
+                          {%- endif -%}
+                        </p>
+                        {%- if childlink.links != blank -%}
+                          <ul class="pmd-mega__list" role="list" aria-labelledby="{{ heading_id }}">
+                            {%- for grandchildlink in childlink.links -%}
+                              <li>
+                                {% render 'pmd-mega-menu-link', link: grandchildlink, show_thumbs: show_thumbs %}
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </div>
+                    {%- endfor -%}
+                  {%- else -%}
+                    <div class="pmd-mega__group" style="--i: 0;">
+                      <ul class="pmd-mega__list" role="list">
+                        {%- for childlink in link.links -%}
+                          <li>
+                            {% render 'pmd-mega-menu-link', link: childlink, show_thumbs: show_thumbs %}
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </div>
+                  {%- endif -%}
+                </div>
+
+                {%- comment -%} "Shop all" link: only when the top item has a real link (not #) {%- endcomment -%}
+                {%- if link.url != '#' and link.url != blank -%}
+                  {%- liquid
+                    # The block's label, or "View all" when no block matches
+                    assign view_all = mega.settings.view_all_label
+                    if view_all == blank
+                      assign view_all = 'sections.header.view_all' | t
+                    endif
+                  -%}
+                  <a
+                    href="{{ link.url }}"
+                    class="pmd-mega__all focus-inset"
+                    {% if link.current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{- view_all | escape -}}
+                    <span class="svg-wrapper" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+                  </a>
+                {%- endif -%}
+              </div>
+
+              {%- if promo_count > 0 -%}
+                <div class="pmd-mega__promos">
+                  {%- for i in (1..promo_count) -%}
+                    {%- liquid
+                      # Setting IDs promo_1_image, promo_1_alt ... promo_2_link
+                      assign key = 'promo_' | append: i
+                      assign key_image = key | append: '_image'
+                      assign key_alt = key | append: '_alt'
+                      assign key_title = key | append: '_title'
+                      assign key_text = key | append: '_text'
+                      assign key_cta = key | append: '_link_label'
+                      assign key_link = key | append: '_link'
+                      assign promo_image = mega.settings[key_image]
+                      assign promo_alt = mega.settings[key_alt] | default: promo_image.alt
+                      assign promo_title = mega.settings[key_title]
+                      assign promo_text = mega.settings[key_text]
+                      assign promo_cta = mega.settings[key_cta]
+                      assign promo_link = mega.settings[key_link]
+                      assign promo_tag = 'div'
+                      if promo_link != blank
+                        assign promo_tag = 'a'
+                      endif
+                      assign promo_index = link.links.size | plus: i | minus: 1
+                    -%}
+                    {%- if promo_image != blank or promo_title != blank -%}
+                      <{{ promo_tag }}
+                        class="pmd-promo focus-offset"
+                        style="--i: {{ promo_index }};"
+                        {% if promo_link != blank %}
+                          href="{{ promo_link }}"
+                        {% endif %}
+                      >
+                        {%- if promo_image != blank -%}
+                          {{
+                            promo_image
+                            | image_url: width: 600
+                            | image_tag:
+                              class: 'pmd-promo__image',
+                              widths: '300, 450, 600',
+                              sizes: '(min-width: 1200px) 300px, 100vw',
+                              loading: 'lazy',
+                              alt: promo_alt
+                          }}
+                        {%- else -%}
+                          {{ 'image' | placeholder_svg_tag: 'pmd-promo__image pmd-promo__image--placeholder' }}
+                        {%- endif -%}
+                        {%- if promo_title != blank or promo_text != blank or promo_cta != blank -%}
+                          <span class="pmd-promo__body">
+                            {%- if promo_title != blank -%}
+                              <span class="pmd-promo__title">{{ promo_title | escape }}</span>
+                            {%- endif -%}
+                            {%- if promo_text != blank -%}
+                              <span class="pmd-promo__text">{{ promo_text | escape }}</span>
+                            {%- endif -%}
+                            {%- if promo_cta != blank and promo_link != blank -%}
+                              <span class="pmd-promo__cta">
+                                {{- promo_cta | escape -}}
+                                <span class="svg-wrapper" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+                              </span>
+                            {%- endif -%}
+                          </span>
+                        {%- endif -%}
+                      </{{ promo_tag }}>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</pmd-mega-nav>

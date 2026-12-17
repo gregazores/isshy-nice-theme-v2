@@ -308,6 +308,10 @@
     "header": {
       "announcement": "Announcement",
       "menu": "Menu",
+      "view_all": "View all",
+      "close_menu": "Close menu",
+      "back_to_menu": "Back to menu",
+      "help": "Help and support",
       "cart_count": {
         "one": "{{ count }} item",
         "other": "{{ count }} items"

@@ -5,10 +5,10 @@ Read at the start of every session; update at the end. Sources and rules are in 
 ## Current status
 
 - **Phase:** 1, Foundation (Phase 0 replaced by the baselines in `docs/baseline/`; see Decisions).
-- **Last session:** 2026-12-16
-- **Next step:** header, part 3 "mega menus" (needs the main menu in the admin, see Needs you). Header order, one part at a time: (1) main bar, done; (2) announcement bar, done; (3) mega menus; (4) mobile drill-down drawer; (5) search panel (final style for the compact search field). Then footer, then cart drawer. Design reference: `brief/pmd-mockups/pmd-mockups/index.html`.
+- **Last session:** 2026-12-17
+- **Next step:** header part 5, the search panel (final style for the compact search field). Header order, one part at a time: (1) main bar, done; (2) announcement bar, done; (3) mega menus, done (Header and Header V2); (4) mobile drill-down drawer, done; (5) search panel (final style for the compact search field). Then footer, then cart drawer. Design reference: `brief/pmd-mockups/pmd-mockups/index.html`.
 - **Checked in the preview by the developer (2026-12-16):** focus rings, contact form, add to cart.
-- **Still to check in the preview:** main bar (logo from Brand settings, account pop-up, hide and return on scroll, cart count after add to cart); offers drawer on a real phone (swipe, strip at the bottom); "Announcement messages" when shown; newsletter field; price filter; "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
+- **Still to check in the preview:** mobile menu on a real phone (both headers, Left side and Bottom, drill-down, Escape, utility links); mega menus (hover, click, keyboard, active link, Shop all, tiles); main bar (logo from Brand settings, account pop-up, hide and return on scroll, cart count after add to cart); offers drawer on a real phone (swipe, strip at the bottom); "Announcement messages" when shown; newsletter field; price filter; "Choose options" pop-up; card rows on a phone; text cleanup on filters, cart and footer.
 
 ## Done
 
@@ -42,6 +42,9 @@ Read at the start of every session; update at the end. Sources and rules are in 
 | 2026-12-16 | Announcement bar with offers drawer: one line and "See Offers" button above the header, fixed bottom strip on phones, drawer of offer images from the bottom | `sections/announcement-bar.liquid`, new `assets/pmd-announcement.css`, new `assets/icon-chevron.svg`, `assets/icon-close-outline.svg`, `sections/header-group.json`, `locales/en.default.schema.json`, `sections/featured-product.liquid` (loads `component-slider.css` itself) |
 | 2026-12-16 | Second announcement section, "Announcement messages": up to three text messages with arrows, close button and optional auto-rotate; hidden by default | new `sections/announcement-messages.liquid`, new `assets/pmd-announcement-messages.css`, `sections/header-group.json`, `locales/en.default.json`, `locales/en.default.schema.json` |
 | 2026-12-16 | Offers drawer: mouse wheel scrolls the photos sideways, "See Offers" hover and focus line, arrow turns as the drawer opens and closes | `sections/announcement-bar.liquid`, `assets/pmd-announcement.css` |
+| 2026-12-17 | Mobile menu drawer for both headers: menu button opens a `<dialog>` from the left or from the bottom (header setting "Opens from"); level 1 = bar items, mega items slide in a level-2 panel with "Back to menu", column headings, links and Shop all; Account, Help and support and a shipping message at the bottom (settings per header); highlighting in Liquid; Escape steps back a level. Header V2's temporary "Mobile menu" picker removed. Dawn's `header-drawer` deleted | new `snippets/pmd-menu-drawer.liquid`, new `snippets/pmd-menu-drawer-panel.liquid`, new `assets/pmd-menu-drawer.css`, `sections/header.liquid`, `sections/header-v2.liquid`, `locales/en.default.json`, `locales/en.default.schema.json`; deleted `snippets/header-drawer.liquid` |
+| 2026-12-17 | Header V2 (alternative to Header, which stays unchanged): the bar is built from blocks in editor order: "Link" and three mega menu block types (columns + 1 image, grid + 2 images, 1 column + 2 images), each with its own menu from Content > Menus. Highlighting in Liquid | new `sections/header-v2.liquid`, new `snippets/pmd-header-v2-nav.liquid`, new `assets/pmd-header-v2.css`, `locales/en.default.schema.json` |
+| 2026-12-17 | Mega menus: links from the nested main menu, layout and promo tiles from "Mega menu" header blocks (Columns + 1 image, Grid + 2 images, 1 column + 2 images); link thumbnails; "Shop all" link; active link highlighting; hover (200ms), click, keyboard and Escape; bar stays while open. Dawn's two unused menu snippets deleted | new `snippets/pmd-mega-menu.liquid`, new `snippets/pmd-mega-menu-link.liquid`, `sections/header.liquid`, `assets/pmd-header.css` (sections 4 and 7), `locales/en.default.json`, `locales/en.default.schema.json`; deleted `snippets/header-dropdown-menu.liquid`, `snippets/header-mega-menu.liquid` |
 
 ## Decisions
 
@@ -79,6 +82,12 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - 2026-12-16: Two announcement sections, switched with the eye icon in the theme editor: "Announcement with offers" (drawer, showing) and "Announcement messages" (the mockup's version, hidden). Separate element and class names, so both can run together.
 - 2026-12-16: No mouse dragging in the offers drawer (tried in a draft, dropped by the developer). The wheel scrolls it on desktop, swiping on phones.
 - 2026-12-16: Theme editor changes are saved on the development theme and may not be in the local files. Before a commit, pull the changed JSON files from "Development (64c1fb-IsshyNice)" and compare first. The editor and preview only show local changes while `shopify theme dev` is running.
+- 2026-12-17: Menus are nested in the admin (top item > column heading > links, 3 levels), not separate menus per dropdown: one place to edit, Shopify's active-link flags work through the levels, and the mobile drawer reads the same menu. Layout and images live on "Mega menu" blocks in the header (max 4), matched to a top item by its title (handleized, so case and spaces don't matter; renaming the item in the admin needs the block updated too).
+- 2026-12-17: Parent menu items still need a link in the admin. A real URL adds a "Shop all" link (label per block; "View all" without a block) under the columns, and makes column headings links; `#` means no link. A top item with sub-links but no block shows columns without images; with no column headings, one plain list.
+- 2026-12-17: Mega menu column headings are `<p>` labelling their list, not `<h2>` as in the mockup, so menu headings don't fill every page's heading outline. Learn's "Grid" layout flows groups into two height-balanced columns (4 equal groups = 2 x 2). Promo tiles use the 4:5 collection-tile token (mockup 3:4 has no token); the panel shadow uses `--shadow-card-hover`.
+- 2026-12-17: Header V2, at the developer's request, as a separate section so both approaches can be compared; the original Header is not changed. One block per bar item; one block type per mega menu layout (explicit in the editor). Each mega menu block picks its own menu, whose items are the column headings. Link blocks are highlighted in Liquid by comparing the URL with `request.path` (same path = current, a path under it = active); mega menus use Shopify's link flags. V2 uses its own element names (`pmd-header-v2`, `pmd-header-v2-nav`) because Shopify loads every section's script on every page.
+- 2026-12-17: Both headers are kept (developer checked Header V2 in the editor; it works). Header V2 got its missing `presets` entry. Shared work (drawer, search panel) must serve both.
+- 2026-12-17: One mobile drawer snippet serves both headers: Header passes its nested main menu (plus its blocks for the Shop all labels), Header V2 passes its blocks. Built on `<dialog>` (focus trap, Escape, dimmed page); Escape on a level-2 panel goes back to level 1 first. No images in the drawer; no social links (not in the mockup). Width = `--sidebar` (445px; mockup 440 has no token); rows as tall as the bar. Shipping message has no default text, so no currency is hard-coded. "Opens from: Bottom" is a sheet that stops one bar-height below the top (at the very top of the page it overlaps the lower part of the announcement bar + header stack).
 
 ## Needs you
 
@@ -88,7 +97,10 @@ Read at the start of every session; update at the end. Sources and rules are in 
 - [ ] Dev store content that mirrors production: products, collections, pages, blogs, menus.
 - [ ] Preview the dev theme (`shopify theme dev`) after the settings change set: brand colours, Lato at 18px, pill buttons, cart drawer. Theme Check can't see the rendered page.
 - [ ] Favicon uploaded in the theme editor (files are in `brief/`, not in Git). The logo is uploaded in the admin's Brand settings.
-- [ ] Main menu in Shopify admin, before the mega menu step: Shop, Best Sellers, Bundle & Save, Learn, About Us, Blog, with their sub-links (exact list in the mockup).
+- [ ] Main menu in Shopify admin: Shop is nested (3 sub-menus); still to nest Learn and About Us, and add Best Sellers, Bundle & Save, Blog (exact list in the mockup). Parents: a real page link for a "Shop all" link, or `#` for none.
+- [ ] Both headers > Mobile menu settings: Help and support link, Shipping message (e.g. free shipping threshold), optional link, and "Opens from".
+- [ ] Header V2: create one menu per mega menu (e.g. "Shop" with the 3 column headings as top items and their links nested); in the theme editor add "Header V2" to the header group, add blocks in bar order (Mega menu / Link), hide "Header". Only one header should show.
+- [ ] Or, for the original Header: Theme editor > Header: add a "Mega menu" block per dropdown (Menu item = Shop, Learn, About Us; pick the layout; add tile photos with alt text). Then pull `sections/header-group.json` from the development theme.
 - [ ] Announcement bar: the 8 offers all use the same test photo (SMAS mist gift) with no description or link; set the real photos, descriptions and links, then pull `sections/header-group.json` from the development theme; confirm the 25% / HOLIDAY text and the disclaimer before launch. If "Announcement messages" is used, also confirm $75 free shipping, 30% off first order and HSA/FSA, and set its links (now `/collections/all`).
 - [ ] Quiz scope: questions, concerns, product mapping (if a device finder is wanted).
 - [ ] Legal wording for clinical and warranty claims.
@@ -123,7 +135,11 @@ Features that would need an app go here with their native alternative.
 - Cart page: the order note box has a square bottom-right corner (Dawn's, for the drag handle).
 - Password page and gift card still read only `settings.logo`; add the Brand settings fallback.
 - Home page: the header logo is wrapped in the `<h1>` (Dawn); remove it when the hero has its own H1.
-- `snippets/header-mega-menu.liquid` and `snippets/cart-notification.liquid` are no longer used; delete or replace them with the mega menu and cart drawer steps.
+- With Header V2, `assets/media-gallery.js` (and `quick-order-list.js`) look for `sticky-header`, so the bar may reappear when the product gallery scrolls the page. Point them at `pmd-header-v2` too if V2 is kept.
+- Both headers still load Dawn's `component-menu-drawer.css`; check whether the collection page's mobile filters need it (filters step) before removing. `pmd-header.css` still has two rules for Dawn's old drawer (`.menu-drawer-container`, `header-drawer`) to remove.
+- Mobile menu: help and shipping icons are Dawn's filled icons, not the mockup's outline ones.
+- `snippets/cart-notification.liquid` is no longer used; delete or replace it with the cart drawer step.
+- Mega menu panel height allows for the announcement bar (`--announcement-h`) even when it's hidden or scrolled away; fine unless a panel is taller than the screen.
 - Product page, phones: the planned sticky "Add to cart" bar and the announcement strip both sit at the bottom of the screen; decide which one shows.
 
 ## Theme check results
@@ -148,6 +164,9 @@ Features that would need an app go here with their native alternative.
 | 2026-12-16 | Announcement bar (7 files) | 0 errors; 28 warnings (unchanged) |
 | 2026-12-16 | Announcement messages (5 files) | 0 errors; 28 warnings (unchanged) |
 | 2026-12-16 | Offers drawer wheel, hover and arrow (2 files) | 0 errors; 28 warnings (unchanged) |
+| 2026-12-17 | Mobile menu drawer (3 new, 4 edited, 1 deleted) | 0 errors; 23 warnings (26 before: Dawn's header-drawer had 3). Draft tested in Chrome at 390 and 600px, both headers, left and bottom: open, panels, Escape, back, backdrop, resize, highlighting, 0 JS errors |
+| 2026-12-17 | Header V2 (4 files) | 0 errors; 26 warnings (unchanged); none in new files. Draft tested in Chrome: panels, keyboard, highlighting on 7 paths, 0 JS errors |
+| 2026-12-17 | Mega menus (6 files, 2 deleted) | 0 errors; 26 warnings (2 orphaned Dawn snippets deleted); none in new files. Draft also tested in Chrome: hover, click, keyboard, Escape, focus rings, reduced motion, 0 JS errors |
 
 ## Glossary
 

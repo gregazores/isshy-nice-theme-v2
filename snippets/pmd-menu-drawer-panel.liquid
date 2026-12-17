@@ -1,0 +1,90 @@
+{% doc %}
+  One second-level panel of the mobile menu drawer: "Back to menu", the
+  item's name, its column headings with their links, and the "Shop all"
+  link. Rendered by pmd-menu-drawer.liquid for each mega menu item.
+
+  @param {string} panel_id - The panel's ID; the level-1 button points to it
+  @param {string} title - The item's name, shown as the panel heading
+  @param {object[]} links - The item's sub-links (column headings, or links)
+  @param {string} [view_all_url] - "Shop all" link; none when blank
+  @param {string} [view_all_label] - "Shop all" link text
+
+  @example
+  {% render 'pmd-menu-drawer-panel', panel_id: 'MenuDrawer-shop', title: 'Shop', links: link.links %}
+{% enddoc %}
+
+{%- liquid
+  # Menus with no column headings show as one list
+  assign has_groups = false
+  for childlink in links
+    if childlink.links != blank
+      assign has_groups = true
+      break
+    endif
+  endfor
+-%}
+
+<div
+  class="pmd-drawer__panel pmd-drawer__panel--sub"
+  id="{{ panel_id }}"
+  role="group"
+  aria-labelledby="{{ panel_id }}-title"
+  inert
+>
+  <button type="button" class="pmd-drawer__back focus-inset" data-back>
+    <span class="svg-wrapper" aria-hidden="true">{{ 'icon-chevron.svg' | inline_asset_content }}</span>
+    {{- 'sections.header.back_to_menu' | t -}}
+  </button>
+  <h2 class="pmd-drawer__title" id="{{ panel_id }}-title">{{ title | escape }}</h2>
+
+  {%- if has_groups -%}
+    {%- for childlink in links -%}
+      {%- assign heading_id = panel_id | append: '-' | append: forloop.index -%}
+      <div class="pmd-drawer__group">
+        <p class="pmd-drawer__heading" id="{{ heading_id }}">
+          {%- if childlink.url != '#' and childlink.url != blank -%}
+            <a
+              href="{{ childlink.url }}"
+              class="pmd-drawer__heading-link focus-inset{% if childlink.active or childlink.child_active %} is-active{% endif %}"
+              {% if childlink.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{- childlink.title | escape -}}
+            </a>
+          {%- else -%}
+            {{- childlink.title | escape -}}
+          {%- endif -%}
+        </p>
+        {%- if childlink.links != blank -%}
+          <ul class="pmd-mega__list" role="list" aria-labelledby="{{ heading_id }}">
+            {%- for grandchildlink in childlink.links -%}
+              <li>{% render 'pmd-mega-menu-link', link: grandchildlink %}</li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  {%- else -%}
+    <div class="pmd-drawer__group">
+      <ul class="pmd-mega__list" role="list">
+        {%- for childlink in links -%}
+          <li>{% render 'pmd-mega-menu-link', link: childlink %}</li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  {%- if view_all_url != blank -%}
+    <a
+      href="{{ view_all_url }}"
+      class="pmd-mega__all focus-inset"
+      {% if request.path == view_all_url %}
+        aria-current="page"
+      {% endif %}
+    >
+      {{- view_all_label | escape -}}
+      <span class="svg-wrapper" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+    </a>
+  {%- endif -%}
+</div>
