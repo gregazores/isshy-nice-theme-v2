@@ -1,0 +1,66 @@
+{%- comment -%}
+  PMD search panel: live results. Not placed on any page: the search panel's
+  script (snippets/pmd-search-panel.liquid) fetches this section from
+  Shopify's predictive search (section_id=pmd-predictive-search) and puts it
+  in the panel. Dawn's sections/predictive-search.liquid stays for the search
+  page. Styles: assets/pmd-search-panel.css.
+{%- endcomment -%}
+
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign products = predictive_search.resources.products
+    assign queries = predictive_search.resources.queries
+    assign collections = predictive_search.resources.collections
+    assign suggestions_count = queries.size | plus: collections.size
+    assign total = products.size | plus: suggestions_count
+    assign terms = predictive_search.terms | escape
+  -%}
+
+  <div class="pmd-search__results">
+    {%- if suggestions_count > 0 -%}
+      <div class="pmd-search__group">
+        <h2 class="pmd-search__label" id="PmdSearchResultsSuggestions">{{ 'templates.search.suggestions' | t }}</h2>
+        <ul class="pmd-search__suggestions" role="list" aria-labelledby="PmdSearchResultsSuggestions">
+          {%- for query in queries -%}
+            <li><a class="pmd-search__suggestion" href="{{ query.url }}">{{ query.styled_text }}</a></li>
+          {%- endfor -%}
+          {%- for collection in collections -%}
+            <li><a class="pmd-search__suggestion" href="{{ collection.url }}">{{ collection.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    {%- if products.size > 0 -%}
+      <div class="pmd-search__group">
+        <h2 class="pmd-search__label" id="PmdSearchResultsProducts">{{ 'templates.search.products' | t }}</h2>
+        <ul class="pmd-search__products" role="list" aria-labelledby="PmdSearchResultsProducts">
+          {%- for product in products -%}
+            <li>{% render 'pmd-search-product', product: product %}</li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    {%- if total == 0 -%}
+      <p class="pmd-search__empty">{{ 'templates.search.no_results' | t: terms: terms }}</p>
+    {%- endif -%}
+
+    <a
+      class="pmd-mega__all focus-inset"
+      href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}&amp;options%5Bprefix%5D=last"
+    >
+      {{- 'templates.search.search_for' | t: terms: terms -}}
+      <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
+    </a>
+
+    {%- comment -%} Read by the panel's script into its live region {%- endcomment -%}
+    <p hidden data-count>
+      {%- if total == 0 -%}
+        {{- 'templates.search.no_results' | t: terms: terms -}}
+      {%- else -%}
+        {{- 'templates.search.results_with_count' | t: count: total -}}
+      {%- endif -%}
+    </p>
+  </div>
+{%- endif -%}

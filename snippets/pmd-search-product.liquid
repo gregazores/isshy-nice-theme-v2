@@ -1,0 +1,30 @@
+{% doc %}
+  One product in the search panel: photo, name, price and rating, all one
+  link. Used by sections/pmd-predictive-search.liquid (live results) and
+  snippets/pmd-search-panel.liquid (products before typing).
+  Styles: assets/pmd-search-panel.css.
+
+  @param {product} product - The product to show
+
+  @example
+  {% render 'pmd-search-product', product: product %}
+{% enddoc %}
+
+<product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'search' | escape }}">
+  <a class="pmd-search-product" href="{{ product.url }}">
+    <div class="pmd-search-product__image">
+      {%- if product.featured_media != blank -%}
+        {{
+          product.featured_media
+          | image_url: width: 300
+          | image_tag: widths: '100, 200, 300', sizes: '89px', loading: 'lazy', alt: ''
+        }}
+      {%- endif -%}
+    </div>
+    <div class="pmd-search-product__text">
+      <p class="pmd-search-product__name">{{ product.title | escape }}</p>
+      {% render 'price', product: product, price_class: '', show_compare_at_price: true %}
+      {% render 'pmd-rating', product: product %}
+    </div>
+  </a>
+</product-component>

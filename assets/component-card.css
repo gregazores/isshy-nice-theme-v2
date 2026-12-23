@@ -750,29 +750,8 @@
   gap: var(--space-1);
 }
 
-/* Rating: five stars cut out of a two-colour bar, so any value fills exactly.
-   Sizes in em follow the text size. */
-.pmd-rating {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-ui);
-}
-
-.pmd-rating__stars {
-  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 16'%3E%3Cpath d='M8 0l2.06 4.17 4.6.67-3.33 3.25.79 4.58L8 10.5l-4.12 2.17.79-4.58L1.34 4.84l4.6-.67z'/%3E%3C/svg%3E");
-  width: calc(5em * 17 / 16);
-  height: 1em;
-  background: linear-gradient(
-    90deg,
-    var(--color-rating) var(--rating-percent),
-    var(--color-rating-empty) var(--rating-percent)
-  );
-  -webkit-mask: var(--star) 0 0 / 20% 100% repeat-x;
-  mask: var(--star) 0 0 / 20% 100% repeat-x;
-  forced-color-adjust: none;
-}
+/* Rating stars (.pmd-rating): in pmd-base.css section 10, as the search
+   panel shows them too */
 
 .pmd-swatches {
   display: flex;

@@ -1,8 +1,8 @@
 /* ==========================================================================
    PMD Beauty: header main bar and mega menus
    Loaded by sections/header.liquid only. Values come from pmd-tokens.css.
-   The mobile drawer and search overlay keep Dawn's styles until their own
-   steps.
+   The mobile drawer and search panel have their own stylesheets
+   (pmd-menu-drawer.css, pmd-search-panel.css).
    Sections: 1 sticky, hide and shadow · 2 bar · 3 logo · 4 menu links
              5 icons and cart count · 6 account pop-up · 7 mega menus
    ========================================================================== */
@@ -189,13 +189,6 @@ html {
   color: var(--color-base);
   background-color: var(--color-accent-alt);
   font-weight: var(--weight-bold);
-}
-
-/* Search suggestions line up with the field (Dawn scopes this to .header) */
-@media screen and (min-width: 750px) {
-  .header__bar predictive-search {
-    position: relative;
-  }
 }
 
 /* ---------- 6. Account pop-up (Shopify's own component) ---------- */

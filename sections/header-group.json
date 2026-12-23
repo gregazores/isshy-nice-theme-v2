@@ -138,17 +138,81 @@
     },
     "header": {
       "type": "header",
+      "disabled": true,
       "settings": {
         "menu": "main-menu",
         "sticky_header_type": "on-scroll-up",
         "show_search": true,
-        "color_scheme": "scheme-1"
+        "color_scheme": "scheme-1",
+        "mobile_menu_position": "left",
+        "help_link": "",
+        "shipping_text": "",
+        "shipping_link": ""
+      }
+    },
+    "header_v2_YYQpPf": {
+      "type": "header-v2",
+      "blocks": {
+        "mega_columns_wk87BQ": {
+          "type": "mega_columns",
+          "name": "Shop",
+          "settings": {
+            "menu": "shop",
+            "title": "",
+            "show_thumbnails": true,
+            "view_all_link": "",
+            "view_all_label": "Shop all",
+            "promo_1_image": "shopify://shop_images/Dr_Taylor_Learn_Drop_Down_Asset_copy.webp",
+            "promo_1_alt": "",
+            "promo_1_title": "",
+            "promo_1_text": "",
+            "promo_1_link_label": "",
+            "promo_1_link": ""
+          }
+        },
+        "mega_grid_HANzNM": {
+          "type": "mega_grid",
+          "settings": {
+            "menu": "about-us",
+            "title": "",
+            "show_thumbnails": false,
+            "view_all_link": "",
+            "view_all_label": "Shop all",
+            "promo_1_image": "shopify://shop_images/Dr_Taylor_Learn_Drop_Down_Asset_copy.webp",
+            "promo_1_alt": "",
+            "promo_1_title": "",
+            "promo_1_text": "",
+            "promo_1_link_label": "",
+            "promo_1_link": "",
+            "promo_2_image": "shopify://shop_images/Shop_Drop_Down_GWP_8082f315-34b3-45f9-be0c-5f33bf9237c1.webp",
+            "promo_2_alt": "",
+            "promo_2_title": "",
+            "promo_2_text": "",
+            "promo_2_link_label": "",
+            "promo_2_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "mega_columns_wk87BQ",
+        "mega_grid_HANzNM"
+      ],
+      "name": "t:sections.header-v2.name",
+      "settings": {
+        "sticky_header_type": "on-scroll-up",
+        "show_search": true,
+        "color_scheme": "scheme-1",
+        "mobile_menu_position": "left",
+        "help_link": "",
+        "shipping_text": "",
+        "shipping_link": ""
       }
     }
   },
   "order": [
     "announcement-bar",
     "announcement-messages",
-    "header"
+    "header",
+    "header_v2_YYQpPf"
   ]
 }

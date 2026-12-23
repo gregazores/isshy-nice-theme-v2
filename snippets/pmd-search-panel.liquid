@@ -1,0 +1,276 @@
+{% doc %}
+  Search panel, shared by both headers: the search icon in the bar and a
+  <dialog> that opens under the bar. Before typing it shows Popular
+  searches (links from a menu) and up to 4 products from a collection; while
+  typing, live results from sections/pmd-predictive-search.liquid replace the
+  products. Without predictive search (Theme settings > Search), the field
+  still submits to the search page.
+  Styles: assets/pmd-search-panel.css.
+
+  @param {string} section_id - The header's section.id, for unique IDs
+  @param {object} [popular_menu] - Menu whose links are the Popular searches
+  @param {collection} [products_collection] - Products shown before typing
+
+  @example
+  {% render 'pmd-search-panel', section_id: section.id, popular_menu: section.settings.popular_searches %}
+{% enddoc %}
+
+{{ 'pmd-search-panel.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign panel_id = 'PmdSearch-' | append: section_id
+  assign shop_name = shop.name | escape
+-%}
+
+<pmd-search-panel class="pmd-search-toggle" data-live="{{ settings.predictive_search_enabled }}">
+  <button
+    type="button"
+    class="header__icon header__icon--search link focus-inset"
+    aria-haspopup="dialog"
+    aria-label="{{ 'general.search.search' | t }}"
+    data-open
+  >
+    <span class="svg-wrapper">{{- 'icon-search.svg' | inline_asset_content -}}</span>
+  </button>
+
+  <dialog class="pmd-search color-scheme-1" aria-label="{{ 'general.search.search' | t }}">
+    <div class="pmd-search__panel">
+      <div class="pmd-search__inner page-width">
+        <div class="pmd-search__top">
+          <form action="{{ routes.search_url }}" method="get" role="search" class="pmd-search__form">
+            <div class="field">
+              <input
+                class="search__input field__input"
+                id="{{ panel_id }}-input"
+                type="search"
+                name="q"
+                value="{{ search.terms | escape }}"
+                placeholder="{{ 'general.search.search' | t }}"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              >
+              <label class="field__label" for="{{ panel_id }}-input">
+                {{- 'general.search.label' | t: shop_name: shop_name -}}
+              </label>
+              <input type="hidden" name="options[prefix]" value="last">
+              <button
+                type="button"
+                class="reset__button field__button"
+                aria-label="{{ 'general.search.reset' | t }}"
+                {% if search.terms == blank %}
+                  hidden
+                {% endif %}
+                data-clear
+              >
+                <span class="svg-wrapper">{{- 'icon-reset.svg' | inline_asset_content -}}</span>
+              </button>
+              <button class="search__button field__button" aria-label="{{ 'general.search.search' | t }}">
+                <span class="svg-wrapper">{{- 'icon-search.svg' | inline_asset_content -}}</span>
+              </button>
+            </div>
+          </form>
+          <button
+            type="button"
+            class="pmd-search__close focus-inset"
+            aria-label="{{ 'general.search.close' | t }}"
+            data-close
+          >
+            {{- 'icon-close-outline.svg' | inline_asset_content -}}
+          </button>
+        </div>
+
+        {%- if popular_menu.links.size > 0 -%}
+          <div class="pmd-search__group">
+            <h2 class="pmd-search__label" id="{{ panel_id }}-popular">{{ 'general.search.popular' | t }}</h2>
+            <ul class="pmd-search__suggestions" role="list" aria-labelledby="{{ panel_id }}-popular">
+              {%- for link in popular_menu.links -%}
+                <li><a class="pmd-search__suggestion" href="{{ link.url }}">{{ link.title | escape }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        <div data-default>
+          {%- if products_collection.products.size > 0 -%}
+            <div class="pmd-search__group">
+              <h2 class="pmd-search__label" id="{{ panel_id }}-products">{{ 'templates.search.products' | t }}</h2>
+              <ul class="pmd-search__products" role="list" aria-labelledby="{{ panel_id }}-products">
+                {%- for product in products_collection.products limit: 4 -%}
+                  <li>{% render 'pmd-search-product', product: product %}</li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div data-results hidden></div>
+        <p class="visually-hidden" role="status" data-status></p>
+      </div>
+    </div>
+  </dialog>
+</pmd-search-panel>
+
+{% javascript %}
+  // Search panel: <dialog> keeps focus inside and closes on Escape by
+  // itself. It opens under the header bar (--pmd-search-top); clicking the
+  // dimmed page below closes it. Typing fetches live results after a pause.
+  class PmdSearchPanel extends HTMLElement {
+    static DELAY = 200;
+
+    connectedCallback() {
+      this.dialog = this.querySelector('dialog');
+      this.opener = this.querySelector('[data-open]');
+      this.input = this.querySelector('input[type="search"]');
+      this.clear = this.querySelector('[data-clear]');
+      this.defaults = this.querySelector('[data-default]');
+      this.results = this.querySelector('[data-results]');
+      this.status = this.querySelector('[data-status]');
+      this.live = this.dataset.live === 'true';
+      this.cache = new Map();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+
+      this.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target;
+          if (target.closest('[data-open]')) this.open();
+          else if (target.closest('[data-clear]')) this.clearSearch();
+          // A click on the dimmed page lands on the dialog element itself
+          else if (target.closest('[data-close]') || target === this.dialog) this.dialog.close();
+        },
+        { signal }
+      );
+
+      this.input.addEventListener('input', () => this.onInput(), { signal });
+
+      // Down arrow from the field goes to the first link below it
+      this.input.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== 'ArrowDown') return;
+          const first = [...this.dialog.querySelectorAll('.pmd-search__group a')].find(
+            (link) => link.offsetParent !== null
+          );
+          if (!first) return;
+          event.preventDefault();
+          first.focus();
+        },
+        { signal }
+      );
+
+      // An empty search would open the search page with nothing on it
+      this.input.form.addEventListener(
+        'submit',
+        (event) => {
+          if (!this.query()) event.preventDefault();
+        },
+        { signal }
+      );
+
+      this.dialog.addEventListener('close', () => this.onClose(), { signal });
+      window.addEventListener('resize', () => this.dialog.open && this.place(), { signal });
+    }
+
+    disconnectedCallback() {
+      this.controller.abort();
+      this.fetchController?.abort();
+      clearTimeout(this.timer);
+      if (this.dialog.open) document.body.classList.remove('overflow-hidden');
+    }
+
+    query() {
+      return this.input.value.trim();
+    }
+
+    open() {
+      if (this.dialog.open) return;
+      this.place();
+      this.dialog.showModal();
+      document.body.classList.add('overflow-hidden');
+      this.input.focus();
+      if (this.query()) this.search(this.query());
+    }
+
+    onClose() {
+      document.body.classList.remove('overflow-hidden');
+      this.opener.focus();
+    }
+
+    // The panel starts at the bottom of the header bar, wherever it is
+    place() {
+      const bar = this.closest('.header-wrapper') || this;
+      const top = Math.max(0, Math.round(bar.getBoundingClientRect().bottom));
+      this.dialog.style.setProperty('--pmd-search-top', `${top}px`);
+    }
+
+    onInput() {
+      this.clear.hidden = !this.input.value;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.search(this.query()), PmdSearchPanel.DELAY);
+    }
+
+    clearSearch() {
+      this.input.value = '';
+      this.clear.hidden = true;
+      this.search('');
+      this.input.focus();
+    }
+
+    async search(term) {
+      this.fetchController?.abort();
+      if (!this.live || !term) return this.showDefault();
+
+      const key = term.toLowerCase();
+      if (this.cache.has(key)) return this.render(this.cache.get(key));
+
+      this.fetchController = new AbortController();
+      const params = new URLSearchParams({
+        q: term,
+        section_id: 'pmd-predictive-search',
+        'resources[type]': 'product,query,collection',
+        'resources[limit]': '8',
+        'resources[limit_scope]': 'each',
+        'resources[options][prefix]': 'last',
+      });
+
+      this.setAttribute('loading', '');
+      try {
+        const response = await fetch(`${window.routes.predictive_search_url}?${params}`, {
+          signal: this.fetchController.signal,
+        });
+        if (!response.ok) throw new Error(response.status);
+        const html = await response.text();
+        const markup =
+          new DOMParser().parseFromString(html, 'text/html').querySelector('.pmd-search__results')?.outerHTML ?? '';
+        this.cache.set(key, markup);
+        this.render(markup);
+      } catch (error) {
+        // A newer search replaced this one; otherwise keep the products shown
+        if (error.name === 'AbortError') return;
+        this.showDefault();
+      }
+      this.removeAttribute('loading');
+    }
+
+    render(markup) {
+      this.removeAttribute('loading');
+      this.results.innerHTML = markup;
+      this.results.hidden = false;
+      this.defaults.hidden = true;
+      this.status.textContent = this.results.querySelector('[data-count]')?.textContent.trim() ?? '';
+    }
+
+    showDefault() {
+      this.removeAttribute('loading');
+      this.results.hidden = true;
+      this.results.innerHTML = '';
+      this.defaults.hidden = false;
+      this.status.textContent = '';
+    }
+  }
+
+  if (!customElements.get('pmd-search-panel')) customElements.define('pmd-search-panel', PmdSearchPanel);
+{% endjavascript %}

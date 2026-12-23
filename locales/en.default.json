@@ -46,7 +46,10 @@
     },
     "search": {
       "search": "Search",
-      "reset": "Clear search term"
+      "reset": "Clear search term",
+      "label": "Search {{ shop_name }}",
+      "popular": "Popular searches",
+      "close": "Close search"
     },
     "cart": {
       "view": "View cart ({{ count }})",

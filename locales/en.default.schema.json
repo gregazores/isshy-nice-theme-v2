@@ -1195,6 +1195,14 @@
         "show_search": {
           "label": "Show search"
         },
+        "popular_searches": {
+          "label": "Popular searches",
+          "info": "Menu from Content > Menus; each link shows as a pill in the search panel. Link to a collection, a product or a search (e.g. /search?q=wave+pro)."
+        },
+        "search_products": {
+          "label": "Products before typing",
+          "info": "The first 4 products show in the search panel until a search is typed."
+        },
         "show_line_separator": {
           "label": "Separator line"
         },

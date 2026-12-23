@@ -7,6 +7,7 @@
   Styles: assets/pmd-header.css (shared with Header) and assets/pmd-header-v2.css.
   Mobile menu: snippets/pmd-menu-drawer.liquid (shared with Header), built
   from the same blocks.
+  Search panel: snippets/pmd-search-panel.liquid (shared with Header).
   Own element names (pmd-header-v2, pmd-header-v2-nav): Shopify loads every
   section's script on every page, so they must not clash with Header's.
 {%- endcomment -%}
@@ -89,7 +90,11 @@
 
     <div class="header__icons">
       {%- if section.settings.show_search -%}
-        {% render 'header-search', input_id: 'Search-In-Modal' %}
+        {% render 'pmd-search-panel',
+          section_id: section.id,
+          popular_menu: section.settings.popular_searches,
+          products_collection: section.settings.search_products
+        %}
       {%- endif -%}
 
       {%- if shop.customer_accounts_enabled -%}
@@ -179,12 +184,12 @@
     }
 
     // An open menu, drawer or search keeps the bar in place.
-    // preventHide is set by details-disclosure.js, menu-open by global.js.
+    // preventHide is set by the mega menus, menu-open by global.js.
     isBusy() {
       return (
         this.preventHide ||
         this.header.classList.contains('menu-open') ||
-        [...this.querySelectorAll('predictive-search')].some((search) => search.isOpen)
+        Boolean(this.querySelector('dialog[open]'))
       );
     }
 
@@ -430,6 +435,18 @@
       "id": "show_search",
       "default": true,
       "label": "t:sections.header.settings.show_search.label"
+    },
+    {
+      "type": "link_list",
+      "id": "popular_searches",
+      "label": "t:sections.header.settings.popular_searches.label",
+      "info": "t:sections.header.settings.popular_searches.info"
+    },
+    {
+      "type": "collection",
+      "id": "search_products",
+      "label": "t:sections.header.settings.search_products.label",
+      "info": "t:sections.header.settings.search_products.info"
     },
     {
       "type": "select",

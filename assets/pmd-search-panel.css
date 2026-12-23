@@ -1,0 +1,280 @@
+/* ==========================================================================
+   PMD Beauty: search panel
+   Loaded by snippets/pmd-search-panel.liquid, used by both headers. Values
+   come from pmd-tokens.css. The field uses the form-field styles in
+   pmd-base.css (section 9); the "Search for" link reuses .pmd-mega__all
+   from pmd-header.css.
+   Sections: 1 dialog and motion · 2 layout and field row · 3 labels and pills
+             4 products · 5 no results and loading
+   ========================================================================== */
+
+/* ---------- 1. Dialog: from the bottom of the header bar down ----------
+   The dialog covers the screen below the bar (--pmd-search-top, set by the
+   script). The white panel sits at its top; the rest is the dimmed page, so
+   a click there lands on the dialog and closes it. The bar stays undimmed.
+   The panel drops in from 13px above, like the mega menus. Reduced motion
+   sets --duration-base and --drop to 0, so it simply appears. */
+.pmd-search {
+  inset: var(--pmd-search-top, 0) 0 0;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--color-overlay);
+}
+
+.pmd-search::backdrop {
+  background: transparent;
+}
+
+.pmd-search__panel {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: var(--border-subtle);
+  background-color: rgb(var(--color-background));
+  box-shadow: var(--shadow-card-hover);
+}
+
+.pmd-search,
+.pmd-search__panel {
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+
+.pmd-search {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-behavior: allow-discrete;
+}
+
+.pmd-search__panel {
+  transform: translateY(calc(var(--drop) * -1));
+  transition-property: transform;
+}
+
+.pmd-search[open] {
+  opacity: 1;
+}
+
+.pmd-search[open] .pmd-search__panel {
+  transform: none;
+}
+
+@starting-style {
+  .pmd-search[open] {
+    opacity: 0;
+  }
+
+  .pmd-search[open] .pmd-search__panel {
+    transform: translateY(calc(var(--drop) * -1));
+  }
+}
+
+/* ---------- 2. Layout and field row ---------- */
+.pmd-search__inner {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.pmd-search__top {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.pmd-search__form {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Same round button as the drawer's close, level with the field */
+.pmd-search__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin-bottom: calc((var(--input-h) - var(--target-min)) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+}
+
+.pmd-search__close .icon {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+/* Dawn's .reset__button sets display, which would override [hidden] */
+.pmd-search .reset__button[hidden] {
+  display: none;
+}
+
+@media (hover: hover) {
+  .pmd-search__close:hover {
+    box-shadow: inset 0 0 0 var(--buttons-border-width) currentColor;
+  }
+}
+
+/* Live results take the place of the products shown before typing */
+.pmd-search__results {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* The link keeps its own width, so its underline starts at a quarter */
+.pmd-search__results > .pmd-mega__all {
+  justify-self: start;
+}
+
+/* ---------- 3. Labels and pills (Popular searches, Suggestions) ---------- */
+.pmd-search__label {
+  margin: 0 0 var(--space-2);
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: normal;
+}
+
+.pmd-search__suggestions,
+.pmd-search__products {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pmd-search__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* Mockup .chip: white pill, control-grey border, charcoal on hover */
+.pmd-search__suggestion {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: var(--border-control);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-base);
+  color: var(--color-text-strongest);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+}
+
+/* Shopify marks the typed letters in suggested terms; show them bold */
+.pmd-search__suggestion mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--weight-bold);
+}
+
+@media (hover: hover) {
+  .pmd-search__suggestion:hover {
+    border-color: var(--color-text-strongest);
+  }
+}
+
+/* ---------- 4. Products: 1 column, 2 from 750px, 4 from 990px ---------- */
+.pmd-search__products {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.pmd-search-product {
+  display: grid;
+  grid-template-columns: var(--space-6) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-m);
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .pmd-search-product:hover {
+    background-color: var(--color-base-lighter);
+  }
+}
+
+/* Grey box when a product has no photo */
+.pmd-search-product__image {
+  aspect-ratio: var(--ratio-product);
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background-color: var(--color-base-subtle);
+}
+
+/* Dawn hides empty divs; the grey box must stay */
+.pmd-search-product .pmd-search-product__image {
+  display: block;
+}
+
+.pmd-search-product__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pmd-search-product__text {
+  display: grid;
+  gap: calc(var(--space-1) / 2);
+}
+
+.pmd-search-product__name {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+}
+
+.pmd-search-product .price {
+  margin: 0;
+  font-size: var(--text-ui);
+}
+
+@media screen and (min-width: 750px) {
+  .pmd-search__inner {
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+  }
+
+  .pmd-search__results {
+    gap: var(--space-4);
+  }
+
+  .pmd-search__products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .pmd-search__products {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 5. No results and loading ---------- */
+.pmd-search__empty {
+  margin: 0;
+  color: rgb(var(--color-body-text));
+}
+
+/* While a search loads, the old results stay but fade (opacity only) */
+pmd-search-panel[loading] [data-results] {
+  opacity: 0.5;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
