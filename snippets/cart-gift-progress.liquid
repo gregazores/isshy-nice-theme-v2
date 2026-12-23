@@ -1,0 +1,159 @@
+{% doc %}
+  Free gift (GWP) progress for the cart drawer: the bar, its message, the
+  loading text and, once the gift is free, a small "Free gift" row.
+
+  Rendered inside .cart-drawer__top by snippets/cart-drawer.liquid. cart.js and
+  cart-drawer.js redraw that area after every cart change, so this snippet is
+  computed again each time. Behaviour: assets/cart-gift.js (loaded by
+  cart-drawer.liquid). Styles: assets/pmd-cart-drawer.css, section 12.
+
+  Data (shop metafields):
+  - custom.gwp_threshold: whole number in cents ($100 = 10000)
+  - custom.gwp_variant_id: Product variant reference (the gift)
+
+  Shared names: the line properties "Free gift" = "Added by promotion" and
+  "Gift" = "Birthday Gift" also appear in snippets/cart-drawer.liquid,
+  assets/cart-gift.js and the store owner's discount function. Change all of
+  them together.
+
+  Threshold: what the shopper pays for everything except the two gifts, after
+  line discounts and order discounts (codes and automatic). cart-gift.js
+  counts the same way; keep the two in step.
+
+  @example
+  {% render 'cart-gift-progress' %}
+{% enddoc %}
+
+{%- liquid
+  assign gift_threshold = shop.metafields.custom.gwp_threshold.value | default: 0 | plus: 0
+  assign gift_variant = shop.metafields.custom.gwp_variant_id.value
+
+  assign gift_active = false
+  if gift_threshold > 0 and gift_variant != blank and gift_variant.available
+    assign gift_active = true
+  endif
+
+  # What counts toward the threshold; the free gift line, once Shopify has made it $0
+  assign gift_spent = 0
+  assign gift_line = null
+  for item in cart.items
+    if item.properties['Free gift'] == 'Added by promotion'
+      if item.final_line_price == 0 and gift_line == null
+        assign gift_line = item
+      endif
+      continue
+    endif
+    if item.properties['Gift'] == 'Birthday Gift'
+      continue
+    endif
+    assign gift_spent = gift_spent | plus: item.final_line_price
+  endfor
+
+  # Order discounts can't be split per line here, so all of it comes off (stricter, never looser)
+  for discount in cart.cart_level_discount_applications
+    assign gift_spent = gift_spent | minus: discount.total_allocated_amount
+  endfor
+  assign gift_spent = gift_spent | at_least: 0
+
+  # Rule 12: never divide by a threshold of 0
+  assign gift_percent = 0
+  assign gift_remaining = 0
+  assign gift_complete = false
+  if gift_active
+    assign gift_percent = gift_spent | times: 100 | divided_by: gift_threshold | at_most: 100
+    assign gift_remaining = gift_threshold | minus: gift_spent | at_least: 0
+    if gift_spent >= gift_threshold
+      assign gift_complete = true
+    endif
+  endif
+  assign gift_fraction = gift_percent | divided_by: 100.0
+
+  assign gift_name = gift_variant.product.title
+-%}
+
+<cart-gift
+  class="cart-gift{% if gift_complete %} cart-gift--complete{% endif %}"
+  data-active="{{ gift_active }}"
+  data-threshold="{{ gift_threshold }}"
+  {% if gift_variant != blank %}
+    data-variant-id="{{ gift_variant.id }}"
+  {% endif %}
+  {% unless gift_active %}
+    hidden
+  {% endunless %}
+>
+  {%- if gift_active -%}
+    {%- liquid
+      if gift_line != null
+        assign gift_message = 'sections.cart.gift.unlocked' | t: gift: gift_name
+      elsif gift_complete
+        assign gift_message = 'sections.cart.gift.reached' | t
+      else
+        assign gift_remaining_money = gift_remaining | money
+        assign gift_message = 'sections.cart.gift.away' | t: amount: gift_remaining_money, gift: gift_name
+      endif
+      assign gift_spent_money = gift_spent | at_most: gift_threshold | money
+      assign gift_threshold_money = gift_threshold | money
+    -%}
+
+    <div
+      class="cart-gift__bar"
+      role="progressbar"
+      aria-label="{{ 'sections.cart.gift.progress_label' | t }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="{{ gift_percent }}"
+      aria-valuetext="{{ 'sections.cart.gift.progress_value' | t: spent: gift_spent_money, threshold: gift_threshold_money }}"
+    >
+      <span class="cart-gift__fill" style="--gift-progress: {{ gift_fraction }}"></span>
+    </div>
+
+    <p class="cart-gift__message">
+      {%- if gift_complete -%}
+        <span class="svg-wrapper cart-gift__check" aria-hidden="true">
+          {{- 'icon-checkmark.svg' | inline_asset_content -}}
+        </span>
+      {%- endif -%}
+      <span>{{ gift_message }}</span>
+    </p>
+
+    {%- comment -%}
+      Replaces the message while cart-gift.js adds or removes the gift (cart-drawer[data-gift-busy]).
+      Hidden from screen readers: the gift status region in cart-drawer.liquid announces instead.
+    {%- endcomment -%}
+    <div class="cart-gift__loading" aria-hidden="true">
+      {%- render 'loading-spinner', class: 'cart-gift__spinner' -%}
+      <span class="cart-gift__loading-text" data-gift-action="add">{{ 'sections.cart.gift.adding' | t }}</span>
+      <span class="cart-gift__loading-text" data-gift-action="remove">{{ 'sections.cart.gift.removing' | t }}</span>
+      <span class="cart-gift__loading-text" data-gift-action="update">{{ 'sections.cart.gift.updating' | t }}</span>
+    </div>
+
+    {%- comment -%} Shown by cart-drawer[data-gift-error], which survives redraws {%- endcomment -%}
+    <p class="cart-gift__error">
+      <span class="svg-wrapper">{{- 'icon-error.svg' | inline_asset_content -}}</span>
+      <span>{{ 'sections.cart.gift.error' | t }}</span>
+    </p>
+
+    {%- if gift_line != null -%}
+      <div class="cart-gift__item">
+        <h3 class="cart-gift__heading">{{ 'sections.cart.gift.heading' | t }}</h3>
+        <div class="cart-gift__product">
+          {%- if gift_line.image -%}
+            {{
+              gift_line.image
+              | image_url: width: 120
+              | image_tag:
+                class: 'cart-gift__image',
+                widths: '60, 120',
+                sizes: '55px',
+                alt: '',
+                loading: 'lazy'
+            }}
+          {%- endif -%}
+          <span class="cart-gift__name">{{ gift_line.product.title | escape }}</span>
+          <span class="cart-gift__price">{{ 'sections.cart.gift.free' | t }}</span>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+</cart-gift>

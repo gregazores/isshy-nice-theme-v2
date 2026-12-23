@@ -725,8 +725,10 @@
   letter-spacing: normal;
 }
 
+/* Scheme link colour: magenta on White and Grey, deep magenta on the pink
+   band (5.25:1), white on Dark. A fixed magenta failed on those two. */
 .card-information .price--on-sale .price-item--sale {
-  color: var(--color-accent-alt);
+  color: rgb(var(--color-link));
 }
 
 .card-information .price--on-sale .price-item--regular {
@@ -766,7 +768,7 @@
   border-radius: 50%;
   background-position: center;
   background-size: cover;
-  box-shadow: inset 0 0 0 1px var(--color-border-control);
+  box-shadow: inset 0 0 0 1px var(--color-field-border);
   forced-color-adjust: none;
 }
 

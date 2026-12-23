@@ -1,0 +1,568 @@
+{% comment %}
+  Renders a product card
+
+  Accepts:
+  - card_product: {Object} Product Liquid object (optional)
+  - notify_ots: if you want the notify me button to show if the product is OTS
+  - media_aspect_ratio: {String} Size of the product image card. Values are "square" and "portrait". Default is "square" (optional)
+  - show_secondary_image: {Boolean} Show the secondary image on hover. Default: false (optional)
+  - show_vendor: {Boolean} Show the product vendor. Default: false
+  - show_rating: {Boolean} Show the product rating. Default: false
+  - extend_height: {Boolean} Card height extends to available container space. Default: true (optional)
+  - lazy_load: {Boolean} Image should be lazy loaded. Default: true (optional)
+  - show_quick_add: {Boolean} Show the quick add button.
+  - section_id: {String} The ID of the section that contains this card.
+  - horizontal_class: {Boolean} Add a card--horizontal class if set to true. Default: false
+  - hide_information: {Boolean} Hide the price and ratings. Default: false (optional)
+  - hide_variants: {Boolean} Hide the product variants chooser. Default: false (optional)
+  - display_center: {Boolean} Center the card information. Default: false (optional)
+
+  Usage:
+  {% render 'card-product', show_vendor: section.settings.show_vendor %}
+{% endcomment %}
+
+{% assign hide_notify_ots = hide_notify_ots %}
+
+{% style %}
+  /* This styling below is for the out of stock button */
+  .grg-card-styles.container-hide_notify_ots-is-false .product-form__buttons .product-form__submit:disabled,
+  .grg-card-styles.container-hide_notify_ots-is-false .product-form__buttons button[id^="product-form-template"]:disabled {
+      display: none;
+  }
+
+  .grg-card-styles .hide_notify_ots-is-false {
+    display: block !important;
+  }
+{% endstyle %}
+
+{%- if card_product and card_product != empty -%}
+  {%- liquid
+    assign ratio = 1
+    if card_product.featured_media and media_aspect_ratio == 'portrait'
+      assign ratio = 0.8
+    elsif card_product.featured_media and media_aspect_ratio == 'adapt'
+      assign ratio = card_product.featured_media.aspect_ratio
+    endif
+    if ratio == 0 or ratio == null
+      assign ratio = 1
+    endif
+  -%}
+  {%- assign product_form_id = 'product-form-' | append: section_id | append: '-' | append: card_product.id -%}
+  {%- assign sectionIdWithProductId = section_id | append: '-' | append: card_product.id -%}
+  <div class="card-wrapper product-card-wrapper underline-links-hover {{ customer_tag }} gregx">
+    <div
+      class="
+        card grg-card-styles container-hide_notify_ots-is-{{ hide_notify_ots }}
+        card-with-ext-link
+        card--{{ settings.card_style }}
+        {% if card_product.featured_media %} card--media{% else %} card--text{% endif %}
+        {% if settings.card_style == 'card' %} color-{{ settings.card_color_scheme }} gradient{% endif %}
+        {% if extend_height %} card--extend-height{% endif %}
+        {% if card_product.featured_media == nil and settings.card_style == 'card' %} ratio{% endif %}
+        {% if horizontal_class %} card--horizontal{% endif %}
+      "
+      style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
+    >
+      <div
+        class="card__inner {% if settings.card_style == 'standard' %}color-{{ settings.card_color_scheme }} gradient{% endif %}{% if card_product.featured_media or settings.card_style == 'standard' %} ratio{% endif %}"
+        style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
+      >
+        {%- if card_product.featured_media -%}
+          <div class="card__media contains-link ">
+            <a
+              class="media media--transparent media--hover-effect slider-media-{{ sectionIdWithProductId }}"
+              id="imageLink-{{ sectionIdWithProductId }}"
+              href="{{ card_product.url }}"
+              aria-labelledby="CardLink-{{ sectionIdWithProductId }} Badge-{{ sectionIdWithProductId }}"
+            >
+              {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+              <img
+                srcset="
+                  {%- if card_product.featured_media.width >= 165 -%}{{ card_product.featured_media | image_url: width: 165 }} 165w,{%- endif -%}
+                  {%- if card_product.featured_media.width >= 360 -%}{{ card_product.featured_media | image_url: width: 360 }} 360w,{%- endif -%}
+                  {%- if card_product.featured_media.width >= 533 -%}{{ card_product.featured_media | image_url: width: 533 }} 533w,{%- endif -%}
+                  {%- if card_product.featured_media.width >= 720 -%}{{ card_product.featured_media | image_url: width: 720 }} 720w,{%- endif -%}
+                  {%- if card_product.featured_media.width >= 940 -%}{{ card_product.featured_media | image_url: width: 940 }} 940w,{%- endif -%}
+                  {%- if card_product.featured_media.width >= 1066 -%}{{ card_product.featured_media | image_url: width: 1066 }} 1066w,{%- endif -%}
+                  {{ card_product.featured_media | image_url }} {{ card_product.featured_media.width }}w
+                "
+                src="{{ card_product.featured_media | image_url: width: 533 }}"
+                sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
+                alt="{{ card_product.featured_media.alt | escape }}"
+                class="motion-reduce gift-img"
+                {% unless lazy_load == false %}
+                  loading="lazy"
+                {% endunless %}
+                width="{{ card_product.featured_media.width }}"
+                height="{{ card_product.featured_media.height }}"
+              >
+              {% comment %}theme-check-enable ImgLazyLoading{% endcomment %}
+
+              {%- if card_product.media[1] != null and show_secondary_image -%}
+                <img
+                  srcset="
+                    {%- if card_product.media[1].width >= 165 -%}{{ card_product.media[1] | image_url: width: 165 }} 165w,{%- endif -%}
+                    {%- if card_product.media[1].width >= 360 -%}{{ card_product.media[1] | image_url: width: 360 }} 360w,{%- endif -%}
+                    {%- if card_product.media[1].width >= 533 -%}{{ card_product.media[1] | image_url: width: 533 }} 533w,{%- endif -%}
+                    {%- if card_product.media[1].width >= 720 -%}{{ card_product.media[1] | image_url: width: 720 }} 720w,{%- endif -%}
+                    {%- if card_product.media[1].width >= 940 -%}{{ card_product.media[1] | image_url: width: 940 }} 940w,{%- endif -%}
+                    {%- if card_product.media[1].width >= 1066 -%}{{ card_product.media[1] | image_url: width: 1066 }} 1066w,{%- endif -%}
+                    {{ card_product.media[1] | image_url }} {{ card_product.media[1].width }}w
+                  "
+                  src="{{ card_product.media[1] | image_url: width: 533 }}"
+                  sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
+                  alt=""
+                  class="motion-reduce gift-img"
+                  loading="lazy"
+                  width="{{ card_product.media[1].width }}"
+                  height="{{ card_product.media[1].height }}"
+                >
+              {%- endif -%}
+            </a>
+          </div>
+        {%- endif -%}
+        <div class="card__content">
+          <div class="card__information">
+            <h3
+              class="card__heading"
+              {% if card_product.featured_media == null and settings.card_style == 'standard' %}
+                id="title-{{ sectionIdWithProductId }}"
+              {% endif %}
+            >
+              <a
+                href="{{ card_product.url }}"
+                id="StandardCardNoMediaLink-{{ sectionIdWithProductId }}"
+                class="full-unstyled-link"
+                aria-labelledby="StandardCardNoMediaLink-{{ sectionIdWithProductId }} NoMediaStandardBadge-{{ sectionIdWithProductId }}"
+              >
+                {{ card_product.title | escape }}
+              </a>
+            </h3>
+          </div>
+          <div class="card__badge {{ settings.badge_position }}">
+            {%- if card_product.available == false -%}
+              <span
+                id="NoMediaStandardBadge-{{ sectionIdWithProductId }}"
+                class="badge color-{{ settings.sold_out_badge_color_scheme }}"
+              >
+                Sold out
+              </span>
+            {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
+              {% comment %} <span
+                id="NoMediaStandardBadge-{{ sectionIdWithProductId }}"
+                class="badge badge--sale color-{{ settings.sale_badge_color_scheme }}"
+              >
+                Sale
+              </span> {% endcomment %}
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+      <div class="card__content">
+        {%- unless hide_variants -%}
+          <div class="product-swatch-blk">
+            <!-- -- variants calll-- -->
+            {% unless card_product.has_only_default_variant %}
+              {%- if card_product.options contains 'Color' -%}
+                {% render 'swatch', product: card_product, section_id: section.id, swatch_type: 'color' %}
+              {%- else -%}
+                {% render 'swatch', product: card_product, section_id: section.id, swatch_type: 'denominations' %}
+              {%- endif -%}
+            {% endunless %}
+          </div>
+        {%- endunless -%}
+
+
+        
+        <div class="card__information {% if display_center %}center{% endif %}">
+          <div class="card__info-items">
+            <h3
+              class="card__heading{% if card_product.featured_media or settings.card_style == 'standard' %} h5{% endif %}"
+              {% if card_product.featured_media or settings.card_style == 'card' %}
+                id="title-{{ sectionIdWithProductId }}"
+              {% endif %}
+            >
+              <a
+                href="{{ card_product.url }}"
+                id="CardLink-{{ sectionIdWithProductId }}"
+                class="full-unstyled-link card__action rel"
+                aria-labelledby="CardLink-{{ sectionIdWithProductId }} Badge-{{ sectionIdWithProductId }}"
+              >
+                {{ card_product.title | escape }}
+              </a>
+            </h3>
+            {%- unless hide_information -%}
+              <div class="card-price-info">
+                {%- assign priceClass = 'slider-price-' | append: sectionIdWithProductId -%}
+                {% render 'price', product: card_product, price_class: priceClass, use_variant: true %}
+              </div>
+            {%- endunless -%}
+          </div>
+        </div>
+
+        {%- if show_rating -%}
+        {% comment %} This part is for the inline rating for bazaar voice {% endcomment %}
+          <div data-bv-show="inline_rating" data-bv-product-id="{{card_product.id}}" data-bv-redirect-url="{{ card_product.url }}" data-bv-seo="false" style="margin-top: -10px;"></div>
+          <br>
+        {% endif %}
+        
+        {%- if show_quick_add -%}
+          <div class="quick-add no-js-hidden">
+            {%- if card_product.variants.size == 1 -%}
+              <product-form-gift class="gifting-product-form">
+                {%- form 'product',
+                  card_product,
+                  id: product_form_id,
+                  class: 'form',
+                  novalidate: 'novalidate',
+                  data-type: 'add-to-cart-form',
+                  data-productid: card_product.id
+                -%}
+                  <input
+                    type="hidden"
+                    name="id"
+                    data-productid="{{ card_product.id }}"
+                    value="{{ card_product.selected_or_first_available_variant.id }}"
+                  >
+                  <input type="hidden" name="properties[Gift]" value="Birthday Gift">
+
+                  {% comment %}
+                        <input
+                          type="hidden"
+                          name="id"
+                          data-productid="{{ card_product.id }}"
+                          value="{{ card_product.selected_or_first_available_variant.id }}"
+                          disabled
+                        >
+                  {% endcomment %}
+                  <div class="product-form__buttons">
+
+                      {%- unless customer.tags contains 'Gift_Claimed' -%}
+                        {%- if customer and customer_tag != blank and customer.tags contains customer_tag -%}
+                          {%- assign gift_variant = card_product.selected_or_first_available_variant -%}
+
+                          {%- if customer.default_address == nil -%}
+                            <div class="gift-claimed">
+                              Add a US address to claim this gift
+                            </div>
+
+                          {%- elsif customer.default_address.country_code != 'US' -%}
+                            <div class="gift-claimed">
+                              US Customers Only
+                            </div>
+
+                          {%- elsif has_birthday_gift -%}
+                            <div class="gift-claimed">
+                              Gift Already in Cart
+                            </div>
+
+                          {%- else -%}
+                            <button
+                              type="submit"
+                              name="add"
+                              class="claim-btn product-form__submit button button--full-width button--secondary"
+                              {% unless gift_variant.available %}
+                                disabled
+                              {% endunless %}
+
+                            >
+                              <span>
+                                {%- if gift_variant.available -%}
+                                  Claim This Gift
+                                {%- else -%}
+                                  Sold out
+                                {%- endif -%}
+                              </span>
+
+                              <span
+                                class="loading-overlay__spinner hidden"
+                                style="margin-left: 5px;"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  focusable="false"
+                                  role="presentation"
+                                  class="spinner"
+                                  viewBox="0 0 66 66"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <circle
+                                    class="path"
+                                    fill="none"
+                                    stroke-width="6"
+                                    cx="33"
+                                    cy="33"
+                                    r="30"
+                                    style="stroke: #fff;"
+                                  ></circle>
+                                </svg>
+                              </span>
+                            </button>
+                          {%- endif -%}
+                        {%- endif -%}
+                      {%- endunless -%}
+
+                  {% comment %} back in stock op in from attentive start where card_product.variants.size == 1  {% endcomment %}
+
+                        {%- unless card_product.selected_or_first_available_variant.available or hide_notify_ots -%}
+                          <div 
+                            id="attn-waitlist-trigger" 
+                            class="card-product-variants-size-equals-one hide_notify_ots-is-{{ hide_notify_ots }}"
+                            data-product-id={{ card_product.id }}
+                            data-variant-id={{ card_product.selected_or_first_available_variant.id }}
+                            style="display: block; text-align: center;" 
+                            data-bis-opt-ins="{{ card_product.id }}:{{ card_product.selected_or_first_available_variant.id }}"
+                          >
+                            <button 
+                              id="attn-waitlist-trigger-btn" type="button" data-enabled-text="Notify me when this is back in stock" data-disabled-text="We'll notify you!" data-signup-complete="false" 
+                              class="button claim-btn"
+                            >
+                                Notify me when this is back in stock
+                            </button>
+                          </div>
+
+                        {%- endunless -%}
+
+
+                  {% comment %} back in stock op in from attentive end {% endcomment %}
+
+
+                  </div>
+                {%- endform -%}
+              </product-form-gift>
+              
+
+              
+            {%- else -%}
+              <product-form-gift class="product-form gifting-product-form">
+                <div class="product-form__error-message-wrapper" role="alert" hidden>
+                  <svg
+                    aria-hidden="true"
+                    focusable="false"
+                    role="presentation"
+                    class="icon icon-error"
+                    viewBox="0 0 13 13"
+                  >
+                    <circle cx="6.5" cy="6.50049" r="5.5" stroke="white" stroke-width="2"/>
+                    <circle cx="6.5" cy="6.5" r="5.5" fill="#EB001B" stroke="#EB001B" stroke-width="0.7"/>
+                    <path d="M5.87413 3.52832L5.97439 7.57216H7.02713L7.12739 3.52832H5.87413ZM6.50076 9.66091C6.88091 9.66091 7.18169 9.37267 7.18169 9.00504C7.18169 8.63742 6.88091 8.34917 6.50076 8.34917C6.12061 8.34917 5.81982 8.63742 5.81982 9.00504C5.81982 9.37267 6.12061 9.66091 6.50076 9.66091Z" fill="white"/>
+                    <path d="M5.87413 3.17832H5.51535L5.52424 3.537L5.6245 7.58083L5.63296 7.92216H5.97439H7.02713H7.36856L7.37702 7.58083L7.47728 3.537L7.48617 3.17832H7.12739H5.87413ZM6.50076 10.0109C7.06121 10.0109 7.5317 9.57872 7.5317 9.00504C7.5317 8.43137 7.06121 7.99918 6.50076 7.99918C5.94031 7.99918 5.46982 8.43137 5.46982 9.00504C5.46982 9.57872 5.94031 10.0109 6.50076 10.0109Z" fill="white" stroke="#EB001B" stroke-width="0.7">
+                  </svg>
+                  <span class="product-form__error-message"></span>
+                </div>
+
+                {%- form 'product',
+                  card_product,
+                  id: product_form_id,
+                  class: 'form',
+                  novalidate: 'novalidate',
+                  data-type: 'add-to-cart-form',
+                  data-productid: card_product.id
+                -%}
+                  <input
+                    type="hidden"
+                    name="id"
+                    value="{{ card_product.selected_or_first_available_variant.id }}"
+                    data-productid="{{ card_product.id }}"
+                    disabled
+                  >
+                  <input type="hidden" name="properties[Gift]" value="Birthday Gift">
+                  <div class="product-form__buttons">
+
+                      {%- unless customer.tags contains 'Gift_Claimed' -%}
+                        {%- if customer and customer_tag != blank and customer.tags contains customer_tag -%}
+                          {%- assign gift_variant = card_product.selected_or_first_available_variant -%}
+
+                          {%- if customer.default_address == nil -%}
+                            <div class="gift-claimed">
+                              Add a US address to claim this gift
+                            </div>
+
+                          {%- elsif customer.default_address.country_code != 'US' -%}
+                            <div class="gift-claimed">
+                              US Customers Only
+                            </div>
+
+                          {%- elsif has_birthday_gift -%}
+                            <div class="gift-claimed">
+                              Gift Already in Cart
+                            </div>
+
+                          {%- else -%}
+                            <button
+                              type="submit"
+                              name="add"
+                              class="claim-btn product-form__submit button button--full-width button--secondary"
+                              {% unless gift_variant.available %}
+                                disabled
+                              {% endunless %}
+                            >
+                              <span>
+                                {%- if gift_variant.available -%}
+                                  Claim This Gift
+                                {%- else -%}
+                                  Sold out
+                                {%- endif -%}
+                              </span>
+
+                              <span
+                                class="loading-overlay__spinner hidden"
+                                style="margin-left: 5px;"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  focusable="false"
+                                  role="presentation"
+                                  class="spinner"
+                                  viewBox="0 0 66 66"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <circle
+                                    class="path"
+                                    fill="none"
+                                    stroke-width="6"
+                                    cx="33"
+                                    cy="33"
+                                    r="30"
+                                    style="stroke: #fff;"
+                                  ></circle>
+                                </svg>
+                              </span>
+                            </button>
+                          {%- endif -%}
+                        {%- endif -%}
+                      {%- endunless -%}
+
+
+                  {% comment %} back in stock op in from attentive start card_product.variants.size else  {% endcomment %}
+
+                        {%- unless card_product.selected_or_first_available_variant.available or hide_notify_ots -%}
+                          <div 
+                            id="attn-waitlist-trigger" 
+                            class="card-product-variants-size-more-than-one hide_notify_ots-is-{{ hide_notify_ots }}"
+                            data-product-id={{ card_product.id }}
+                            data-variant-id={{ card_product.selected_or_first_available_variant.id }}
+                            style="display: block; text-align: center;" 
+                            data-bis-opt-ins="{{ card_product.id }}:{{ card_product.selected_or_first_available_variant.id }}"
+                          >
+                            <button 
+                              id="attn-waitlist-trigger-btn" type="button" data-enabled-text="Notify me when this is back in stock" data-disabled-text="We'll notify you!" data-signup-complete="false" 
+                              class="button claim-btn"
+                            >
+                                Notify me when this is back in stock
+                            </button>
+                          </div>
+
+                        {%- endunless -%}
+
+
+                  {% comment %} back in stock op in from attentive end {% endcomment %}
+
+                    {%- if block.settings.show_dynamic_checkout -%}
+                      {{ form | payment_button }}
+                    {%- endif -%}
+                  </div>
+                {%- endform -%}
+              </product-form-gift>
+            {%- endif -%}
+
+
+          
+          </div>
+        {%- endif -%}
+        <div class="card__badge {{ settings.badge_position }}">
+          {%- if card_product.available == false -%}
+            <span
+              id="Badge-{{ sectionIdWithProductId }}"
+              class="badge badge--top-left color-{{ settings.sold_out_badge_color_scheme }}"
+            >
+              Sold out
+            </span>
+          {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
+            <span
+              id="Badge-{{ sectionIdWithProductId }}"
+              class="badge badge--top-left color-{{ settings.sale_badge_color_scheme }}"
+            >
+              Sale
+            </span>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- else -%}
+  <div class="product-card-wrapper card-wrapper underline-links-hover">
+    <div
+      class="
+        card
+        card--{{ settings.card_style }}
+        card--text
+        {% if extend_height %} card--extend-height{% endif %}
+        {% if settings.card_style == 'card' %} color-{{ settings.card_color_scheme }} gradient{% endif %}
+        {% if card_product.featured_media == nil and settings.card_style == 'card' %} ratio{% endif %}
+        {{ horizontal_class }}
+      "
+      style="--ratio-percent: 100%;"
+    >
+      <div
+        class="card__inner {% if settings.card_style == 'standard' %}color-{{ settings.card_color_scheme }} gradient{% endif %}{% if settings.card_style == 'standard' %} ratio{% endif %}"
+        style="--ratio-percent: 100%;"
+      >
+        <div class="card__content">
+          <div class="card__information">
+            <h3 class="card__heading">
+              <a role="link" aria-disabled="true" class="full-unstyled-link"> Example product title </a>
+            </h3>
+          </div>
+        </div>
+      </div>
+      <div class="card__content">
+        <div class="card__information">
+          <h3 class="card__heading{% if settings.card_style == 'standard' %} h5{% endif %}">
+            <a role="link" aria-disabled="true" class="full-unstyled-link"> Example product title </a>
+          </h3>
+          <div class="card-information">
+            {%- if show_vendor -%}
+              <span class="visually-hidden">Vendor</span>
+              <div class="caption-with-letter-spacing light">Vendor</div>
+            {%- endif -%}
+            {% render 'price' %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+{% if product.variants.size > 1 %}
+  <script>
+    var variantImages = {},
+      thumbnails,
+      variant,
+      variantImage,
+      optionValue,
+      productOptions = [];
+      {% for variant in product.variants %}
+         variant = {{ variant | json }};
+         if ( typeof variant.featured_image !== 'undefined' && variant.featured_image !== null ) {
+           variantImage =  variant.featured_image.src.split('?')[0].replace(/http(s)?:/,'');
+           variantImages[variantImage] = variantImages[variantImage] || {};
+           {% for option in product.options %}
+
+             {% assign option_value = variant.options[forloop.index0] %}
+             {% assign option_key = 'option-' | append: forloop.index0 %}
+
+             if (typeof variantImages[variantImage][{{ option_key | json }}] === 'undefined') {
+               variantImages[variantImage][{{ option_key | json }}] = {{ option_value | json }};
+             }
+             else {
+               var oldValue = variantImages[variantImage][{{ option_key | json }}];
+               if ( oldValue !== null && oldValue !== {{ option_value | json }} )  {
+                 variantImages[variantImage][{{ option_key | json }}] = null;
+               }
+             }
+           {% endfor %}
+         }
+         productOptions.push(variant);
+      {% endfor %}
+  </script>
+{% endif %}

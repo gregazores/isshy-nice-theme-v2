@@ -9,6 +9,15 @@
 {% enddoc %}
 
 {%- comment -%}
+  Footer "Reduce motion" switch: applies the saved choice before the first
+  paint, so no motion flashes on page load. Inline on purpose (the one
+  exception to deferred JS). The switch itself is in sections/footer.liquid.
+{%- endcomment -%}
+<script>
+  try { if (localStorage.getItem('pmd-motion') === 'reduce') document.documentElement.dataset.motion = 'reduce'; } catch (e) {}
+</script>
+
+{%- comment -%}
   PMD design tokens. Loaded before the inline style block below, so the
   font families set there (from the font pickers) override the fallbacks
   in the tokens file.

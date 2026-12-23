@@ -322,6 +322,43 @@
     },
     "cart": {
       "title": "Your cart",
+      "title_with_count": "Your cart ({{ count }})",
+      "discount": {
+        "label": "Discount code",
+        "apply": "Apply",
+        "applied_list": "Applied discount codes",
+        "remove": "Remove discount code {{ code }}",
+        "applied": "Discount code {{ code }} applied.",
+        "removed": "Discount code {{ code }} removed.",
+        "not_applicable": "{{ code }} can't be used with this cart.",
+        "empty": "Enter a discount code.",
+        "error": "We couldn't update your discount code. Please try again."
+      },
+      "gift": {
+        "progress_label": "Progress toward your free gift",
+        "progress_value": "{{ spent }} of {{ threshold }}",
+        "away": "You're {{ amount }} away from your free {{ gift }}.",
+        "reached": "You've reached the free gift minimum.",
+        "unlocked": "You've unlocked a free {{ gift }}!",
+        "heading": "Free gift",
+        "free": "Free",
+        "adding": "Adding your free gift…",
+        "removing": "Removing your free gift…",
+        "updating": "Updating your free gift…",
+        "added": "Your free gift was added to your cart.",
+        "removed": "Your free gift was removed from your cart.",
+        "error": "We couldn't update your free gift. Refresh the page to try again."
+      },
+      "upsell": {
+        "heading": "See better results when combined with one of these products",
+        "price_first_then": "First order: {{ first }}, then {{ recurring }} per autoship.",
+        "price_same": "{{ price }} per autoship.",
+        "plan_label": "Delivery frequency for {{ product }}",
+        "add": "Add",
+        "add_label": "Add {{ product }} to cart",
+        "added": "{{ product }} added to your cart.",
+        "error": "We couldn't add {{ product }}. Please try again."
+      },
       "caption": "Cart items",
       "remove_title": "Remove {{ title }}",
       "estimated_total": "Estimated total",
@@ -355,7 +392,9 @@
       }
     },
     "footer": {
-      "payment": "Payment methods"
+      "payment": "Payment methods",
+      "rights": "All rights reserved.",
+      "reduce_motion": "Reduce motion"
     },
     "featured_blog": {
       "view_all": "View all",

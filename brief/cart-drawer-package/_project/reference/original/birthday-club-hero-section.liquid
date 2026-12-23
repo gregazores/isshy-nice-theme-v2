@@ -1,0 +1,50 @@
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <picture>
+        <source media="(max-width: 720px)" srcset="https://cdn.shopify.com/s/files/1/0414/5548/5078/files/Mobile_9b34b216-7ede-4e9e-9387-fd219fa2bdc3.jpg?v=1786644844">
+        <img src="https://cdn.shopify.com/s/files/1/0414/5548/5078/files/hero-banner.jpg?v=1786644845" alt="PMD Birthday Club"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      </picture>
+      <div class="img-placeholder">Add images/hero-banner.jpg (recommended 1600×540)</div>
+    </div>
+    <div class="hero-scrim"></div>
+    <div class="wrap">
+      <div class="hero-content">
+        <div class="eyebrow">PMD Insider Perk</div>
+        <h1>The PMD Birthday Club</h1>
+        <p class="sub">Register your birthday in the PMD Insider and unlock a free skincare gift, redeemable during your birthday month, every year.</p>
+
+        {% comment %} <div class="code-chip">
+          <div class="code-label">Your Birthday Gift Code</div>
+          <div class="code-value">HAPPYBIRTHDAY</div>
+          <div class="code-conditions">Code valid only during your registered birthday month in the PMD Insider, for existing or new PMD customers only.</div>
+        </div> {% endcomment %}
+
+        <a href="pmd-insider/?redirect=%2Fsettings%23birthdate" class="btn">Register Your Birthday</a>
+        <div class="fine-print">Open to all PMD customers · US only</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK FACTS -->
+  <div class="facts">
+    <div class="wrap">
+      <div class="fact">Free Gift, Every Year For PMD Customers</div>
+      <div class="fact">Valid During Your Birthday Month</div>
+      <div class="fact">US Customers Only</div>
+    </div>
+  </div>
+
+{% schema %}
+{
+  "name": "Birthday Club Hero",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Birthday Club Hero",
+      "category": "Birthday Club"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,16 @@
+{% comment %} Excerpt from layout/theme.liquid, first thing inside <head>. In the new theme, check for cart_type == 'drawer'. {% endcomment %}
+    {%- comment -%}
+      isshy-nice has no cart page: send /cart visitors to the home page with the drawer open.
+      Cart data and section requests do not use this layout, so they are unaffected.
+    {%- endcomment -%}
+    {%- if settings.cart_type == 'isshy-nice' and template.name == 'cart' and request.design_mode == false -%}
+      <script>
+        (function () {
+          var url = new URL({{ routes.root_url | json }}, window.location.origin);
+          url.search = window.location.search;
+          url.searchParams.set('open-cart', 'true');
+          document.documentElement.style.visibility = 'hidden';
+          window.location.replace(url.href);
+        })();
+      </script>
+    {%- endif %}

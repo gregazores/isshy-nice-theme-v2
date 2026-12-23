@@ -408,16 +408,16 @@ blockquote,
   min-height: var(--input-h);
   margin: 0;
   padding: 0 var(--space-3);
-  border: var(--border-control);
-  color: var(--color-text-strongest);
-  background-color: var(--color-base);
+  border: var(--border-field);
+  color: var(--color-field-text);
+  background-color: var(--color-field);
   box-shadow: none;
   transition: none;
 }
 
 .field:where(:not(.field--inline)) > .field__input:hover,
 .field:where(:not(.field--inline)) > .field__input:focus {
-  border-color: var(--color-text-strongest);
+  border-color: var(--color-field-border-hover);
 }
 
 .field:where(:not(.field--inline)) > .field__input:focus-visible {
@@ -444,12 +444,12 @@ blockquote,
   width: var(--target-min);
   height: var(--target-min);
   border-radius: 50%;
-  color: var(--color-text-strongest);
+  color: var(--color-field-text);
 }
 
 /* Icons in compact fields: charcoal too, as the field is always white */
 .field--inline > .field__button {
-  color: var(--color-text-strongest);
+  color: var(--color-field-text);
 }
 
 /* Search page: the clear button sits to the left of the search button */
@@ -474,8 +474,8 @@ blockquote,
 .product-form__input .select,
 .quantity,
 .field--inline {
-  --color-background: var(--rgb-base);
-  --color-foreground: var(--rgb-text-strongest);
+  --color-background: var(--rgb-field);
+  --color-foreground: var(--rgb-field-text);
   --color-text-secondary: var(--rgb-text-medium);
 }
 
@@ -513,7 +513,7 @@ blockquote,
 .field > .field__button:focus-visible {
   border-radius: var(--radius-pill);
   outline: var(--focus-ring);
-  outline-color: var(--color-text-strongest);
+  outline-color: var(--color-field-text);
   outline-offset: calc(var(--focus-offset) * -2);
   box-shadow: none;
   background-color: transparent;
@@ -522,7 +522,7 @@ blockquote,
 .select::after,
 .quantity::after,
 .field--inline::after {
-  box-shadow: 0 0 0 var(--inputs-border-width) var(--color-border-control);
+  box-shadow: 0 0 0 var(--inputs-border-width) var(--color-field-border);
 }
 
 /* Messages: tint, icon and text (brand guide §3) */

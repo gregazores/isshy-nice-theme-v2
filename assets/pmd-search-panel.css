@@ -164,10 +164,10 @@
   align-items: center;
   min-height: var(--target-min);
   padding: 0 var(--space-3);
-  border: var(--border-control);
+  border: var(--border-field);
   border-radius: var(--radius-pill);
-  background-color: var(--color-base);
-  color: var(--color-text-strongest);
+  background-color: var(--color-field);
+  color: var(--color-field-text);
   font-size: var(--text-ui);
   line-height: var(--leading-ui);
   text-decoration: none;
@@ -182,7 +182,7 @@
 
 @media (hover: hover) {
   .pmd-search__suggestion:hover {
-    border-color: var(--color-text-strongest);
+    border-color: var(--color-field-border-hover);
   }
 }
 
@@ -205,7 +205,7 @@
 
 @media (hover: hover) {
   .pmd-search-product:hover {
-    background-color: var(--color-base-lighter);
+    background-color: var(--color-hover-fill);
   }
 }
 
@@ -214,7 +214,7 @@
   aspect-ratio: var(--ratio-product);
   overflow: hidden;
   border-radius: var(--radius-s);
-  background-color: var(--color-base-subtle);
+  background-color: var(--color-placeholder);
 }
 
 /* Dawn hides empty divs; the grey box must stay */

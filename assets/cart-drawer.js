@@ -3,6 +3,20 @@ class CartDrawer extends HTMLElement {
     super();
 
     this.addEventListener('keyup', (evt) => evt.code === 'Escape' && this.close());
+
+    // PMD: while the free gift is being added or removed (setGiftBusy), block the
+    // items, quantities, discount code and checkout, by mouse and by keyboard.
+    // Close, Escape and Tab still work. Listening on <cart-drawer>, in the capture
+    // phase, so the guard survives every redraw and runs before Dawn's handlers.
+    const blockWhileGiftBusy = (event) => {
+      if (!this.dataset.giftBusy) return;
+      if (!event.target.closest?.('cart-drawer-items, .drawer__footer, cart-upsells')) return;
+      if (event.type === 'keydown' && (event.key === 'Tab' || event.key === 'Escape')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    ['click', 'keydown', 'submit'].forEach((type) => this.addEventListener(type, blockWhileGiftBusy, true));
+
     this.querySelector('#CartDrawer-Overlay').addEventListener('click', this.close.bind(this));
     this.setHeaderCartIconAccessibility();
   }
@@ -33,19 +47,21 @@ class CartDrawer extends HTMLElement {
     // here the animation doesn't seem to always get triggered. A timeout seem to help
     setTimeout(() => {
       this.classList.add('animate', 'active');
-    });
 
-    this.addEventListener(
-      'transitionend',
-      () => {
+      // PMD: with reduced motion the slide is 0ms and transitionend never fires,
+      // so trap focus straight away; otherwise wait for the slide, as Dawn does.
+      const trap = () => {
         const containerToTrapFocusOn = this.classList.contains('is-empty')
           ? this.querySelector('.drawer__inner-empty')
           : document.getElementById('CartDrawer');
         const focusElement = this.querySelector('.drawer__inner') || this.querySelector('.drawer__close');
         trapFocus(containerToTrapFocusOn, focusElement);
-      },
-      { once: true },
-    );
+      };
+      const inner = this.querySelector('.drawer__inner');
+      const slides = inner && parseFloat(getComputedStyle(inner).transitionDuration) > 0;
+      if (slides) this.addEventListener('transitionend', trap, { once: true });
+      else trap();
+    });
 
     document.body.classList.add('overflow-hidden');
 
@@ -59,6 +75,26 @@ class CartDrawer extends HTMLElement {
     this.classList.remove('active');
     removeTrapFocus(this.activeElement);
     document.body.classList.remove('overflow-hidden');
+  }
+
+  // PMD: the free gift lock, called by assets/cart-gift.js. action is 'add', 'remove'
+  // or 'update' to lock, null to unlock. The CSS (pmd-cart-drawer.css) dims the
+  // blocked areas and shows the matching loading text from [data-gift-busy].
+  setGiftBusy(action) {
+    clearTimeout(this.giftBusyTimer);
+    if (action) {
+      this.dataset.giftBusy = action;
+      // Never locked for more than 10 seconds, whatever happens to the requests
+      this.giftBusyTimer = setTimeout(() => this.setGiftBusy(null), 10000);
+    } else {
+      delete this.dataset.giftBusy;
+    }
+  }
+
+  // PMD: shows the gift error line (snippets/cart-gift-progress.liquid) until the
+  // next gift change succeeds. An attribute here survives the redraws.
+  setGiftError(on) {
+    this.toggleAttribute('data-gift-error', on);
   }
 
   setSummaryAccessibility(cartDrawerNote) {
@@ -77,8 +113,9 @@ class CartDrawer extends HTMLElement {
   }
 
   renderContents(parsedState) {
-    this.querySelector('.drawer__inner').classList.contains('is-empty') &&
-      this.querySelector('.drawer__inner').classList.remove('is-empty');
+    // PMD: Dawn removed is-empty from .drawer__inner, but the class is on <cart-drawer>.
+    // renderContents only runs after an add, so the cart is never empty here.
+    this.classList.remove('is-empty');
     this.productId = parsedState.id;
     this.getSectionsToRender().forEach((section) => {
       const sectionElement = section.selector
@@ -140,3 +177,14 @@ class CartDrawerItems extends CartItems {
 }
 
 customElements.define('cart-drawer-items', CartDrawerItems);
+
+// PMD: layout/theme.liquid sends /cart here with ?open-cart=true. Open the drawer, and
+// remove the parameter so a refresh, Back or a shared link doesn't open it again.
+// Other parameters (utm_source, discount…) stay in the address.
+(() => {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('open-cart') !== 'true') return;
+  url.searchParams.delete('open-cart');
+  window.history.replaceState(window.history.state, '', url);
+  document.querySelector('cart-drawer')?.open(document.getElementById('cart-icon-bubble'));
+})();

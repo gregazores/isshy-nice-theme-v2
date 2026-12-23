@@ -83,6 +83,61 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   // one wait, also after a re-render replaces the drawer, so a second tap does not post the form twice.
   static pendingQuantitySaves = new Set();
   static waitingForQuantitySave = false;
+  static drawerRefreshId = 0; // PMD: see onCartUpdate
+
+  // PMD: a free gift at $0 has no row in the drawer (snippets/cart-drawer.liquid).
+  // Same names as snippets/cart-gift-progress.liquid, assets/cart-gift.js and the
+  // store owner's discount function; change them together.
+  static isHiddenGift(item) {
+    return item.properties?.['Free gift'] === 'Added by promotion' && item.final_line_price === 0;
+  }
+
+  // PMD: a redraw (onCartUpdate) replaces the focused control, and focus would drop to the
+  // page. Remember it by the part it sits in (its cart line by line key, its upsell by
+  // variant ID, or its nearest id) and its place among that part's controls, then focus
+  // the same control in the new markup.
+  static FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
+
+  static focusKey(container) {
+    const element = document.activeElement;
+    if (!container || !element || !container.contains(element)) return null;
+    const line = element.closest('.cart-item')?.querySelector('[data-quantity-line-key]');
+    const upsell = element.closest('.cart-upsell')?.querySelector('.cart-upsell__add');
+    const owner = element.closest('[id]');
+    let scope = { container: true };
+    if (line) scope = { line: line.dataset.quantityLineKey };
+    else if (upsell) scope = { upsell: upsell.dataset.variantId };
+    else if (owner && container.contains(owner)) scope = { id: owner.id };
+    const scopeElement = CartItems.focusScope(scope, container);
+    const index =
+      scopeElement === element ? -1 : [...scopeElement.querySelectorAll(CartItems.FOCUSABLE)].indexOf(element);
+    return { element, scope, index };
+  }
+
+  static focusScope(scope, container) {
+    if (scope.line)
+      return container.querySelector(`[data-quantity-line-key="${CSS.escape(scope.line)}"]`)?.closest('.cart-item');
+    if (scope.upsell)
+      return container
+        .querySelector(`.cart-upsell__add[data-variant-id="${CSS.escape(scope.upsell)}"]`)
+        ?.closest('.cart-upsell');
+    if (scope.id) return container.querySelector(`#${CSS.escape(scope.id)}`);
+    return container;
+  }
+
+  static restoreFocus(key, container) {
+    // Not replaced: nothing to do
+    if (!key || key.element.isConnected) return;
+    // Another script already moved focus on purpose
+    const active = document.activeElement;
+    if (active && active !== document.body && container.contains(active)) return;
+    const scope = CartItems.focusScope(key.scope, container);
+    let target = scope && (key.index < 0 ? scope : scope.querySelectorAll(CartItems.FOCUSABLE)[key.index]);
+    if (target?.matches(':disabled')) target = getFocusableElements(scope)[0];
+    // The dialog itself if the control is gone
+    const drawer = document.getElementById('CartDrawer');
+    if (drawer) trapFocus(drawer, target || container);
+  }
   // Counts the saves that the store did not accept, also a save that ends while the wait awaits another one.
   static failedQuantitySaves = 0;
 
@@ -114,7 +169,8 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   }
 
   resetQuantityInput(id) {
-    const input = this.querySelector(`#Quantity-${id}`);
+    // PMD: drawer inputs are #Drawer-quantity-N (Dawn only looked for #Quantity-N and threw)
+    const input = this.querySelector(`#Quantity-${id}`) || this.querySelector(`#Drawer-quantity-${id}`);
     input.value = input.getAttribute('value');
     this.isEnterPressed = false;
   }
@@ -163,14 +219,19 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
 
   onCartUpdate() {
     if (this.tagName === 'CART-DRAWER-ITEMS') {
-      return fetch(`${routes.cart_url}?section_id=cart-drawer`)
-        .then((response) => response.text())
-        .then((responseText) => {
-          const html = new DOMParser().parseFromString(responseText, 'text/html');
+      // PMD: number each refresh; only the newest is applied (late responses are ignored)
+      const requestId = ++CartItems.drawerRefreshId;
+      // PMD: one request for the drawer and the header cart count
+      return fetch(`${routes.cart_url}?sections=cart-drawer,cart-icon-bubble`)
+        .then((response) => response.json())
+        .then((sections) => {
+          if (requestId !== CartItems.drawerRefreshId) return;
+          const html = new DOMParser().parseFromString(sections['cart-drawer'], 'text/html');
           const drawerWrapper = document.querySelector('cart-drawer');
           const sourceDrawer = html.querySelector('cart-drawer');
           const drawerInner = drawerWrapper?.querySelector('.drawer__inner');
           const wasEmpty = drawerWrapper?.classList.contains('is-empty');
+          const focusKey = CartItems.focusKey(drawerInner); // PMD: see restoreFocus
           const selectors = ['cart-drawer-items', '.cart-drawer__footer'];
           for (const selector of selectors) {
             const targetElement = document.querySelector(selector);
@@ -193,6 +254,25 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
               if (container) trapFocus(container, container.querySelector('.drawer__close') || container);
             }
           }
+
+          // PMD: the top of the drawer (title with count, gift progress) sits outside Dawn's
+          // refreshed regions. Replace it, add it (empty to not empty) or remove it.
+          if (drawerInner && sourceDrawer) {
+            const sourceTop = sourceDrawer.querySelector('.drawer__inner > .cart-drawer__top');
+            const liveTop = drawerInner.querySelector(':scope > .cart-drawer__top');
+            if (sourceTop && liveTop) liveTop.replaceWith(sourceTop);
+            else if (sourceTop) drawerInner.querySelector('cart-drawer-items')?.before(sourceTop);
+            else if (liveTop) liveTop.remove();
+          }
+
+          // PMD: header cart count (Dawn didn't refresh it here)
+          const bubble = document.getElementById('cart-icon-bubble');
+          const bubbleSource = new DOMParser()
+            .parseFromString(sections['cart-icon-bubble'], 'text/html')
+            .querySelector('.shopify-section');
+          if (bubble && bubbleSource) bubble.innerHTML = bubbleSource.innerHTML;
+
+          CartItems.restoreFocus(focusKey, drawerInner); // PMD: put focus back after the swap
         })
         .catch((e) => {
           console.error(e);
@@ -252,8 +332,9 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
     // Cache sections before the fetch so we read dataset.id while elements still exist in the DOM
     const sectionsToRender = this.getSectionsToRender();
 
+    // PMD: identify the line by its key, not its position (a hidden gift row shifts positions)
     const body = JSON.stringify({
-      line,
+      ...(lineKey ? { id: lineKey } : { line }),
       quantity,
       sections: sectionsToRender.map((section) => section.section),
       sections_url: window.location.pathname,
@@ -305,9 +386,19 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
               section.selector
             );
           });
-          const updatedValue = parsedState.items[line - 1] ? parsedState.items[line - 1].quantity : undefined;
+          // PMD: find the updated line by key
+          const updatedItem = lineKey
+            ? parsedState.items.find((item) => item.key === lineKey)
+            : parsedState.items[line - 1];
+          const updatedValue = updatedItem ? updatedItem.quantity : undefined;
           let message = '';
-          if (items.length === parsedState.items.length && updatedValue !== parseInt(quantityElement.value)) {
+          // PMD: compare rows on screen with the lines that get a row; a $0 free gift
+          // has none in the drawer (package rule 7). The cart page shows every line.
+          const rowLines =
+            this.tagName === 'CART-DRAWER-ITEMS'
+              ? parsedState.items.filter((item) => !CartItems.isHiddenGift(item))
+              : parsedState.items;
+          if (items.length === rowLines.length && updatedValue !== parseInt(quantityElement.value)) {
             if (typeof updatedValue === 'undefined') {
               message = window.cartStrings.error;
             } else {

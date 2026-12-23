@@ -1,0 +1,165 @@
+{% doc %}
+  Cart drawer upsells: up to 3 subscription products from Theme settings > Cart >
+  Upsell products, below the cart lines, behind a divider bar.
+
+  Rendered inside <cart-drawer-items>, after the form, by snippets/cart-drawer.liquid:
+  Dawn's refresh replaces <cart-drawer-items> after every cart change, so the
+  upsells are redrawn with the list and scroll with it. Behaviour:
+  assets/cart-upsell.js. Styles: assets/pmd-cart-drawer.css, section 13.
+
+  Skips products that are sold out, already in the cart (any variant, compared by
+  product ID) or without a selling plan. Upsells are subscription-only: every add
+  sends a selling plan. Nothing renders when the cart is empty or no collection is set.
+
+  @example
+  {% render 'cart-upsells' %}
+{% enddoc %}
+
+{%- liquid
+  assign upsell_collection = settings.cart_upsell_collection
+  assign upsell_count = 0
+  assign cart_product_ids = cart.items | map: 'product_id'
+-%}
+
+{%- if upsell_collection != blank and cart != empty -%}
+  {%- capture upsell_items -%}
+    {%- for product in upsell_collection.products limit: 12 -%}
+      {%- liquid
+        if upsell_count >= 3
+          break
+        endif
+
+        # Exact ID match, so product 12 never matches product 123
+        if cart_product_ids contains product.id
+          continue
+        endif
+
+        assign variant = product.selected_or_first_available_variant
+        if variant.available == false or variant.selling_plan_allocations.size == 0
+          continue
+        endif
+        assign upsell_count = upsell_count | plus: 1
+
+        # Prices of the plan selected first. price_adjustments: first order, then repeat orders
+        assign allocation = variant.selling_plan_allocations.first
+        assign first_price = allocation.price
+        assign recurring_price = allocation.price
+        if allocation.price_adjustments.size > 0
+          assign recurring_price = allocation.price_adjustments.last.price
+        endif
+
+        # One-time price, struck through when the subscription is cheaper
+        assign was_price = variant.price
+        if variant.compare_at_price > variant.price
+          assign was_price = variant.compare_at_price
+        endif
+
+        assign first_money = first_price | money
+        assign recurring_money = recurring_price | money
+      -%}
+      <li class="cart-upsell" data-was-price="{{ was_price }}">
+        <div class="cart-upsell__media">
+          {%- if product.featured_image -%}
+            <a href="{{ product.url }}" class="cart-upsell__image-link" tabindex="-1" aria-hidden="true">
+              {{
+                product.featured_image
+                | image_url: width: 120
+                | image_tag:
+                  class: 'cart-upsell__image',
+                  widths: '60, 120',
+                  sizes: '55px',
+                  alt: '',
+                  loading: 'lazy'
+              }}
+            </a>
+          {%- endif -%}
+        </div>
+
+        <div class="cart-upsell__info">
+          <a href="{{ product.url }}" class="cart-upsell__name">{{ product.title | escape }}</a>
+
+          <p class="cart-upsell__price">
+            <span class="cart-upsell__was"{% if was_price <= first_price %} hidden{% endif %}>
+              <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+              <s>{{ was_price | money }}</s>
+              <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+            </span>
+            <span class="cart-upsell__now" data-upsell-first>{{ first_money }}</span>
+          </p>
+
+          <p class="cart-upsell__terms" data-upsell-terms>
+            {%- if first_price == recurring_price -%}
+              {{ 'sections.cart.upsell.price_same' | t: price: recurring_money }}
+            {%- else -%}
+              {{ 'sections.cart.upsell.price_first_then' | t: first: first_money, recurring: recurring_money }}
+            {%- endif -%}
+          </p>
+        </div>
+
+        <div class="cart-upsell__actions">
+          {%- if variant.selling_plan_allocations.size > 1 -%}
+            <div class="cart-upsell__plan select">
+              <label class="visually-hidden" for="CartUpsell-Plan-{{ product.id }}">
+                {{- 'sections.cart.upsell.plan_label' | t: product: product.title -}}
+              </label>
+              <select id="CartUpsell-Plan-{{ product.id }}" class="select__select" data-upsell-plan>
+                {%- for plan_allocation in variant.selling_plan_allocations -%}
+                  {%- liquid
+                    assign plan_recurring = plan_allocation.price
+                    if plan_allocation.price_adjustments.size > 0
+                      assign plan_recurring = plan_allocation.price_adjustments.last.price
+                    endif
+                  -%}
+                  <option
+                    value="{{ plan_allocation.selling_plan.id }}"
+                    data-first="{{ plan_allocation.price }}"
+                    data-first-money="{{ plan_allocation.price | money | strip_html | escape }}"
+                    data-recurring="{{ plan_recurring }}"
+                    data-recurring-money="{{ plan_recurring | money | strip_html | escape }}"
+                  >
+                    {{- plan_allocation.selling_plan.name | escape -}}
+                  </option>
+                {%- endfor -%}
+              </select>
+              <span class="svg-wrapper">
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </span>
+            </div>
+          {%- else -%}
+            <p class="cart-upsell__plan-name">{{ allocation.selling_plan.name | escape }}</p>
+          {%- endif -%}
+
+          <button
+            type="button"
+            class="button button--secondary cart-upsell__add"
+            data-variant-id="{{ variant.id }}"
+            data-selling-plan="{{ allocation.selling_plan.id }}"
+            data-product-title="{{ product.title | escape }}"
+            aria-label="{{ 'sections.cart.upsell.add_label' | t: product: product.title | escape }}"
+            aria-describedby="CartUpsell-Error-{{ product.id }}"
+          >
+            {%- render 'loading-spinner' -%}
+            <span>{{ 'sections.cart.upsell.add' | t }}</span>
+          </button>
+        </div>
+
+        <p id="CartUpsell-Error-{{ product.id }}" class="cart-upsell__error" role="alert"></p>
+      </li>
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- if upsell_count > 0 -%}
+    <cart-upsells
+      class="cart-upsells"
+      data-text-first-then="{{ 'sections.cart.upsell.price_first_then' | t: first: '[first]', recurring: '[recurring]' | escape }}"
+      data-text-same="{{ 'sections.cart.upsell.price_same' | t: price: '[price]' | escape }}"
+      data-text-added="{{ 'sections.cart.upsell.added' | t: product: '[product]' | escape }}"
+      data-text-error="{{ 'sections.cart.upsell.error' | t: product: '[product]' | escape }}"
+    >
+      <h3 id="CartDrawer-UpsellHeading" class="cart-upsells__heading">{{ 'sections.cart.upsell.heading' | t }}</h3>
+      <ul class="cart-upsells__list" role="list" aria-labelledby="CartDrawer-UpsellHeading">
+        {{- upsell_items -}}
+      </ul>
+    </cart-upsells>
+  {%- endif -%}
+{%- endif -%}

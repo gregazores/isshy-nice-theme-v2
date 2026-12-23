@@ -1,0 +1,162 @@
+  <!-- GIFT LIST -->
+
+  {% assign has_birthday_gift = false %}
+
+  {% for item in cart.items %}
+    {% for prop in item.properties %}
+      {% if prop.first == 'Gift' and prop.last == 'Birthday Gift' %}
+        {% assign has_birthday_gift = true %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  <script src="{{ 'birthday-gift-section.js' | asset_url }}" defer="defer"></script>
+  <section style="background:#fafafa;">
+    
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Your Choice</div>
+          <h2>Pick your birthday gift</h2>
+
+          {%- if customer.tags contains 'Gift_Claimed' -%}
+            <p>You have already claimed your Birthday Gift!</p>
+
+          {%- elsif has_birthday_gift -%}
+            <p>Your free birthday gift is already in your cart. You can check out when you're ready.</p>
+
+          {%- elsif customer == nil -%}
+            <p>
+              To claim your gift, please
+              <a
+                href="/customer_authentication/login?return_to=%2Fpages%2Fbirthdayclub"
+                style="text-decoration: underline;"
+              >log in</a>.
+            </p>
+
+          {%- elsif section.settings.customer_tag != blank and customer.tags contains section.settings.customer_tag -%}
+            <p>
+              During your birthday month, choose one gift from the list below.
+              Availability is updated regularly.
+            </p>
+
+          {%- else -%}
+            <p class="blush-contained">
+              It looks like you aren't currently eligible to claim a birthday gift.
+              If you think this is a mistake, contact us at
+              <a href="mailto:pmdinsider@trypmd.com">pmdinsider@trypmd.com</a>.
+            </p>
+          {%- endif -%}
+
+
+        </div>
+        <birthday-gift-container data-section-id="{{ section.id }}">
+          <ul class="gifts">
+            {%- assign gift_collection = section.settings.collection -%}
+
+            {%- if gift_collection != blank and gift_collection.products_count > 0 -%}
+              {%- for product in gift_collection.products limit: section.settings.products_to_show -%}
+                {%- assign image_alt = product.featured_image.alt | default: product.title -%}
+
+                <li class="gift-card">
+
+                  {% render 'card-product-gifts',
+                    card_product: product,
+                    media_aspect_ratio: section.settings.image_ratio,
+                    show_secondary_image: section.settings.show_secondary_image,
+                    hide_information: section.settings.hide_information,
+                    show_rating: section.settings.show_rating,
+                    hide_notify_ots: true,
+                    show_quick_add: section.settings.enable_quick_add,
+                    section_id: section.id,
+                    has_birthday_gift: has_birthday_gift,
+                    customer_tag: section.settings.customer_tag
+                  %}
+
+                </li>
+              {%- endfor -%}
+            {%- endif -%}
+
+          </ul>
+        </birthday-gift-container>
+        <p class="gifts-note">Gifts are provided while supplies last and PMD may update the eligible list at any time.</p>
+      </div>
+  </section>
+
+  {% schema %}
+    {
+    "name": "Birthday Club Gifts",
+    "settings": [
+      {
+        "type": "collection",
+        "id": "collection",
+        "label": "Collection"
+      },
+      {
+        "type": "range",
+        "id": "products_to_show",
+        "label": "Products to show",
+        "min": 1,
+        "max": 12,
+        "step": 1,
+        "default": 4,
+        "visible_if": "{{ section.settings.collection != blank }}"
+      },
+      {
+        "type": "text",
+        "id": "customer_tag",
+        "label": "Customer Tag",
+        "default": "birthday_celebrant"
+      },
+      {
+        "type": "select",
+        "id": "image_ratio",
+        "options": [
+          {
+            "value": "adapt",
+            "label": "t:sections.featured-collection.settings.image_ratio.options__1.label"
+          },
+          {
+            "value": "portrait",
+            "label": "t:sections.featured-collection.settings.image_ratio.options__2.label"
+          },
+          {
+            "value": "square",
+            "label": "t:sections.featured-collection.settings.image_ratio.options__3.label"
+          }
+        ],
+        "default": "adapt",
+        "label": "t:sections.featured-collection.settings.image_ratio.label"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_secondary_image",
+        "default": false,
+        "label": "t:sections.featured-collection.settings.show_secondary_image.label"
+      },
+      {
+        "type": "checkbox",
+        "id": "hide_information",
+        "default": false,
+        "label": "Hide Price Information"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_rating",
+        "default": false,
+        "label": "t:sections.featured-collection.settings.show_rating.label",
+        "info": "t:sections.featured-collection.settings.show_rating.info"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_quick_add",
+        "default": false,
+        "label": "t:sections.featured-collection.settings.enable_quick_buy.label"
+      },
+    ],
+    "presets": [
+        {
+        "name": "Birthday Club Gifts",
+        "category": "Birthday Club"
+        }
+    ]
+    }
+{% endschema %}

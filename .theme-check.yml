@@ -11,3 +11,9 @@ extends: theme-check:recommended
 # used in Liquid is still caught. Decided 2026-12-12; see PROGRESS.md.
 MatchingTranslations:
   enabled: false
+
+# Reference material, not theme code: the cart package from the first build
+# (brief/cart-drawer-package/) holds old .liquid files kept for reading only.
+# Shopify CLI never uploads brief/, so Theme Check skips it too. Added 2026-12-23.
+ignore:
+  - brief/**

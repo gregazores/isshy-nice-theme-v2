@@ -1,0 +1,990 @@
+/* ==========================================================================
+   PMD Beauty: cart drawer
+   Replaces Dawn's component-cart-drawer.css (loaded in layout/theme.liquid).
+   Markup: snippets/cart-drawer.liquid. Behaviour: cart-drawer.js, cart.js,
+   pmd-cart-discount.js. Values come from pmd-tokens.css.
+   component-cart-items.css still loads for the cart page, so section 6 undoes
+   its phone grid and image sizes inside the drawer.
+   Sections: 1 shell and motion · 2 header · 3 empty state · 4 scroll area
+             5 column labels · 6 lines · 7 quantity and remove · 8 footer
+             9 discount code · 10 totals and checkout · 11 lines fade in
+             12 free gift · 13 upsells
+   ========================================================================== */
+
+/* ---------- 1. Shell: slides in from the right over a dimmed page ----------
+   cart-drawer.js adds .active to open and removes it to close. Visibility
+   waits for the slide out, so the drawer stays seen until it has left. */
+cart-drawer.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  visibility: hidden;
+  transition: visibility 0s linear var(--duration-base);
+}
+
+cart-drawer.drawer.active {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.cart-drawer {
+  display: flex;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+/* Shown explicitly: Dawn hides every empty div (base.css div:empty) */
+.cart-drawer .cart-drawer__overlay {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-overlay);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+cart-drawer.active .cart-drawer__overlay {
+  opacity: 1;
+}
+
+.cart-drawer .drawer__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--sidebar), 100%);
+  height: 100%;
+  overflow: hidden;
+  background-color: rgb(var(--color-background));
+  box-shadow: var(--shadow-drawer);
+  transform: translateX(100%);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+cart-drawer.active .drawer__inner {
+  transform: none;
+}
+
+/* The dialog itself takes focus on open: draw the ring inside the edge */
+.cart-drawer .drawer__inner:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-offset) * -2);
+}
+
+/* ---------- 2. Header: pink band, title and close ---------- */
+.cart-drawer__top {
+  flex: none;
+}
+
+.cart-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--header-h);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3) var(--space-1);
+  background-color: var(--color-accent);
+}
+
+.cart-drawer .drawer__heading {
+  margin: 0;
+  color: var(--color-text-strongest);
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.cart-drawer .drawer__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-strongest);
+  cursor: pointer;
+}
+
+.cart-drawer .drawer__close:hover {
+  color: var(--color-accent-alt-deep);
+}
+
+.cart-drawer .drawer__close .svg-wrapper {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+/* ---------- 3. Empty state: header, message, Continue shopping ----------
+   The footer (discount, total, checkout) is hidden; the live regions inside
+   cart-drawer-items stay rendered so announcements still reach readers. */
+cart-drawer.is-empty .drawer__inner-empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+cart-drawer.is-empty cart-drawer-items {
+  flex: none;
+}
+
+cart-drawer.is-empty .drawer__footer {
+  display: none;
+}
+
+.cart-drawer__empty {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-3);
+}
+
+.cart-drawer__empty-title {
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+}
+
+/* ---------- 4. Scroll area: only the lines scroll; header and footer stay ---------- */
+.cart-drawer cart-drawer-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cart-drawer .cart-drawer__form {
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+/* ---------- 5. Column labels: Product · Total ---------- */
+.cart-drawer__columns {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-end: var(--space-1);
+  border-bottom: var(--border-subtle);
+  color: rgb(var(--color-text-secondary));
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-small);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* ---------- 6. Lines: photo · details · line total ---------- */
+.cart-drawer__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Undoes Dawn's cart page layout (component-cart-items.css): the phone grid
+   below 750px, and the table widths and padding from 750px */
+.cart-drawer .cart-item {
+  position: relative;
+  display: grid;
+  grid-template: auto / var(--space-6) minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  margin: 0;
+  padding-block: var(--space-2);
+  border-bottom: var(--border-subtle);
+}
+
+.cart-drawer .cart-item:last-child {
+  border-bottom: 0;
+}
+
+.cart-drawer .cart-item__media {
+  grid-row: auto;
+  grid-column: 1;
+  width: auto;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background-color: var(--color-placeholder);
+}
+
+.cart-drawer .cart-item__link {
+  position: static;
+  height: 100%;
+}
+
+.cart-drawer .cart-item__image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cart-drawer .cart-item__details {
+  grid-column: 2;
+  width: auto;
+  min-width: 0;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.cart-drawer .cart-item__details > * {
+  max-width: none;
+}
+
+.cart-drawer .cart-item__details > * + * {
+  margin-top: calc(var(--space-1) / 2);
+}
+
+.cart-drawer .cart-item__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.cart-drawer .cart-item__name {
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+}
+
+/* Unit price, options, properties, plan: small secondary text */
+.cart-drawer .cart-item__unit-price,
+.cart-drawer .product-option {
+  color: rgb(var(--color-text-secondary));
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.cart-drawer .cart-item__unit-price s {
+  margin-inline-end: calc(var(--space-1) / 2);
+}
+
+.cart-drawer .cart-item__options {
+  margin: 0;
+}
+
+/* "Name: value" reads as one line of text and wraps like one */
+.cart-drawer .cart-item__options dt,
+.cart-drawer .cart-item__options dd {
+  display: inline;
+  margin: 0;
+}
+
+.cart-drawer .cart-item__totals {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-column: 3;
+  align-self: start;
+  align-items: flex-end;
+  justify-content: flex-start;
+  text-align: end;
+}
+
+/* Dawn pushes the spinner down on phones; keep it at the top of the column */
+.cart-drawer .cart-item .loading__spinner {
+  inset: 0 0 auto auto;
+  padding: 0;
+}
+
+.cart-drawer .cart-item__line-price {
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+}
+
+/* Discounted line: old total struck through, new total in the sale colour */
+.cart-drawer .cart-item__old-price {
+  color: rgb(var(--color-text-secondary));
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.cart-drawer .cart-item__old-price ~ .cart-item__line-price {
+  color: rgb(var(--color-link));
+}
+
+.cart-drawer .cart-item__error {
+  margin-left: 0;
+}
+
+.cart-drawer .cart-item__error-text {
+  color: var(--color-alert);
+}
+
+/* ---------- 7. Quantity stepper and remove: 44 px targets ---------- */
+/* Static, so the remove button below is placed against the whole line */
+.cart-drawer .cart-item .cart-item__quantity {
+  position: static;
+  display: block;
+  margin-top: var(--space-1);
+  padding-left: 0;
+}
+
+.cart-drawer .quantity-popover-container {
+  padding: 0;
+}
+
+.cart-drawer .cart-item__quantity-wrapper {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Three 44 px targets: minus, the number, plus */
+.cart-drawer .quantity {
+  width: auto;
+  min-height: var(--target-min);
+}
+
+.cart-drawer .quantity__input {
+  flex: none;
+  width: var(--target-min);
+  padding: 0;
+}
+
+.cart-drawer .quantity__button {
+  width: var(--target-min);
+  flex: none;
+}
+
+/* Locked lines (a free gift, or a line Shopify locks): disabled buttons look
+   like Dawn's disabled minus (base.css .quantity__button.disabled) */
+.cart-drawer .quantity__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Remove sits under the line total, level with the stepper, so the stepper
+   row fits the details column on narrow phones. The icon lines up with the
+   right edge of the prices. */
+.cart-drawer .cart-item cart-remove-button {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline-end: calc((var(--target-min) - var(--space-3)) / -2);
+  display: flex;
+  margin: 0;
+}
+
+.cart-drawer .cart-remove-button {
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+}
+
+.cart-drawer .cart-remove-button:hover {
+  background-color: var(--color-hover-fill);
+}
+
+.cart-drawer .cart-remove-button .svg-wrapper {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+/* ---------- 8. Footer: stays at the bottom while the lines scroll ---------- */
+.cart-drawer .drawer__footer {
+  display: grid;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-top: var(--border-subtle);
+  background-color: rgb(var(--color-background));
+}
+
+.cart-drawer__footer {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Order note (theme setting "Enable order notes") */
+.cart-drawer #Details-CartDrawer summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  cursor: pointer;
+  list-style: none;
+}
+
+.cart-drawer #Details-CartDrawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.cart-drawer .summary__title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+}
+
+.cart-drawer .summary__title svg {
+  width: var(--space-2);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.cart-drawer #Details-CartDrawer[open] .summary__title svg {
+  transform: rotate(180deg);
+}
+
+.cart-drawer .cart__note {
+  margin: var(--space-1) 0 0;
+}
+
+/* ---------- 9. Discount code: field and Apply side by side, codes as pills ---------- */
+.cart-discount[hidden] {
+  display: none;
+}
+
+.cart-discount {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* The label sits above the input (pmd-base.css), so line up with the input */
+.cart-discount__form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.cart-discount__form .field {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.cart-discount__form .button {
+  flex: none;
+  min-width: 0;
+  min-height: var(--input-h);
+  padding-inline: var(--space-3);
+}
+
+.cart-discount__message {
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.cart-discount__message:empty {
+  display: none;
+}
+
+/* Errors on their own tint, as other form messages (pmd-base.css §9) */
+.cart-discount__message--error {
+  justify-self: start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-m);
+  color: var(--color-alert);
+  background-color: var(--color-alert-bg);
+}
+
+.cart-discount__codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-discount__code {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+  padding-inline-start: var(--space-2);
+  border: var(--border-field);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-field);
+  color: var(--color-field-text);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+}
+
+.cart-discount__code > svg {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+}
+
+.cart-discount__remove {
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cart-discount__remove:hover {
+  background-color: var(--color-hover-fill);
+}
+
+.cart-discount__remove:focus-visible {
+  outline: var(--focus-ring);
+  outline-color: var(--color-field-text);
+  outline-offset: calc(var(--focus-offset) * -2);
+}
+
+.cart-discount__remove .svg-wrapper {
+  width: var(--space-2);
+  height: var(--space-2);
+}
+
+/* Order-level discounts under the codes */
+.cart-drawer .drawer__footer .discounts {
+  margin: 0;
+  color: rgb(var(--color-text-secondary));
+  font-size: var(--text-small);
+}
+
+/* ---------- 10. Totals, tax note and checkout ---------- */
+.cart-drawer .totals {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.cart-drawer .totals__total {
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+}
+
+.cart-drawer .totals__total-value {
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+}
+
+.cart-drawer .tax-note {
+  margin: 0;
+  color: rgb(var(--color-text-secondary));
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  text-align: start;
+}
+
+.cart-drawer .cart__ctas {
+  display: grid;
+}
+
+.cart-drawer .cart__checkout-button {
+  width: 100%;
+  max-width: none;
+}
+
+/* ---------- 11. Lines fade in as the drawer opens ----------
+   Tokens go to 0 under reduced motion, so this becomes an instant show.
+   Lines also fade in when Dawn redraws them after a quantity change. */
+@keyframes pmd-cart-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--drop));
+  }
+}
+
+cart-drawer.active .cart-drawer__items > .cart-item {
+  animation: pmd-cart-line-in var(--duration-base) var(--ease-out) both;
+}
+
+cart-drawer.active .cart-drawer__items > .cart-item:nth-child(2) {
+  animation-delay: var(--stagger);
+}
+
+cart-drawer.active .cart-drawer__items > .cart-item:nth-child(n + 3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+/* ---------- 12. Free gift: progress bar, message, loading, gift row ----------
+   Markup: snippets/cart-gift-progress.liquid. State on <cart-drawer>, set by
+   cart-drawer.js for cart-gift.js: [data-gift-busy="add|remove|update"] while
+   the gift changes, [data-gift-error] after a failure. */
+.cart-gift {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-subtle);
+}
+
+/* Package rule 13: the display rule above would override the hidden attribute */
+.cart-gift[hidden] {
+  display: none;
+}
+
+/* Bar: a pink fill scaled along a grey track; green once the threshold is reached */
+.cart-gift__bar {
+  position: relative;
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-track);
+}
+
+.cart-gift__fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-brand-pink);
+  transform: scaleX(var(--gift-progress, 0));
+  transform-origin: left center;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.cart-gift--complete .cart-gift__fill {
+  background-color: var(--color-success);
+}
+
+/* Message; the check mark means colour isn't the only sign of "reached" */
+.cart-gift__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.cart-gift--complete .cart-gift__message {
+  color: var(--color-success);
+}
+
+.cart-gift__check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: var(--space-2);
+  height: 1lh;
+}
+
+/* Loading: replaces the message while the gift is added, removed or reset */
+.cart-gift__loading,
+.cart-gift__loading-text,
+.cart-gift__error {
+  display: none;
+}
+
+cart-drawer[data-gift-busy] .cart-gift__message {
+  display: none;
+}
+
+cart-drawer[data-gift-busy] .cart-gift__loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+cart-drawer[data-gift-busy='add'] .cart-gift__loading-text[data-gift-action='add'],
+cart-drawer[data-gift-busy='remove'] .cart-gift__loading-text[data-gift-action='remove'],
+cart-drawer[data-gift-busy='update'] .cart-gift__loading-text[data-gift-action='update'] {
+  display: inline;
+}
+
+.cart-gift__spinner {
+  display: flex;
+  flex: none;
+  width: var(--space-3);
+}
+
+.cart-gift__spinner svg {
+  width: 100%;
+  height: auto;
+}
+
+/* Dawn's spinner turns forever; under reduced motion it stays a still ring
+   beside the text. The two blocks must stay identical. */
+@media (prefers-reduced-motion: reduce) {
+  .cart-gift__spinner :is(.spinner, .path) {
+    animation: none;
+  }
+}
+
+:root[data-motion='reduce'] .cart-gift__spinner :is(.spinner, .path) {
+  animation: none;
+}
+
+/* Error after a failed gift change, on its own tint (as other form messages) */
+cart-drawer[data-gift-error] .cart-gift__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-m);
+  color: var(--color-alert);
+  background-color: var(--color-alert-bg);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.cart-gift__error .svg-wrapper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: var(--space-2);
+  height: 1lh;
+}
+
+/* Locked while the gift changes: dimmed here, blocked by cart-drawer.js
+   (mouse and keyboard). The list can still be scrolled. */
+.cart-drawer :is(cart-drawer-items, .drawer__footer, cart-upsells) {
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+cart-drawer[data-gift-busy] :is(cart-drawer-items, .drawer__footer, cart-upsells) {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Gift row: shown once the gift is in the cart at $0 (its line is left out of the list) */
+.cart-gift__item {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+.cart-gift__heading {
+  margin: 0;
+  color: rgb(var(--color-text-secondary));
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-small);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.cart-gift__product {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cart-gift__image {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  object-fit: cover;
+  border-radius: var(--radius-s);
+  background-color: var(--color-placeholder);
+}
+
+.cart-gift__name {
+  flex: 1;
+  min-width: 0;
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+}
+
+.cart-gift__price {
+  flex: none;
+  color: var(--color-success);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+}
+
+/* ---------- 13. Upsells: subscription add-ons below the lines ----------
+   Markup: snippets/cart-upsells.liquid. Behaviour: cart-upsell.js. Inside
+   <cart-drawer-items>, so they scroll with the lines; a grey band sets them
+   apart. Dimmed and blocked with the rest while the gift changes (section 12). */
+/* A custom element is inline by default, which drops its padding and border */
+.cart-upsells {
+  display: block;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border-top: var(--space-1) solid var(--color-band);
+}
+
+.cart-upsells__heading {
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: normal;
+}
+
+.cart-upsells__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One product: photo beside the details, the plan and Add below the details */
+.cart-upsell {
+  display: grid;
+  grid-template-columns: var(--space-5) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: var(--border-subtle);
+}
+
+.cart-upsell:last-child {
+  border-bottom: 0;
+}
+
+.cart-upsell > :not(.cart-upsell__media) {
+  grid-column: 2;
+}
+
+.cart-upsell__media {
+  grid-row: 1 / span 2;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background-color: var(--color-placeholder);
+}
+
+.cart-upsell__image-link {
+  display: block;
+  height: 100%;
+}
+
+.cart-upsell__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cart-upsell__info {
+  display: grid;
+  gap: calc(var(--space-1) / 2);
+  min-width: 0;
+}
+
+.cart-upsell__name {
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.cart-upsell__name:hover {
+  text-decoration: underline;
+}
+
+.cart-upsell__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: 0;
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+}
+
+/* The display rule above would override the hidden attribute (package rule 13) */
+.cart-upsell__was[hidden] {
+  display: none;
+}
+
+.cart-upsell__was {
+  color: rgb(var(--color-text-secondary));
+  font-weight: var(--weight-regular);
+}
+
+.cart-upsell__terms,
+.cart-upsell__plan-name {
+  margin: 0;
+  color: rgb(var(--color-text-secondary));
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+/* Plan and Add side by side; Add drops below the plan when there's no room */
+.cart-upsell__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.cart-upsell__plan-name {
+  flex: 1 1 auto;
+}
+
+/* The select is white with the control outline in every scheme, as on product pages */
+.cart-upsell__plan.select {
+  --color-background: var(--rgb-field);
+  --color-foreground: var(--rgb-field-text);
+  --color-text-secondary: var(--rgb-text-medium);
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.cart-upsell__plan .select__select {
+  min-height: var(--target-min);
+}
+
+/* Caret inside the pill, not on its edge (base.css puts it at right: 0) */
+.cart-upsell__plan .svg-wrapper {
+  right: var(--space-2);
+}
+
+/* Compact secondary button: 44 px tall instead of 48 */
+.cart-drawer .cart-upsell__add {
+  flex: none;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-3);
+}
+
+/* Error after a failed add, on its own tint (as the gift error) */
+.cart-upsell__error {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-m);
+  color: var(--color-alert);
+  background-color: var(--color-alert-bg);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.cart-upsell__error:empty {
+  display: none;
+}

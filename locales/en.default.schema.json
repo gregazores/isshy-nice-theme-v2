@@ -376,6 +376,13 @@
             "label": "Collection",
             "info": "Shown when cart drawer is empty"
           }
+        },
+        "cart_upsell": {
+          "header": "Cart upsells",
+          "collection": {
+            "label": "Upsell products",
+            "info": "Subscription products shown below the items in the cart drawer, up to 3. Products that are sold out, already in the cart or without a subscription plan are skipped."
+          }
         }
       }
     },
@@ -1075,84 +1082,50 @@
     "footer": {
       "name": "Footer",
       "blocks": {
-        "link_list": {
+        "menu": {
           "name": "Menu",
           "settings": {
-            "heading": {
-              "label": "Heading",
-              "default": "Quick links"
-            },
             "menu": {
-              "label": "Menu"
-            }
-          }
-        },
-        "brand_information": {
-          "name": "Brand information",
-          "settings": {
-            "paragraph": {
-              "content": "Manage brand info in [theme settings](/editor?context=theme&category=brand%20information)"
-            },
-            "show_social": {
-              "label": "Social media icons",
-              "info": "[Manage social accounts](/editor?context=theme&category=social%20media)"
+              "label": "Menu",
+              "info": "The heading is the menu's name in Content > Menus"
             }
           }
         },
         "text": {
-          "name": "Text",
+          "name": "Title and text",
           "settings": {
-            "heading": {
-              "label": "Heading",
-              "default": "Heading"
+            "title": {
+              "label": "Title"
             },
-            "subtext": {
-              "label": "Subtext",
-              "default": "<p>Share contact information, store details, and brand content with your customers.</p>"
+            "text": {
+              "label": "Text"
             }
           }
         }
       },
       "settings": {
-        "newsletter_enable": {
-          "label": "Email signup"
+        "brand_help": {
+          "content": "Logo, tagline and description come from theme settings: [Logo](/editor?context=theme&category=logo), [Brand information](/editor?context=theme&category=brand%20information). Icons come from [Social media](/editor?context=theme&category=social%20media)."
         },
-        "newsletter_heading": {
-          "label": "Heading",
-          "default": "Subscribe to our emails"
+        "show_brand": {
+          "label": "Show brand column"
         },
-        "header__1": {
-          "content": "Email signup",
-          "info": "Signups add [customer profiles](https://help.shopify.com/manual/customers/manage-customers)"
+        "header_bottom": {
+          "content": "Bottom row"
         },
-        "show_social": {
-          "label": "Social media icons",
-          "info": "[Manage social accounts](/editor?context=theme&category=social%20media)"
-        },
-        "enable_country_selector": {
-          "label": "Country/region selector",
-          "info": "[Manage countries/regions](/admin/settings/markets)"
-        },
-        "enable_language_selector": {
-          "label": "Language selector",
-          "info": "[Manage languages](/admin/settings/languages)"
-        },
-        "payment_enable": {
+        "show_payment": {
           "label": "Payment method icons"
         },
-        "show_policy": {
+        "legal_name": {
+          "label": "Legal name",
+          "info": "Shown after ©. Leave empty to use the store name."
+        },
+        "show_policies": {
           "label": "Policy links",
           "info": "[Manage policies](/admin/settings/legal)"
         },
-        "margin_top": {
-          "label": "Top margin"
-        },
-        "header__9": {
-          "content": "Utilities"
-        },
-        "enable_follow_on_shop": {
-          "label": "Follow on Shop",
-          "info": "Shop Pay must be enabled. [Learn more](https://help.shopify.com/manual/online-store/themes/customizing-themes/follow-on-shop)"
+        "show_motion_switch": {
+          "label": "Reduce motion switch"
         }
       }
     },

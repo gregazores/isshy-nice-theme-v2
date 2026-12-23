@@ -4,6 +4,24 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    {%- comment -%}
+      PMD: no cart page for shoppers. /cart goes to the home page with the drawer open
+      (assets/cart-drawer.js reads ?open-cart=true). Other URL parameters are kept.
+      Without JavaScript the script doesn't run and Dawn's cart page still works; the
+      theme editor still shows it. Cart data (/cart.js) and section requests don't use
+      this layout, so they're unaffected.
+    {%- endcomment -%}
+    {%- if template.name == 'cart' and request.design_mode == false -%}
+      <script>
+        (function () {
+          var url = new URL({{ routes.root_url | json }}, window.location.origin);
+          url.search = window.location.search;
+          url.searchParams.set('open-cart', 'true');
+          document.documentElement.style.visibility = 'hidden';
+          window.location.replace(url.href);
+        })();
+      </script>
+    {%- endif %}
     <meta name="theme-color" content="">
     <link rel="canonical" href="{{ canonical_url }}">
 
@@ -97,7 +115,7 @@
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
     {%- comment -%} The cart is always the drawer (brand guide §8). {%- endcomment -%}
-    {{ 'component-cart-drawer.css' | asset_url | stylesheet_tag }}
+    {{ 'pmd-cart-drawer.css' | asset_url | stylesheet_tag }}
     {{ 'component-cart.css' | asset_url | stylesheet_tag }}
     {{ 'component-totals.css' | asset_url | stylesheet_tag }}
     {{ 'component-price.css' | asset_url | stylesheet_tag }}
