@@ -262,3 +262,8 @@
   background: rgb(var(--color-background));
   transform: translateX(calc(var(--target-min) - var(--space-3) - var(--pmd-switch-inset) * 2));
 }
+
+/* ---------- Dark mode: switch thumb #B3B3B3 on the Night raised track (7.22) ---------- */
+[data-theme='dark'] .pmd-footer__motion[aria-checked='false'] .pmd-footer__motion-thumb {
+  background: var(--color-border-subtle);
+}

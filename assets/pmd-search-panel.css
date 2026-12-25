@@ -278,3 +278,8 @@ pmd-search-panel[loading] [data-results] {
   opacity: 0.5;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
+
+/* ---------- Dark mode: the panel sits on Night raised (brand guide) ---------- */
+[data-theme='dark'] .pmd-search.color-scheme-1 {
+  --color-background: var(--rgb-night-raised);
+}

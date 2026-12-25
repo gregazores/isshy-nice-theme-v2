@@ -315,6 +315,7 @@
       "close_menu": "Close menu",
       "back_to_menu": "Back to menu",
       "help": "Help and support",
+      "dark_mode": "Dark mode",
       "cart_count": {
         "one": "{{ count }} item",
         "other": "{{ count }} items"

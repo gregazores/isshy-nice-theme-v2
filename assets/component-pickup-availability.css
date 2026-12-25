@@ -107,7 +107,7 @@ pickup-availability-drawer[open] {
 }
 
 .pickup-availability-drawer-button:hover {
-  color: var(--color-accent-alt);
+  color: var(--color-accent-text);
 }
 
 .pickup-availability-variant {

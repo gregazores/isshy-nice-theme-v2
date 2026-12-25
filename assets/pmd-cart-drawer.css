@@ -8,7 +8,7 @@
    Sections: 1 shell and motion · 2 header · 3 empty state · 4 scroll area
              5 column labels · 6 lines · 7 quantity and remove · 8 footer
              9 discount code · 10 totals and checkout · 11 lines fade in
-             12 free gift · 13 upsells
+             12 free gift · 13 upsells · 14 dark mode
    ========================================================================== */
 
 /* ---------- 1. Shell: slides in from the right over a dimmed page ----------
@@ -987,4 +987,28 @@ cart-drawer[data-gift-busy] :is(cart-drawer-items, .drawer__footer, cart-upsells
 
 .cart-upsell__error:empty {
   display: none;
+}
+
+/* ---------- 14. Dark mode (brand guide > Colour > Dark mode) ----------
+   The drawer sits on Night raised, like every panel. Feedback text off its
+   tint takes the main text colour; its icon or wording carries the meaning.
+   The pink header band (section 2) is the same in both modes. */
+[data-theme='dark'] .cart-drawer .drawer__inner {
+  --color-background: var(--rgb-night-raised);
+  --gradient-background: rgb(var(--rgb-night-raised));
+}
+
+[data-theme='dark'] .cart-drawer .cart-item__error-text,
+[data-theme='dark'] .cart-gift--complete .cart-gift__message,
+[data-theme='dark'] .cart-gift__price {
+  color: rgb(var(--color-foreground));
+}
+
+[data-theme='dark'] .cart-gift--complete .cart-gift__fill {
+  background-color: var(--color-brand-pink);
+}
+
+/* Upsell plan select: secondary text on a Night raised field (7.22) */
+[data-theme='dark'] .cart-upsell__plan.select {
+  --color-text-secondary: var(--rgb-border-subtle);
 }

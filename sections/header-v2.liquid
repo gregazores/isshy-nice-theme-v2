@@ -97,6 +97,8 @@
         %}
       {%- endif -%}
 
+      {% render 'pmd-theme-toggle' %}
+
       {%- if shop.customer_accounts_enabled -%}
         <shopify-account
           menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"

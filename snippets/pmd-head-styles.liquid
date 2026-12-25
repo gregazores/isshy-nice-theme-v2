@@ -9,12 +9,23 @@
 {% enddoc %}
 
 {%- comment -%}
-  Footer "Reduce motion" switch: applies the saved choice before the first
-  paint, so no motion flashes on page load. Inline on purpose (the one
-  exception to deferred JS). The switch itself is in sections/footer.liquid.
+  Applies saved choices before the first paint, so nothing flashes on page
+  load. Inline on purpose (the one exception to deferred JS).
+  - Footer "Reduce motion" switch (sections/footer.liquid).
+  - Dark mode, only when Theme settings > Dark mode is on: the visitor's
+    saved choice from the header toggle, else their device setting.
+    The toggle itself is snippets/pmd-theme-toggle.liquid.
 {%- endcomment -%}
 <script>
   try { if (localStorage.getItem('pmd-motion') === 'reduce') document.documentElement.dataset.motion = 'reduce'; } catch (e) {}
+  {%- if settings.dark_mode_toggle %}
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('pmd-theme'); } catch (e) {}
+    var dark = saved === 'dark' || saved === 'light' ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (dark) document.documentElement.dataset.theme = 'dark';
+  })();
+  {%- endif %}
 </script>
 
 {%- comment -%}
@@ -108,6 +119,41 @@
     --color-badge-border: var(--color-foreground);
     --payment-terms-background-color: rgb(var(--color-background));
   }
+
+  {% comment %}
+    Dark mode versions of the schemes (brand guide > Colour > Dark mode).
+    Only schemes 1 and 2 change: the pink band and the dark announcement
+    bar look the same in both modes. [data-theme] raises specificity, so
+    these win over the light rules above.
+  {% endcomment %}
+  {%- if settings.dark_mode_toggle %}
+  :root[data-theme='dark'],
+  [data-theme='dark'] .color-scheme-1 {
+    --color-background: var(--rgb-night);
+    --gradient-background: rgb(var(--rgb-night));
+    --color-foreground: var(--rgb-base);
+    --color-body-text: var(--rgb-base-subtle);
+    --color-background-contrast: var(--rgb-border-control);
+    --color-button: var(--rgb-base);
+    --color-button-text: var(--rgb-text-strongest);
+    --color-secondary-button: var(--rgb-accent);
+    --color-secondary-button-text: var(--rgb-text-strongest);
+    --color-link: var(--rgb-accent-alt-light);
+  }
+
+  [data-theme='dark'] .color-scheme-2 {
+    --color-background: var(--rgb-night-raised);
+    --gradient-background: rgb(var(--rgb-night-raised));
+    --color-foreground: var(--rgb-base);
+    --color-body-text: var(--rgb-base-subtle);
+    --color-background-contrast: var(--rgb-border-control);
+    --color-button: var(--rgb-base);
+    --color-button-text: var(--rgb-text-strongest);
+    --color-secondary-button: var(--rgb-accent);
+    --color-secondary-button-text: var(--rgb-text-strongest);
+    --color-link: var(--rgb-accent-alt-light);
+  }
+  {%- endif %}
 
   body,
   .color-scheme-1,

@@ -321,6 +321,28 @@ a.pmd-drawer__utility-link {
   fill: none;
 }
 
+/* Dark mode row: a button styled like the links above it */
+button.pmd-drawer__utility-link {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button.pmd-drawer__utility-link:hover {
+    color: rgb(var(--color-link));
+  }
+}
+
+.pmd-drawer__utility-link .icon-moon,
+.pmd-drawer__utility-link .icon-sun {
+  fill: none;
+}
+
 /* ---------- 8. Bottom sheet (Header setting "Opens from": Bottom) ----------
    Rises from the bottom edge and stops below the bar, so the logo and
    icons stay in view above the dimmed page. Panels still slide sideways. */
@@ -340,4 +362,9 @@ a.pmd-drawer__utility-link {
   .pmd-drawer--bottom[open] {
     transform: translateY(100%);
   }
+}
+
+/* ---------- Dark mode: the drawer sits on Night raised (brand guide) ---------- */
+[data-theme='dark'] .pmd-drawer.color-scheme-1 {
+  --color-background: var(--rgb-night-raised);
 }

@@ -289,3 +289,14 @@
     opacity: 0;
   }
 }
+
+/* ---------- Dark mode: the drawer sits on Night raised; its disclaimer box
+   turns Night, mirroring white drawer and grey box in light mode ---------- */
+[data-theme='dark'] .offers.color-scheme-1 {
+  --color-background: var(--rgb-night-raised);
+}
+
+[data-theme='dark'] .offers__disclaimer.color-scheme-2 {
+  --color-background: var(--rgb-night);
+  --gradient-background: rgb(var(--rgb-night));
+}

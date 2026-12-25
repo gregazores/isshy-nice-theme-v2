@@ -210,6 +210,9 @@
 
         {%- comment -%} Utility links: account, help, shipping message {%- endcomment -%}
         <ul class="pmd-drawer__utility" role="list">
+          {%- if settings.dark_mode_toggle -%}
+            <li>{% render 'pmd-theme-toggle', style: 'row' %}</li>
+          {%- endif -%}
           {%- if shop.customer_accounts_enabled -%}
             <li>
               <a href="{{ routes.account_url }}" class="pmd-drawer__utility-link focus-inset">

@@ -52,6 +52,15 @@
         }
       }
     },
+    "pmd_dark_mode": {
+      "name": "Dark mode",
+      "settings": {
+        "dark_mode_toggle": {
+          "label": "Show dark mode toggle",
+          "info": "Adds a sun/moon button to the header and mobile menu. Visitors start in their device's mode and can switch. When off, the store is always light."
+        }
+      }
+    },
     "pmd_cards": {
       "name": "Cards",
       "settings": {

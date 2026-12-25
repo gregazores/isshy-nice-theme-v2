@@ -1,6 +1,6 @@
 # PMD Beauty brand guide
 
-Living rules for the PMD Beauty Shopify theme. Read this at the start of every session and check new sections against it. Source of truth for values: `css/tokens.css`. Human version: `brand-guide.html`.
+Living rules for the PMD Beauty Shopify theme. Read this at the start of every session and check new sections against it. Source of truth for values: `css/tokens.css`. Human version: `brand-guide.html`. Dark mode values exist here only; the mockups are light-only.
 
 ## 1. Brand essence and voice
 
@@ -67,6 +67,55 @@ Feedback colours always sit on their tint (`#C8E6C9`, `#BBDEFB`, `#F8BBD0`, `#FF
 Hard rules: `#777777` is retired (use `#6B6B6B`). `#B3B3B3` is never text or control border. `#F7CED8` is never text, icon or border. `#FF007F` is never body text, links, prices, white-on-pink fills, or on `#F7CED8`. On the pink band use `#333333` or `#A8005A`.
 
 Proportions per page: white 60%, greys 25%, soft pink 10%, magenta/brand pink 5%. One pink band per run; never two adjacent.
+
+### Dark mode
+
+Optional, switched on in Theme settings > Dark mode. Visitors start in their device's mode (`prefers-color-scheme`); the header sun/moon button overrides it and the choice is remembered. Applied as `html[data-theme=dark]`. Without JavaScript the site stays light.
+
+| Token | Hex | Name | Role in dark mode |
+| --- | --- | --- | --- |
+| `--color-night` | `#1A1A1A` | Night | Page background (replaces white, scheme 1). |
+| `--color-night-raised` | `#262626` | Night raised | Alternating sections (scheme 2), drawers, menus, panels, fields. |
+| `--color-accent-alt-light` | `#FF66B2` | Light magenta | Links, sale prices, eyebrows, active nav. Dark mode only; never on light grounds. |
+
+Existing colours take these roles in dark mode:
+
+| Role | Light mode | Dark mode |
+| --- | --- | --- |
+| Headings, labels | `#333333` | `#FFFFFF` |
+| Body text | `#4D4D4D` | `#E1E1E1` |
+| Captions, helper text, struck prices | `#6B6B6B` | `#B3B3B3` |
+| Control borders, empty stars | `#8C8C8C` | `#8C8C8C` |
+| Decorative dividers | `#B3B3B3` | `#4D4D4D` |
+| Image placeholder, progress track, row hover | `#E1E1E1` / `#F2F2F2` | `#333333` |
+| Primary button | `#333333` / white | white / `#333333` |
+| Button hover, focus fill; sale badge | `#D6006D` / white | unchanged |
+| Secondary button | `#F7CED8` / `#333333` | unchanged |
+| Logo, filled stars | `#FF007F` | unchanged |
+| Pink band (scheme 3) | `#F7CED8` / `#333333`, links `#A8005A` | unchanged |
+| Announcement bar (scheme 4) | `#333333` / white | unchanged |
+| Feedback notices | text on its tint | unchanged (they stay light chips) |
+| Feedback text and borders off their tint (inline errors, invalid fields, "Free", "reached" messages) | `#1A6D42` / `#A2221B` | Main text colour; the icon or wording carries the meaning |
+| Progress fill when complete | `#1A6D42` | `#FF007F` (3.34 on the `#333333` track) |
+| Focus ring | 2px `#333333`, white halo | 2px white, Night halo |
+| Card and drawer shadows | `rgba(51,51,51,.08–.14)` | `rgba(0,0,0,.40–.55)` |
+| Dimmed page behind drawers | `rgba(51,51,51,.55)` | `rgba(0,0,0,.65)` |
+
+#### Dark contrast matrix (measured)
+
+| Text \ Ground | #1A1A1A | #262626 | #333333 |
+| --- | --- | --- | --- |
+| `#FFFFFF` | 17.40 Text | 15.13 Text | 12.63 Text |
+| `#E1E1E1` | 13.31 Text | 11.57 Text | 9.66 Text |
+| `#B3B3B3` | 8.30 Text | 7.22 Text | 6.03 Text |
+| `#FF66B2` | 6.46 Text | 5.62 Text | 4.69 Text |
+| `#8C8C8C` | 5.18 Large / graphics | 4.50 Large / graphics | 3.76 Large / graphics |
+| `#FF007F` | 4.61 Large / graphics | 4.01 Large / graphics | 3.34 Large / graphics |
+| `#D6006D` | 3.38 Never text | 2.94 Never | 2.45 Never |
+| `#1A6D42` | 2.74 Never | 2.39 Never | 1.99 Never |
+| `#A2221B` | 2.30 Never | 2.00 Never | 1.67 Never |
+
+Dark-mode rules: `#B3B3B3` may be text in dark mode only (secondary text). `#D6006D` and `#FF007F` are never text on dark grounds; use `#FF66B2`. `#FF66B2` is never used on light grounds. Product photos shot on white stay as they are.
 
 ## 4. Typography
 
@@ -196,7 +245,8 @@ No flashing >3/s. Nothing moves >5s without a pause control. Hover = focus. No h
 - [ ] Every text and background pair is on the passing list in Colour (4.5:1 text, 3:1 large text and graphics).
 - [ ] No text is baked into images; text over photos sits on the light or dark scrim.
 - [ ] Targets are at least 44px high (never below 24 by 24px), with space between neighbours.
-- [ ] Every interactive element shows the 2px charcoal focus ring with the white offset, and it's never hidden by the sticky header.
+- [ ] Every interactive element shows the 2px charcoal focus ring with the white offset (white ring with Night offset in dark mode), and it's never hidden by the sticky header.
+- [ ] With dark mode on, the section is checked in both modes; every pair is on the dark contrast matrix.
 - [ ] One h1 per page; headings go in order with no skipped levels.
 - [ ] Images have meaningful alt text, or alt="" when decorative; icon-only buttons have labels.
 - [ ] Everything works with the keyboard: Tab order follows the layout, Escape closes overlays and focus returns to the trigger.

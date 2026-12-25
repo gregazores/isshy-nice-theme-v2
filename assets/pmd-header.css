@@ -191,6 +191,26 @@ html {
   font-weight: var(--weight-bold);
 }
 
+/* Dark mode toggle (snippets/pmd-theme-toggle.liquid), shared with the
+   drawer row. Dawn's .header__icon sets display, which beats [hidden]. */
+.pmd-theme-toggle[hidden] {
+  display: none;
+}
+
+/* The icon shows the current mode: moon in light, sun in dark */
+.pmd-theme-toggle[aria-pressed='false'] .pmd-theme-toggle__sun,
+.pmd-theme-toggle[aria-pressed='true'] .pmd-theme-toggle__moon {
+  display: none;
+}
+
+/* In the bar from 1200px only; below that it's a row in the menu drawer,
+   so the small-screen bar keeps its four icons */
+@media screen and (max-width: 1199px) {
+  .header__bar .header__icon--theme {
+    display: none;
+  }
+}
+
 /* ---------- 6. Account pop-up (Shopify's own component) ---------- */
 shopify-account.header__icon {
   --shopify-account-font-heading: var(--font-heading-family);
@@ -571,4 +591,15 @@ a.pmd-promo:focus-visible .pmd-promo__cta .svg-wrapper {
   .header__bar:not(.header--has-menu) .header__icons {
     margin-inline-start: auto;
   }
+}
+
+/* ---------- Dark mode: menus and the account pop-up sit on Night raised ----------
+   Only under the White scheme: a Grey header is Night raised already, and
+   a Pink band or Dark header keeps its own ground. */
+[data-theme='dark'] .color-scheme-1 .pmd-mega {
+  --color-background: var(--rgb-night-raised);
+}
+
+[data-theme='dark'] .color-scheme-1 shopify-account.header__icon {
+  --shopify-account-color-background: rgb(var(--rgb-night-raised));
 }

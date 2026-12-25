@@ -71,6 +71,37 @@
   --focus-halo: 0 0 0 var(--focus-offset) var(--color-text-strongest);
 }
 
+/* Dark mode (brand guide > Colour > Dark mode). Night and Night raised
+   take #B3B3B3 secondary text (8.30 / 7.22). The ring and halo come from
+   the dark block in pmd-tokens.css. The pink band keeps its light-mode
+   ring and magenta: a white ring (1.42) and light magenta would fail
+   on #F7CED8. Scheme 4 needs nothing new. */
+:root[data-theme='dark'],
+[data-theme='dark'] .color-scheme-1,
+[data-theme='dark'] .color-scheme-2 {
+  --color-text-secondary: var(--rgb-border-subtle);
+}
+
+[data-theme='dark'] .color-scheme-3 {
+  --color-accent-text: var(--color-accent-alt-deep);
+  --focus-ring: 2px solid var(--color-text-strongest);
+  --focus-halo: 0 0 0 var(--focus-offset) var(--color-base);
+  /* Fields stay white with charcoal text, as in light mode */
+  --color-field: var(--color-base);
+  --color-field-text: var(--color-text-strongest);
+  --color-field-border-hover: var(--color-text-strongest);
+  --rgb-field: var(--rgb-base);
+  --rgb-field-text: var(--rgb-text-strongest);
+}
+
+/* While the theme switches, colours change in one step: no transition
+   catches the old colours (white button labels flashed blank for 140ms) */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 /* ---------- 3. Links: full-strength magenta, never faded ---------- */
 :root {
   --alpha-link: 1;
@@ -250,8 +281,10 @@ blockquote,
   --focused-base-box-shadow: var(--focus-halo);
 }
 
-/* Re-resolve inside the dark scheme so it picks up the inverse ring */
-.color-scheme-4 {
+/* Re-resolve where the ring changes: the dark scheme, and the pink band in
+   dark mode (it keeps the charcoal ring; see section 2) */
+.color-scheme-4,
+[data-theme='dark'] .color-scheme-3 {
   --focused-base-outline: var(--focus-ring);
   --focused-base-box-shadow: var(--focus-halo);
 }
@@ -313,10 +346,24 @@ blockquote,
   line-height: var(--leading-ui);
   letter-spacing: var(--tracking-button);
   text-align: center;
-  background-color: rgb(var(--color-button));
-  box-shadow: inset 0 0 0 var(--buttons-border-width) var(--button-outline);
-  /* The label switches colour in one step, once the sweep has reached it */
-  transition: color 0s linear calc(var(--duration-base) * 0.4);
+  /* The element paints the sweep colour; ::before paints the resting colour
+     on top and moves out of the way (below). So the swept part is a single
+     layer, and no resting colour shows through its anti-aliased edge (a
+     pale hairline at 125-150% display scaling). */
+  --button-rest: rgb(var(--color-button));
+  background-color: var(--button-bg, var(--button-rest));
+  box-shadow: none;
+  /* The outline ring is an outline, so it paints above ::before. Keyboard
+     focus replaces it with the focus ring (section 7). */
+  outline: var(--buttons-border-width) solid var(--button-outline);
+  outline-offset: calc(var(--buttons-border-width) * -1);
+  /* Colours change in one step, never animated. On the way in: the fill at
+     once (::before still covers it), the label once the sweep covers it.
+     On the way out: the label at once (never white on the returning white),
+     the fill once ::before covers it again. */
+  transition:
+    color 0s linear var(--button-label-delay, 0s),
+    background-color 0s linear var(--button-bg-delay, var(--duration-base));
 }
 
 .button--secondary {
@@ -330,15 +377,21 @@ blockquote,
   --button-outline: var(--color-border-control);
 }
 
-/* The sweep: a magenta layer behind the label, scaled from the left edge */
+/* The sweep: the resting colour, on top of the sweep colour, shrinks away
+   to the right, so the sweep colour comes in from the left edge */
 .button:where(:not(.button--tertiary))::before,
 .shopify-challenge__button::before {
   border-radius: 0;
   box-shadow: none;
-  background-color: var(--button-sweep-color);
-  transform: scaleX(var(--button-sweep));
-  transform-origin: left center;
-  transition: transform var(--duration-base) var(--ease-out);
+  background-color: var(--button-rest);
+  transform: scaleX(calc(1 - var(--button-sweep)));
+  transform-origin: right center;
+  /* Shown only while the sweep is on or running back: at rest the element
+     alone paints the edge, exactly as before */
+  visibility: var(--button-cover, hidden);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--button-bg-delay, var(--duration-base));
 }
 
 /* Dawn draws its button border here; ours is the outline above */
@@ -352,6 +405,10 @@ blockquote,
   .button:where(:not(.button--tertiary)):hover,
   .shopify-challenge__button:hover {
     --button-sweep: 1;
+    --button-label-delay: calc(var(--duration-base) * 0.4);
+    --button-bg: var(--button-sweep-color);
+    --button-bg-delay: 0s;
+    --button-cover: visible;
     color: var(--color-base);
   }
 }
@@ -359,6 +416,10 @@ blockquote,
 .button:where(:not(.button--tertiary)):focus-visible,
 .shopify-challenge__button:focus-visible {
   --button-sweep: 1;
+  --button-label-delay: calc(var(--duration-base) * 0.4);
+  --button-bg: var(--button-sweep-color);
+  --button-bg-delay: 0s;
+  --button-cover: visible;
   color: var(--color-base);
 }
 
@@ -366,12 +427,18 @@ blockquote,
 .shopify-challenge__button:active {
   --button-sweep: 1;
   --button-sweep-color: var(--color-accent-alt-deep);
+  --button-label-delay: calc(var(--duration-base) * 0.4);
+  --button-bg: var(--button-sweep-color);
+  --button-bg-delay: 0s;
+  --button-cover: visible;
   color: var(--color-base);
 }
 
 /* Dawn drops the box-shadow after a mouse click; keep the outline */
 .button:where(:not(.button--tertiary)):focus:not(:focus-visible):not(.focused) {
-  box-shadow: inset 0 0 0 var(--buttons-border-width) var(--button-outline);
+  outline: var(--buttons-border-width) solid var(--button-outline);
+  outline-offset: calc(var(--buttons-border-width) * -1);
+  box-shadow: none;
 }
 
 /* Disabled: outline only, readable label, no fade */
@@ -381,6 +448,7 @@ blockquote,
   --button-outline: var(--color-border-control);
   --button-sweep: 0;
   opacity: 1;
+  --button-rest: transparent;
   color: rgb(var(--color-text-secondary));
   background-color: transparent;
 }
@@ -389,6 +457,7 @@ blockquote,
    spinner beside the label instead of hiding the label */
 .button:where(:not(.button--tertiary)).loading {
   --button-outline: transparent;
+  --button-rest: rgb(var(--color-button));
   color: rgb(var(--color-button-text));
   background-color: rgb(var(--color-button));
 }
@@ -457,6 +526,14 @@ blockquote,
   box-shadow: inset 0 0 0 var(--inputs-border-width) var(--color-alert);
 }
 
+/* Dark mode: red fails on Night raised (2.00), so an invalid field takes
+   a 2px border in the field text colour; the linked error message and
+   its icon carry the meaning (brand guide > Colour > Dark mode) */
+[data-theme='dark'] .field:where(:not(.field--inline)) > .field__input[aria-invalid='true'] {
+  border-color: var(--color-field-text);
+  box-shadow: inset 0 0 0 var(--inputs-border-width) var(--color-field-text);
+}
+
 /* Text areas are too tall for pill ends */
 .field:where(:not(.field--inline)) > .text-area.field__input {
   --inputs-radius: var(--radius-l);
@@ -504,6 +581,15 @@ blockquote,
 .field--inline {
   --color-background: var(--rgb-field);
   --color-foreground: var(--rgb-field-text);
+  --color-text-secondary: var(--rgb-text-medium);
+}
+
+[data-theme='dark'] :is(.product-form__input .select, .quantity, .field--inline) {
+  --color-text-secondary: var(--rgb-border-subtle);
+}
+
+/* Pink band: fields stay white in dark mode, so their grey text does too */
+[data-theme='dark'] .color-scheme-3 :is(.product-form__input .select, .quantity, .field--inline) {
   --color-text-secondary: var(--rgb-text-medium);
 }
 

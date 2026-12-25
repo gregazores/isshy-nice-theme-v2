@@ -37,6 +37,18 @@
     ]
   },
   {
+    "name": "t:settings_schema.pmd_dark_mode.name",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "dark_mode_toggle",
+        "label": "t:settings_schema.pmd_dark_mode.settings.dark_mode_toggle.label",
+        "info": "t:settings_schema.pmd_dark_mode.settings.dark_mode_toggle.info",
+        "default": false
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.typography.name",
     "settings": [
       {

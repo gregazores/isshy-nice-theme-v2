@@ -1,0 +1,111 @@
+{% doc %}
+  Dark mode toggle, only when Theme settings > Dark mode is on. One button
+  switches the whole site; aria-pressed says whether dark mode is on.
+  Rendered in both headers (icon) and the mobile menu drawer (row); every
+  copy stays in step. The choice is saved as "pmd-theme" in localStorage and
+  applied before the first paint by snippets/pmd-head-styles.liquid.
+  Hidden until its script runs, because without JS it can't do anything.
+  Styles: assets/pmd-header.css (icon), assets/pmd-menu-drawer.css (row).
+
+  @param {string} [style] - 'icon' (default, header bar) or 'row' (menu drawer)
+
+  @example
+  {% render 'pmd-theme-toggle' %}
+  {% render 'pmd-theme-toggle', style: 'row' %}
+{% enddoc %}
+
+{%- if settings.dark_mode_toggle -%}
+  {%- capture icons -%}
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="icon icon-moon pmd-theme-toggle__moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="icon icon-sun pmd-theme-toggle__sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+  {%- endcapture -%}
+
+  <pmd-theme-toggle>
+    {%- if style == 'row' -%}
+      <button type="button" class="pmd-drawer__utility-link pmd-theme-toggle focus-inset" aria-pressed="false" hidden>
+        <span class="svg-wrapper" aria-hidden="true">{{ icons }}</span>
+        {{- 'sections.header.dark_mode' | t -}}
+      </button>
+    {%- else -%}
+      <button
+        type="button"
+        class="header__icon header__icon--theme pmd-theme-toggle link focus-inset"
+        aria-pressed="false"
+        aria-label="{{ 'sections.header.dark_mode' | t }}"
+        hidden
+      >
+        <span class="svg-wrapper" aria-hidden="true">{{ icons }}</span>
+      </button>
+    {%- endif -%}
+  </pmd-theme-toggle>
+{%- endif -%}
+
+{% javascript %}
+  // Dark mode toggle: saves the choice and sets data-theme="dark" on <html>,
+  // which pmd-tokens.css, pmd-head-styles.liquid and pmd-base.css read.
+  class PmdThemeToggle extends HTMLElement {
+    static query = window.matchMedia('(prefers-color-scheme: dark)');
+
+    static apply(dark) {
+      const root = document.documentElement;
+      root.dataset.themeSwitching = '';
+      if (dark) root.dataset.theme = 'dark';
+      else delete root.dataset.theme;
+      // Two frames: the new colours are painted before transitions return
+      requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeSwitching));
+    }
+
+    static saved() {
+      try {
+        const value = localStorage.getItem('pmd-theme');
+        return value === 'dark' || value === 'light' ? value : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Set up once per page, and only when a toggle exists (so only when
+    // the editor setting is on): follow the device while there's no saved
+    // choice, and follow a choice made in another tab.
+    static listen() {
+      if (PmdThemeToggle.listening) return;
+      PmdThemeToggle.listening = true;
+      PmdThemeToggle.query.addEventListener('change', (event) => {
+        if (!PmdThemeToggle.saved()) PmdThemeToggle.apply(event.matches);
+      });
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'pmd-theme') PmdThemeToggle.apply(PmdThemeToggle.saved() === 'dark');
+      });
+    }
+
+    connectedCallback() {
+      this.button = this.querySelector('button');
+      if (!this.button) return;
+      PmdThemeToggle.listen();
+      this.sync();
+      this.button.hidden = false;
+
+      this.button.addEventListener('click', () => {
+        const dark = document.documentElement.dataset.theme !== 'dark';
+        try {
+          localStorage.setItem('pmd-theme', dark ? 'dark' : 'light');
+        } catch (e) {}
+        PmdThemeToggle.apply(dark);
+      });
+
+      // Every copy shows the same state, whichever one was pressed
+      this.observer = new MutationObserver(() => this.sync());
+      this.observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+
+    sync() {
+      this.button.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+    }
+  }
+
+  if (!customElements.get('pmd-theme-toggle')) customElements.define('pmd-theme-toggle', PmdThemeToggle);
+{% endjavascript %}
