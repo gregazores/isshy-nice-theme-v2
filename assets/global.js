@@ -6,6 +6,27 @@ function getFocusableElements(container) {
   );
 }
 
+// PMD: reduced motion is on when the OS/browser asks for it OR the footer
+// "Reduce motion" switch has set data-motion="reduce" on <html>
+// (snippets/pmd-head-styles.liquid restores the saved choice before paint).
+const PMD_REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function pmdPrefersReducedMotion() {
+  return PMD_REDUCED_MOTION_QUERY.matches || document.documentElement.dataset.motion === 'reduce';
+}
+
+// Calls callback(isReduced) when either signal changes. Returns a function that stops listening.
+function onPmdReducedMotionChange(callback) {
+  const notify = () => callback(pmdPrefersReducedMotion());
+  const observer = new MutationObserver(notify);
+  PMD_REDUCED_MOTION_QUERY.addEventListener('change', notify);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
+  return () => {
+    PMD_REDUCED_MOTION_QUERY.removeEventListener('change', notify);
+    observer.disconnect();
+  };
+}
+
 class SectionId {
   static #separator = '__';
 
@@ -466,7 +487,6 @@ class MenuDrawer extends HTMLElement {
     const detailsElement = summaryElement.parentNode;
     const parentMenuElement = detailsElement.closest('.has-submenu');
     const isOpen = detailsElement.hasAttribute('open');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function addTrapFocus() {
       trapFocus(summaryElement.nextElementSibling, detailsElement.querySelector('button'));
@@ -485,7 +505,7 @@ class MenuDrawer extends HTMLElement {
         detailsElement.classList.add('menu-opening');
         summaryElement.setAttribute('aria-expanded', true);
         parentMenuElement && parentMenuElement.classList.add('submenu-open');
-        !reducedMotion || reducedMotion.matches
+        pmdPrefersReducedMotion()
           ? addTrapFocus()
           : summaryElement.nextElementSibling.addEventListener('transitionend', addTrapFocus);
       }, 100);
@@ -860,8 +880,7 @@ class SlideshowComponent extends SliderComponent {
     if (this.announcementBarSlider) {
       this.announcementBarArrowButtonWasClicked = false;
 
-      this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      this.reducedMotion.addEventListener('change', () => {
+      onPmdReducedMotionChange(() => {
         if (this.slider.getAttribute('data-autoplay') === 'true') this.setAutoPlay();
       });
 
@@ -892,7 +911,7 @@ class SlideshowComponent extends SliderComponent {
       this.autoplayButtonIsSetToPlay = true;
       this.play();
     } else {
-      this.reducedMotion.matches || this.announcementBarArrowButtonWasClicked ? this.pause() : this.play();
+      pmdPrefersReducedMotion() || this.announcementBarArrowButtonWasClicked ? this.pause() : this.play();
     }
   }
 
@@ -956,7 +975,7 @@ class SlideshowComponent extends SliderComponent {
         event.target === this.sliderAutoplayButton || this.sliderAutoplayButton.contains(event.target);
       if (!this.autoplayButtonIsSetToPlay || focusedOnAutoplayButton) return;
       this.play();
-    } else if (!this.reducedMotion.matches && !this.announcementBarArrowButtonWasClicked) {
+    } else if (!pmdPrefersReducedMotion() && !this.announcementBarArrowButtonWasClicked) {
       this.play();
     }
   }

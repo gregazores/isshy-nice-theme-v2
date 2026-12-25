@@ -37,19 +37,19 @@ const DAWN_PUBSUB_REFRESHED_SECTIONS = new Set([
 function collectCartSections() {
   const sections = new Map();
 
-  for (const el of document.querySelectorAll(DAWN_CART_TAGS.join(','))) {
+  for (const el of document.querySelectorAll(DAWN_CART_TAGS.join(','))) { // converts it into 'cart-drawer,cart-items,cart-drawer-items,cart-notification'
     let entries;
     try {
-      entries = el.getSectionsToRender?.();
+      entries = el.getSectionsToRender?.(); // Ask each component which sections it needs and the method is called only if it exists.
     } catch {
       continue;
     }
 
     const tag = el.tagName.toLowerCase();
     for (const entry of entries ?? []) {
-      if (DAWN_PUBSUB_REFRESHED_SECTIONS.has(`${tag}:${entry.id}`)) continue;
+      if (DAWN_PUBSUB_REFRESHED_SECTIONS.has(`${tag}:${entry.id}`)) continue; // Skip sections already refreshed by Dawn's own pubsub subscribers.
 
-      const sectionId = entry.section ?? entry.id;
+      const sectionId = entry.section ?? entry.id; // Use entry.section if it's not null or undefined; otherwise use entry.id.
       if (!sectionId || sections.has(sectionId)) continue;
 
       // Two patterns coexist in getSectionsToRender():

@@ -40,7 +40,7 @@ function initializeScrollAnimationTrigger(rootEl = document, isDesignModeEvent =
 
 // Zoom in animation logic
 function initializeScrollZoomAnimationTrigger() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (pmdPrefersReducedMotion()) return; // PMD: OS/browser setting or the footer "Reduce motion" switch (helper in global.js).
 
   const animationTriggerElements = Array.from(document.getElementsByClassName(SCROLL_ZOOM_IN_TRIGGER_CLASSNAME));
 
@@ -59,9 +59,10 @@ function initializeScrollZoomAnimationTrigger() {
 
     element.style.setProperty('--zoom-in-ratio', 1 + scaleAmount * percentageSeen(element));
 
+    // will only zoom for elements that are visible in the viewport, and will not zoom for elements that are offscreen.
     window.addEventListener(
       'scroll',
-      throttle(() => {
+      throttle(() => { // throttle() is a utility function that limits how frequently another function executes.
         if (!elementIsVisible) return;
 
         element.style.setProperty('--zoom-in-ratio', 1 + scaleAmount * percentageSeen(element));
@@ -71,21 +72,23 @@ function initializeScrollZoomAnimationTrigger() {
   });
 }
 
+// calculates how far an element has progressed through the viewport.
 function percentageSeen(element) {
   const viewportHeight = window.innerHeight;
   const scrollY = window.scrollY;
   const elementPositionY = element.getBoundingClientRect().top + scrollY;
   const elementHeight = element.offsetHeight;
 
+  // The element hasn't entered the viewport yet.
   if (elementPositionY > scrollY + viewportHeight) {
     // If we haven't reached the image yet
     return 0;
-  } else if (elementPositionY + elementHeight < scrollY) {
+  } else if (elementPositionY + elementHeight < scrollY) { // The element has completely passed above the viewport.
     // If we've completely scrolled past the image
     return 100;
   }
 
-  // When the image is in the viewport
+  // When the image is in the viewport // Element is moving through the viewport
   const distance = scrollY + viewportHeight - elementPositionY;
   let percentage = distance / ((viewportHeight + elementHeight) / 100);
   return Math.round(percentage);

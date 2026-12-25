@@ -68,12 +68,26 @@
     </script>
 
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
-    <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script> {% comment %} for subscribing and publishing {% endcomment %}
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-disclosure-modal.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-disclosure-tooltip.js' | asset_url }}" defer="defer"></script>
+    {% comment %}
+      Handles dropdown menus using <details>, including auto-closing on focus loss,
+      animations, and header-specific behavior.
+    {% endcomment %}
     <script src="{{ 'details-disclosure.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
+    {% comment %} 
+      Handles standard actions and overrides default behavior.
+      main purpose is to make sure that when an external feature updates the Shopify cart via Shopify.actions.updateCart(...)
+      non dawn cart components stay synchronized.
+
+      the script identifies dawn cart components
+      The script uses this list to find cart-related components currently present on the page.
+
+      Sections already handled by Dawn's subscribers are skipped. Sections not handled by those subscribers are refreshed manually.
+    {% endcomment %}
     <script src="{{ 'standard-actions-override.js' | asset_url }}" defer="defer"></script>
 
     {%- if settings.animations_reveal_on_scroll -%}

@@ -1,8 +1,8 @@
 class DetailsDisclosure extends HTMLElement {
   constructor() {
     super();
-    this.mainDetailsToggle = this.querySelector('details');
-    this.content = this.mainDetailsToggle.querySelector('summary').nextElementSibling;
+    this.mainDetailsToggle = this.querySelector('details'); // get the main details toggle element
+    this.content = this.mainDetailsToggle.querySelector('summary').nextElementSibling; // get the content element that follows the summary
 
     this.mainDetailsToggle.addEventListener('focusout', this.onFocusOut.bind(this));
     this.mainDetailsToggle.addEventListener('toggle', this.onToggle.bind(this));
@@ -10,7 +10,7 @@ class DetailsDisclosure extends HTMLElement {
 
   onFocusOut() {
     setTimeout(() => {
-      if (!this.contains(document.activeElement)) this.close();
+      if (!this.contains(document.activeElement)) this.close(); // document.activeElement is a native JavaScript DOM property.. It returns the element that currently has focus on the page.
     });
   }
 

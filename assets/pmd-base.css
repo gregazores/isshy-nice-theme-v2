@@ -22,6 +22,34 @@
   --ease-out-slow: var(--ease-out);
 }
 
+/* Reduce motion switch: Dawn rules that only check the OS setting,
+   repeated for data-motion="reduce" (set by the footer switch). */
+:root[data-motion='reduce'] .motion-reduce {
+  transition: none !important;
+  animation: none !important;
+}
+
+:root[data-motion='reduce'] details[open] > .header__submenu {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+:root[data-motion='reduce'] .animate--ambient > img,
+:root[data-motion='reduce'] .animate--ambient > .svg-wrapper {
+  animation: none;
+}
+
+:root[data-motion='reduce'] .scroll-trigger.animate--fade-in,
+:root[data-motion='reduce'] .scroll-trigger.animate--slide-in {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+:root[data-motion='reduce'] .slider {
+  scroll-behavior: auto;
+}
+
 /* ---------- 2. Per-scheme colours for secondary text and focus ----------
    Secondary text (captions, subtitles) uses a listed pair in every scheme:
    #6B6B6B on white (5.33) and grey (4.76); charcoal on the pink band, where
