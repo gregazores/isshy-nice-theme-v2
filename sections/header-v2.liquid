@@ -51,9 +51,6 @@
       %}
     {%- endif -%}
 
-    {%- if request.page_type == 'index' -%}
-      <h1 class="header__heading">
-    {%- endif -%}
     <a href="{{ routes.root_url }}" class="header__logo focus-inset">
       {%- if logo != blank -%}
         {%- liquid
@@ -80,9 +77,6 @@
         <span class="header__logo-text">{{ shop.name }}</span>
       {%- endif -%}
     </a>
-    {%- if request.page_type == 'index' -%}
-      </h1>
-    {%- endif -%}
 
     {%- if section.blocks.size > 0 -%}
       {% render 'pmd-header-v2-nav', blocks: section.blocks %}

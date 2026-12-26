@@ -45,9 +45,6 @@
       %}
     {%- endif -%}
 
-    {%- if request.page_type == 'index' -%}
-      <h1 class="header__heading">
-    {%- endif -%}
     <a href="{{ routes.root_url }}" class="header__logo focus-inset">
       {%- if logo != blank -%}
         {%- liquid
@@ -74,9 +71,6 @@
         <span class="header__logo-text">{{ shop.name }}</span>
       {%- endif -%}
     </a>
-    {%- if request.page_type == 'index' -%}
-      </h1>
-    {%- endif -%}
 
     {%- if section.settings.menu != blank -%}
       {% render 'pmd-mega-menu', menu: section.settings.menu, blocks: section.blocks %}

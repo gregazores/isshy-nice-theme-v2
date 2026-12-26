@@ -307,6 +307,19 @@
       "announcement": "Announcement",
       "announcement_bar": "Announcement bar"
     },
+    "hero_slider": {
+      "label": "Featured",
+      "carousel": "Carousel",
+      "slide_role": "Slide",
+      "slide": "{{ index }} of {{ count }}",
+      "slide_titled": "{{ index }} of {{ count }}: {{ title }}",
+      "status": "Slide {{ index }} of {{ count }}",
+      "previous": "Previous slide",
+      "next": "Next slide",
+      "counter": "{{ index }} / {{ count }}",
+      "next_up": "Next: {{ label }}",
+      "tab_fallback": "Slide {{ index }}"
+    },
 
     "header": {
       "announcement": "Announcement",

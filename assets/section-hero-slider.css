@@ -1,0 +1,503 @@
+/* PMD hero slider (brand guide §9 and §10; mockup components.css "Hero").
+   Phones: the photo (4:5) sits above the copy, which is on the scheme's own
+   background. From 900px: the photo is 1.618:1 and the copy sits on the left
+   over a scrim that fades out to the right.
+   Markup: sections/section-hero-slider.liquid. Script: section-hero-slider.js.
+   Height cap and panel width: --hero-max-h, --hero-copy-w (pmd-tokens.css). */
+
+hero-slider {
+  display: block; /* custom elements are inline by default */
+}
+
+.hero {
+  /* Over a photo: light scrim, scheme link colour for the eyebrow and links */
+  --hero-scrim: var(--color-scrim-light);
+  --hero-accent: rgb(var(--color-link));
+  position: relative;
+  overflow: hidden;
+}
+
+/* White text needs the dark scrim: the Dark scheme, and White/Grey in dark mode */
+.hero.color-scheme-4,
+[data-theme='dark'] .hero:is(.color-scheme-1, .color-scheme-2) {
+  --hero-scrim: var(--color-scrim-dark);
+}
+
+/* ---------- Slides: stacked in one grid cell, so the hero keeps the height
+   of its tallest slide and never jumps ---------- */
+.hero__slides {
+  display: grid;
+  touch-action: pan-y; /* vertical scrolling stays with the browser; the script reads sideways swipes */
+}
+
+.hero__slide {
+  grid-area: 1 / 1;
+  position: relative;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    visibility 0s linear var(--duration-slow);
+}
+
+.hero__slide.is-active {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* ---------- "Slide change: Slide" ----------
+   The new slide pushes the old one out, from the side of travel
+   (data-direction, set by the script). Only after the first change, so the
+   page load shows just the settle. Keyframes start from --hero-from, the
+   point a finger let go, so a drag carries on without a jump.
+   Transform only; instant under reduced motion (the durations are 0). */
+.hero--slide .hero__slide {
+  opacity: 1;
+  transition: none;
+}
+
+/* The outgoing slide stays visible while it moves out; the script tidies it
+   away afterwards. Peek = the neighbour shown during a drag or the nudge. */
+.hero--slide .hero__slide:is(.is-leaving, .is-peek-next, .is-peek-prev) {
+  visibility: visible;
+}
+
+.hero--slide[data-direction='next'] .hero__slide.is-active {
+  animation: hero-slide-from-right var(--duration-slow) var(--ease-out) both;
+}
+
+.hero--slide[data-direction='next'] .hero__slide.is-leaving {
+  animation: hero-slide-to-left var(--duration-slow) var(--ease-out) both;
+}
+
+.hero--slide[data-direction='prev'] .hero__slide.is-active {
+  animation: hero-slide-from-left var(--duration-slow) var(--ease-out) both;
+}
+
+.hero--slide[data-direction='prev'] .hero__slide.is-leaving {
+  animation: hero-slide-to-right var(--duration-slow) var(--ease-out) both;
+}
+
+/* Drag (touch, Slide mode): the track follows the finger (--hero-drag, set
+   by the script), the neighbour waits just off the edge. Letting go short of
+   a change springs back over --duration-base. */
+.hero--slide .hero__slides {
+  transform: translateX(var(--hero-drag, 0px));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.hero--slide.is-dragging .hero__slides {
+  transition: none;
+}
+
+.hero--slide .hero__slide.is-peek-next {
+  transform: translateX(100%);
+  animation: none;
+}
+
+.hero--slide .hero__slide.is-peek-prev {
+  transform: translateX(-100%);
+  animation: none;
+}
+
+/* The one-time hint on touch screens: 21px left and back, showing the edge
+   of the next slide. The script never adds it under reduced motion. */
+.hero--slide.is-nudging .hero__slides {
+  animation: hero-nudge var(--duration-slow) var(--ease-out);
+}
+
+/* ---------- Photo ---------- */
+.hero__media,
+.hero__nav {
+  width: 100%;
+  aspect-ratio: var(--ratio-banner-mobile);
+  max-height: var(--hero-max-h);
+}
+
+.hero__media {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-focal-mobile);
+}
+
+/* ---------- Copy ---------- */
+.hero__content {
+  position: relative;
+  z-index: 1;
+  padding-block: var(--space-4) var(--space-5);
+}
+
+.hero__copy {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.hero__eyebrow {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--hero-accent);
+}
+
+.hero__title {
+  margin: 0;
+  color: rgb(var(--color-foreground));
+}
+
+.hero__text {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  color: rgb(var(--color-body-text));
+}
+
+.hero__text a {
+  color: var(--hero-accent);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Arrow on the primary button: nudges right with the sweep (brand guide §10) */
+.hero__arrow {
+  width: var(--space-2);
+  height: var(--space-2);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.hero__button:focus-visible .hero__arrow {
+  transform: translateX(var(--nudge));
+}
+
+@media (hover: hover) {
+  .hero__button:hover .hero__arrow {
+    transform: translateX(var(--nudge));
+  }
+}
+
+/* ---------- Navigation: tabs (desktop) and the pager ----------
+   Phones: a layer the size of the photo, the pager along its bottom.
+   The pager sits on the Dark scheme (charcoal, white ring), so it shows on
+   any photo or background, with the scheme's white focus ring. */
+.hero__nav {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none; /* the photo below stays swipeable */
+}
+
+/* No controls until the script runs: without it they would do nothing */
+hero-slider:not(:defined) .hero__nav {
+  visibility: hidden;
+}
+
+.hero__nav-inner {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: var(--space-2);
+}
+
+.hero__tabs {
+  display: none;
+}
+
+.hero__pager {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-base);
+  pointer-events: auto;
+}
+
+.hero__step,
+.hero__next-up {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero__step .svg-wrapper,
+.hero__next-up .svg-wrapper {
+  width: var(--space-2);
+  height: var(--space-2);
+}
+
+/* Same arrow, pointing back (a static flip, not motion) */
+.hero__step--prev .svg-wrapper {
+  transform: scaleX(-1);
+}
+
+/* Colour changes are instant (motion rule: transform and opacity only).
+   White on magenta: 5.15:1 */
+@media (hover: hover) {
+  .hero__step:hover,
+  .hero__next-up:hover {
+    background-color: var(--color-accent-alt);
+    color: var(--color-base);
+  }
+}
+
+.hero__counter {
+  margin: 0;
+  padding-inline: var(--space-1);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgb(var(--color-foreground));
+}
+
+/* "Next: Holiday offer →": cut with … on narrow phones */
+.hero__next-up {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: var(--space-1);
+  padding-inline: var(--space-2);
+}
+
+.hero__next-up-text {
+  overflow: hidden;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero__next-up .svg-wrapper {
+  flex: none;
+}
+
+/* ---------- From 900px: copy over the photo, tab strip under it ---------- */
+@media (min-width: 900px) {
+  /* Light magenta fails on the dark scrim over a light photo, so dark mode
+     uses the text colour there (the phone layout keeps it: it's on Night) */
+  [data-theme='dark'] .hero:is(.color-scheme-1, .color-scheme-2) {
+    --hero-accent: rgb(var(--color-foreground));
+  }
+
+  .hero__media {
+    aspect-ratio: var(--ratio-banner);
+  }
+
+  .hero__image {
+    object-position: var(--hero-focal);
+  }
+
+  .hero__content {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    width: var(--hero-copy-w);
+    /* Left edge in line with the header's logo (same .page-width maths);
+       % here is of the slide's width */
+    padding-block: var(--hero-pad);
+    padding-inline: max(var(--gutter), calc((100% - var(--page-width)) / 2 + var(--gutter))) var(--space-6);
+    /* Solid behind the copy, fading out over the right padding only, so
+       no text ever sits on the fade */
+    background: linear-gradient(to right, var(--hero-scrim) calc(100% - var(--space-6)), transparent);
+  }
+
+  .hero__content .hero__container {
+    max-width: var(--reading);
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The tab strip sits under the photo, on the section's own background */
+  .hero__nav {
+    position: static;
+    display: block;
+    aspect-ratio: auto;
+    max-height: none;
+    pointer-events: auto;
+  }
+
+  .hero__nav-inner {
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
+  }
+
+  .hero__tabs {
+    display: flex;
+    flex: 1 1 auto;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  /* Thin grey line on top; the current tab gets a 2px line in the text colour
+     (1px border + 1px inset shadow, so the label never moves) and full-
+     strength text. Others use the secondary text colour (≥ 5.3:1). */
+  .hero__tab {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: var(--target-min);
+    padding: var(--space-2) 0 0;
+    border: 0;
+    border-top: var(--border-control);
+    background: none;
+    color: rgb(var(--color-text-secondary));
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .hero__tab[aria-current='true'] {
+    border-top-color: rgb(var(--color-foreground));
+    box-shadow: inset 0 1px 0 rgb(var(--color-foreground));
+    color: rgb(var(--color-foreground));
+  }
+
+  /* Schemes 3 and 4 have no lighter text colour to use (brand guide:
+     charcoal only on the pink band, white only on charcoal), so the
+     other tabs drop to regular weight instead */
+  .hero:is(.color-scheme-3, .color-scheme-4) .hero__tab:not([aria-current='true']) .hero__tab-label {
+    font-weight: var(--weight-regular);
+  }
+
+  @media (hover: hover) {
+    .hero__tab:hover {
+      color: rgb(var(--color-link));
+    }
+  }
+
+  .hero__tab-number {
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A long heading used as a fallback label stops at 2 lines */
+  .hero__tab-label {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--text-ui);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-ui);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .hero__pager {
+    flex: none;
+  }
+
+  /* The tabs already say what's next */
+  .hero__next-up {
+    display: none;
+  }
+}
+
+/* ---------- Motion: on load and on every slide change, once (brand guide §10).
+   Transform and opacity only. Under reduced motion (OS or the footer switch)
+   the tokens are 0, so everything lands in its final state at once. ---------- */
+.hero__slide.is-active .hero__image {
+  animation: hero-settle var(--duration-hero) var(--ease-out) both;
+}
+
+.hero__slide.is-active .hero__copy > * {
+  animation: hero-fade-up var(--duration-hero) var(--ease-out) both;
+}
+
+.hero__slide.is-active .hero__copy > :nth-child(2) {
+  animation-delay: var(--stagger);
+}
+
+.hero__slide.is-active .hero__copy > :nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+.hero__slide.is-active .hero__copy > :nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+
+/* 110% to 100% (brand guide §10, Hero) */
+@keyframes hero-settle {
+  from {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+}
+
+@keyframes hero-slide-from-right {
+  from {
+    transform: translateX(calc(100% + var(--hero-from, 0px)));
+  }
+}
+
+@keyframes hero-slide-to-left {
+  from {
+    transform: translateX(var(--hero-from, 0px));
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes hero-slide-from-left {
+  from {
+    transform: translateX(calc(-100% + var(--hero-from, 0px)));
+  }
+}
+
+@keyframes hero-slide-to-right {
+  from {
+    transform: translateX(var(--hero-from, 0px));
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes hero-nudge {
+  50% {
+    transform: translateX(calc(var(--space-3) * -1));
+  }
+}

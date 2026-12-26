@@ -607,6 +607,74 @@
         "name": "Announcement messages"
       }
     },
+    "section-hero-slider": {
+      "name": "Hero slider",
+      "settings": {
+        "transition": {
+          "label": "Slide change",
+          "info": "Only with two or more slides. Slide also lets shoppers drag slides on touch screens.",
+          "options__fade": { "label": "Fade" },
+          "options__slide": { "label": "Slide" }
+        }
+      },
+      "blocks": {
+        "slide": {
+          "name": "Slide",
+          "settings": {
+            "image": {
+              "label": "Desktop image",
+              "info": "1.618 : 1, at least 2000 px wide. Keep the subject on the right: from 900 px the text covers the left side."
+            },
+            "image_mobile": {
+              "label": "Mobile image",
+              "info": "4 : 5. Optional: without it, the desktop image is cropped around its focal point."
+            },
+            "image_alt": {
+              "label": "Image description (alt text)",
+              "info": "Describe the photo for people who can't see it. Leave empty to use the description saved with the image."
+            },
+            "eyebrow": {
+              "label": "Eyebrow",
+              "default": "Dermatologist-developed skincare devices"
+            },
+            "heading": {
+              "label": "Heading",
+              "info": "Sentence case. On the first slide this is the page's main heading.",
+              "default": "Skincare tools that help you feel confident in your skin"
+            },
+            "tab_label": {
+              "label": "Tab label",
+              "info": "Short name for this slide's tab under the photo (desktop) and the \"Next:\" button (phones), e.g. Holiday offer. Leave empty to use the heading."
+            },
+            "text": {
+              "label": "Text",
+              "default": "Microdermabrasion, sonic cleansing, LED and lifting devices for use at home."
+            },
+            "header_primary": {
+              "content": "Primary button"
+            },
+            "header_secondary": {
+              "content": "Secondary button"
+            },
+            "button_label": {
+              "label": "Button label"
+            },
+            "button_link": {
+              "label": "Button link"
+            },
+            "button_label_1": {
+              "default": "Shop now"
+            },
+            "button_label_2": {
+              "default": "Find your device"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Hero slider"
+      }
+    },
     "apps": {
       "name": "Apps",
       "settings": {
