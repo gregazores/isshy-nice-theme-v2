@@ -7,7 +7,8 @@
     "Shop all" labels.
   - Header V2 passes only its blocks.
   Highlighting is worked out in Liquid, the same way as the desktop menus.
-  Styles: assets/pmd-menu-drawer.css.
+  Styles: assets/pmd-menu-drawer.css. Script: assets/pmd-menu-drawer.js
+  (extends PmdDialog from pmd-dialog.js, loaded by theme.liquid).
 
   @param {object} [menu] - Header: the nested main menu (section.settings.menu)
   @param {object[]} [blocks] - The header's blocks (section.blocks)
@@ -22,6 +23,7 @@
 {% enddoc %}
 
 {{ 'pmd-menu-drawer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'pmd-menu-drawer.js' | asset_url }}" defer="defer"></script>
 
 {%- liquid
   assign default_view_all = 'sections.header.view_all' | t
@@ -252,97 +254,3 @@
     </nav>
   </dialog>
 </pmd-menu-drawer>
-
-{% javascript %}
-  // Mobile menu drawer: <dialog> keeps focus inside, dims the page and
-  // closes on Escape by itself. A level-2 panel slides in over level 1;
-  // Escape or "Back to menu" returns to level 1 first.
-  class PmdMenuDrawer extends HTMLElement {
-    connectedCallback() {
-      this.dialog = this.querySelector('dialog');
-      this.main = this.querySelector('.pmd-drawer__panel--main');
-      this.controller = new AbortController();
-      const { signal } = this.controller;
-
-      this.addEventListener(
-        'click',
-        (event) => {
-          const target = event.target;
-          if (target.closest('[data-open]')) this.open();
-          else if (target.closest('[data-panel]')) this.showPanel(target.closest('[data-panel]'));
-          else if (target.closest('[data-back]')) this.hidePanel();
-          // A click on the dimmed page lands on the dialog element itself
-          else if (target.closest('[data-close]') || target === this.dialog) this.dialog.close();
-        },
-        { signal }
-      );
-
-      // Escape on a level-2 panel goes back to level 1 instead of closing
-      this.dialog.addEventListener(
-        'cancel',
-        (event) => {
-          if (!this.trigger) return;
-          event.preventDefault();
-          this.hidePanel();
-        },
-        { signal }
-      );
-      this.dialog.addEventListener('close', () => this.onClose(), { signal });
-
-      // The drawer is for small screens only: close it if the window grows
-      this.wide = window.matchMedia('(min-width: 1200px)');
-      this.wide.addEventListener('change', (event) => event.matches && this.dialog.close(), { signal });
-    }
-
-    disconnectedCallback() {
-      this.controller.abort();
-      if (this.dialog.open) document.body.classList.remove('overflow-hidden');
-    }
-
-    open() {
-      if (this.dialog.open) return;
-      this.reset();
-      this.dialog.showModal();
-      document.body.classList.add('overflow-hidden');
-    }
-
-    onClose() {
-      document.body.classList.remove('overflow-hidden');
-    }
-
-    showPanel(button) {
-      const panel = document.getElementById(button.getAttribute('aria-controls'));
-      if (!panel) return;
-      this.trigger = button;
-      this.panel = panel;
-      button.setAttribute('aria-expanded', 'true');
-      panel.inert = false;
-      panel.classList.add('is-open');
-      this.main.inert = true;
-      // preventScroll: the panel is still sliding in, and a normal focus
-      // would scroll the menu sideways to reach it
-      panel.querySelector('[data-back]').focus({ preventScroll: true });
-    }
-
-    hidePanel() {
-      if (!this.trigger) return;
-      const button = this.trigger;
-      this.reset();
-      button.focus({ preventScroll: true });
-    }
-
-    // Back to level 1 with no panel open
-    reset() {
-      this.trigger?.setAttribute('aria-expanded', 'false');
-      if (this.panel) {
-        this.panel.classList.remove('is-open');
-        this.panel.inert = true;
-      }
-      this.main.inert = false;
-      this.trigger = null;
-      this.panel = null;
-    }
-  }
-
-  if (!customElements.get('pmd-menu-drawer')) customElements.define('pmd-menu-drawer', PmdMenuDrawer);
-{% endjavascript %}

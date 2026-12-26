@@ -4,7 +4,9 @@
   Phones: a strip fixed to the bottom of the screen instead.
   Both open the same drawer of offer images, which slides up from the bottom.
   Without a drawer, the line shows above the header on every screen.
-  Styles: assets/pmd-announcement.css.
+  Styles: assets/pmd-announcement.css. Script: assets/pmd-announcement.js
+  (extends PmdDialog from pmd-dialog.js, loaded by theme.liquid), only
+  when there is a drawer.
 {%- endcomment -%}
 
 {%- liquid
@@ -16,6 +18,9 @@
 
 {%- if section.settings.text != blank or has_drawer -%}
   {{ 'pmd-announcement.css' | asset_url | stylesheet_tag }}
+  {%- if has_drawer -%}
+    <script src="{{ 'pmd-announcement.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
 
   <announcement-bar class="announcement{% if has_drawer %} announcement--has-drawer{% endif %}">
     <div
@@ -110,99 +115,6 @@
     {%- endif -%}
   </announcement-bar>
 {%- endif -%}
-
-{% javascript %}
-  class AnnouncementBar extends HTMLElement {
-    connectedCallback() {
-      // <dialog> keeps focus inside, closes on Escape and returns focus by itself
-      this.dialog = this.querySelector('dialog');
-      if (!this.dialog) return;
-
-      this.controller = new AbortController();
-      const { signal } = this.controller;
-
-      this.addEventListener(
-        'click',
-        (event) => {
-          if (event.target.closest('[data-open]')) this.open();
-          // A click on the dimmed page lands on the dialog element itself
-          else if (event.target.closest('[data-close]') || event.target === this.dialog) this.dialog.close();
-        },
-        { signal }
-      );
-      this.dialog.addEventListener('close', () => this.unlockPage(), { signal });
-
-      // Not passive: the wheel handler has to stop the normal up and down scroll
-      this.scroller = this.querySelector('.offers__scroller');
-      this.scroller.addEventListener('wheel', (event) => this.onWheel(event), { passive: false, signal });
-
-      // Keeps the end of the page clear of the strip on phones
-      const strip = this.querySelector('[data-strip]');
-      this.resizeObserver = new ResizeObserver(() => {
-        document.documentElement.style.setProperty('--announcement-strip-h', `${strip.offsetHeight}px`);
-      });
-      this.resizeObserver.observe(strip);
-
-      // Theme editor: open the drawer while the section or an offer is selected
-      const section = this.closest('.shopify-section');
-      section?.addEventListener('shopify:section:select', () => this.open(), { signal });
-      section?.addEventListener('shopify:section:deselect', () => this.dialog.close(), { signal });
-      section?.addEventListener(
-        'shopify:block:select',
-        (event) => {
-          this.open();
-          event.target.scrollIntoView({ block: 'nearest', inline: 'center' });
-        },
-        { signal }
-      );
-    }
-
-    disconnectedCallback() {
-      if (!this.dialog) return;
-      this.controller.abort();
-      this.resizeObserver.disconnect();
-      clearTimeout(this.wheelTimer);
-      if (this.dialog.open) this.unlockPage();
-    }
-
-    open() {
-      if (this.dialog.open) return;
-      this.dialog.showModal();
-      document.body.classList.add('overflow-hidden');
-    }
-
-    // Turns the mouse wheel sideways over the row of offers
-    onWheel(event) {
-      // Leave zooming (Ctrl + wheel) and sideways trackpad swipes to the browser
-      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-
-      const max = this.scroller.scrollWidth - this.scroller.clientWidth;
-      const from = this.wheelTarget ?? this.scroller.scrollLeft;
-      // Some browsers report the wheel in lines instead of pixels
-      const distance = event.deltaMode === 1 ? event.deltaY * 40 : event.deltaY;
-      const to = Math.min(max, Math.max(0, from + distance));
-      // Everything fits, or the row is at its end
-      if (to === from) return;
-
-      event.preventDefault();
-      // Quick turns of the wheel add up instead of restarting
-      this.wheelTarget = to;
-      clearTimeout(this.wheelTimer);
-      this.wheelTimer = setTimeout(() => (this.wheelTarget = null), 400);
-
-      const reduceMotion =
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        document.documentElement.dataset.motion === 'reduce';
-      this.scroller.scrollTo({ left: to, behavior: reduceMotion ? 'auto' : 'smooth' });
-    }
-
-    unlockPage() {
-      document.body.classList.remove('overflow-hidden');
-    }
-  }
-
-  customElements.define('announcement-bar', AnnouncementBar);
-{% endjavascript %}
 
 {% schema %}
 {

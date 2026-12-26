@@ -70,6 +70,12 @@
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script> {% comment %} for subscribing and publishing {% endcomment %}
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+    {% comment %}
+      Base class for PMD drawers and pop-ups on <dialog> (PmdDialog). Before
+      any component script: the mobile menu, search panel and offers drawer
+      extend it from their own files, which load later in the page.
+    {% endcomment %}
+    <script src="{{ 'pmd-dialog.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-disclosure-modal.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-disclosure-tooltip.js' | asset_url }}" defer="defer"></script>
     {% comment %}
