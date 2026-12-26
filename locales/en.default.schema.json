@@ -650,6 +650,10 @@
               "label": "Text",
               "default": "Microdermabrasion, sonic cleansing, LED and lifting devices for use at home."
             },
+            "text_on_phones": {
+              "label": "Show text on phones",
+              "info": "Off leaves more of the photo showing on phones and tablets held upright. Turn on when the text matters, such as an offer's terms."
+            },
             "header_primary": {
               "content": "Primary button"
             },

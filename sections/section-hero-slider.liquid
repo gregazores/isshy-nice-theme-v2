@@ -148,7 +148,7 @@
                 <{{ heading_tag }} class="hero__title h0">{{ block.settings.heading | escape }}</{{ heading_tag }}>
               {%- endif -%}
               {%- if block.settings.text != blank -%}
-                <p class="hero__text">{{ block.settings.text }}</p>
+                <p class="hero__text{% if block.settings.text_on_phones %} hero__text--phones{% endif %}">{{ block.settings.text }}</p>
               {%- endif -%}
 
               {%- liquid
@@ -338,6 +338,13 @@
           "id": "text",
           "label": "t:sections.section-hero-slider.blocks.slide.settings.text.label",
           "default": "t:sections.section-hero-slider.blocks.slide.settings.text.default"
+        },
+        {
+          "type": "checkbox",
+          "id": "text_on_phones",
+          "label": "t:sections.section-hero-slider.blocks.slide.settings.text_on_phones.label",
+          "info": "t:sections.section-hero-slider.blocks.slide.settings.text_on_phones.info",
+          "default": false
         },
         {
           "type": "header",

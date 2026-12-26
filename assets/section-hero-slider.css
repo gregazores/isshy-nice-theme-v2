@@ -1,7 +1,9 @@
 /* PMD hero slider (brand guide §9 and §10; mockup components.css "Hero").
-   Phones: the photo (4:5) sits above the copy, which is on the scheme's own
-   background. From 900px: the photo is 1.618:1 and the copy sits on the left
-   over a scrim that fades out to the right.
+   Below 900px (phones, tablets in portrait): the 4:5 photo with the copy
+   over its bottom on a scrim that fades out upwards. From 900px: the photo
+   is 1.618:1 and the copy sits on the left over a scrim that fades out to
+   the right. The pager (and from 900px the tabs) sit in a strip under the
+   hero, on the section's own background.
    Markup: sections/section-hero-slider.liquid. Script: section-hero-slider.js.
    Height cap and panel width: --hero-max-h, --hero-copy-w (pmd-tokens.css). */
 
@@ -23,6 +25,12 @@ hero-slider {
   --hero-scrim: var(--color-scrim-dark);
 }
 
+/* Light magenta fails on the dark scrim over a light photo (about 3.4:1),
+   so in dark mode the eyebrow and links use the text colour */
+[data-theme='dark'] .hero:is(.color-scheme-1, .color-scheme-2) {
+  --hero-accent: rgb(var(--color-foreground));
+}
+
 /* ---------- Slides: stacked in one grid cell, so the hero keeps the height
    of its tallest slide and never jumps ---------- */
 .hero__slides {
@@ -33,6 +41,7 @@ hero-slider {
 .hero__slide {
   grid-area: 1 / 1;
   position: relative;
+  display: grid; /* photo and copy share one cell */
   opacity: 0;
   visibility: hidden;
   transition:
@@ -109,15 +118,13 @@ hero-slider {
 }
 
 /* ---------- Photo ---------- */
-.hero__media,
-.hero__nav {
+.hero__media {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: stretch; /* grows with the copy if the copy is ever taller */
   width: 100%;
   aspect-ratio: var(--ratio-banner-mobile);
   max-height: var(--hero-max-h);
-}
-
-.hero__media {
-  position: relative;
   overflow: hidden;
 }
 
@@ -134,7 +141,12 @@ hero-slider {
 .hero__content {
   position: relative;
   z-index: 1;
-  padding-block: var(--space-4) var(--space-5);
+  grid-area: 1 / 1;
+  align-self: end;
+  padding-block: var(--space-6) var(--space-4);
+  /* Solid behind the copy, fading out over the top padding only, so no
+     text ever sits on the fade (same rule as the desktop panel) */
+  background: linear-gradient(to top, var(--hero-scrim) calc(100% - var(--space-6)), transparent);
 }
 
 .hero__copy {
@@ -192,30 +204,34 @@ hero-slider {
   }
 }
 
-/* ---------- Navigation: tabs (desktop) and the pager ----------
-   Phones: a layer the size of the photo, the pager along its bottom.
-   The pager sits on the Dark scheme (charcoal, white ring), so it shows on
-   any photo or background, with the scheme's white focus ring. */
-.hero__nav {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: flex-end;
-  pointer-events: none; /* the photo below stays swipeable */
+/* ---------- Below 900px: room for the photo above the copy ----------
+   The text shows only on slides set to "Show text on phones", and the
+   buttons take less side padding, so two short labels share a row */
+@media (max-width: 899px) {
+  .hero__text:not(.hero__text--phones) {
+    display: none;
+  }
+
+  .hero__actions .button {
+    padding-inline: var(--space-2);
+  }
 }
 
-/* No controls until the script runs: without it they would do nothing */
+/* ---------- Navigation: a strip under the hero ----------
+   Below 900px: the pager on the right, with "Next: [label]". From 900px
+   the tabs join it on the left. The pager is on the Dark scheme (charcoal,
+   white focus ring), so it shows on any section background. */
+
+/* No controls until the script runs. visibility keeps the strip's space,
+   so nothing moves when they appear */
 hero-slider:not(:defined) .hero__nav {
   visibility: hidden;
 }
 
 .hero__nav-inner {
   display: flex;
-  justify-content: center;
-  width: 100%;
-  padding-bottom: var(--space-2);
+  justify-content: flex-end;
+  padding-block: var(--space-2) var(--space-3);
 }
 
 .hero__tabs {
@@ -229,7 +245,6 @@ hero-slider:not(:defined) .hero__nav {
   max-width: 100%;
   border-radius: var(--radius-pill);
   box-shadow: 0 0 0 var(--focus-offset) var(--color-base);
-  pointer-events: auto;
 }
 
 .hero__step,
@@ -304,12 +319,6 @@ hero-slider:not(:defined) .hero__nav {
 
 /* ---------- From 900px: copy over the photo, tab strip under it ---------- */
 @media (min-width: 900px) {
-  /* Light magenta fails on the dark scrim over a light photo, so dark mode
-     uses the text colour there (the phone layout keeps it: it's on Night) */
-  [data-theme='dark'] .hero:is(.color-scheme-1, .color-scheme-2) {
-    --hero-accent: rgb(var(--color-foreground));
-  }
-
   .hero__media {
     aspect-ratio: var(--ratio-banner);
   }
@@ -321,6 +330,7 @@ hero-slider:not(:defined) .hero__nav {
   .hero__content {
     position: absolute;
     inset-block: 0;
+    align-self: stretch; /* fill the photo; end would shrink the box to its content */
     left: 0;
     display: flex;
     align-items: center;
@@ -340,20 +350,12 @@ hero-slider:not(:defined) .hero__nav {
     padding: 0;
   }
 
-  /* The tab strip sits under the photo, on the section's own background */
-  .hero__nav {
-    position: static;
-    display: block;
-    aspect-ratio: auto;
-    max-height: none;
-    pointer-events: auto;
-  }
-
+  /* Tabs on the left, pager on the right; the tabs carry their own top space */
   .hero__nav-inner {
     justify-content: space-between;
     align-items: center;
     gap: var(--space-4);
-    padding-bottom: var(--space-3);
+    padding-block: 0 var(--space-3);
   }
 
   .hero__tabs {

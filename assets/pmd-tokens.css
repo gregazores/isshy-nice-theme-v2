@@ -150,7 +150,7 @@
   --ratio-portrait: 1 / 1.618;
   --ratio-collection: 4 / 5;
   --ratio-article: 2.618 / 1;
-  --hero-max-h: 52vh;          /* Hero photo height cap: 52vh mobile, 78vh from 900px (mockup .hero__media) */
+  --hero-max-h: 78vh;          /* Hero photo height cap at every width; leaves room under the header for the strip (mockup .hero__media: 52vh mobile, changed 2026-12-26 for copy over the photo on phones) */
   --hero-copy-w: 61.8%;        /* Hero copy panel from 900px: the golden split, 1.618 : 1 */
   --header-h: 56px;
   --logo-h: 24px;              /* Header logo: 24 mobile, 32 from 1200px */
@@ -207,7 +207,6 @@
     --gutter: var(--space-4);    /* 34 */
     --grid-gap: var(--space-4);  /* 34 */
     --header-h: 64px;
-    --hero-max-h: 78vh;
   }
 }
 
