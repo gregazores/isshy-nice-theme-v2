@@ -1,12 +1,15 @@
 {%- comment -%}
-  PMD hero slider (brand guide §9; mockup index.html, "section-hero-slider").
+  Banner slider (brand guide §9; mockup index.html, "section-hero-slider").
   Up to 5 slides as blocks, never autoplay. With one slide it is a plain hero:
-  no dots, no carousel roles, no script.
-  Styles: assets/section-hero-slider.css. Script: assets/section-hero-slider.js
-  (tabs, pager, swipe, theme editor).
-  When this is the template's first section, the first slide's heading is the
-  page's H1 and its image loads first (eager, high priority); the header leaves
-  the logo out of the H1 on the home page.
+  no tabs or pager, no carousel roles, no script.
+  Changing slides (Fade / Slide, Loop, keys, swipe) is the shared carousel:
+  assets/pmd-carousel.css and .js. This section's own look and extras:
+  assets/section-hero-slider.css and .js, loaded after them.
+  Heading level is a setting. Automatic: the first slide's heading is the H1
+  when this is the first section of the home page (the header leaves the logo
+  out of the H1 there), otherwise H2. Only the first slide can be an H1.
+  As the template's first section, the first image loads first (eager, high
+  priority), whatever the heading level.
 {%- endcomment -%}
 
 {%- liquid
@@ -20,11 +23,30 @@
   if section.index == 1
     assign is_first_section = true
   endif
+
+  # Heading level: first_heading_tag for slide 1, heading_tag for the rest
+  assign heading_tag = 'h2'
+  assign first_heading_tag = 'h2'
+  case section.settings.heading_level
+    when 'h1'
+      assign first_heading_tag = 'h1'
+    when 'h2'
+      assign first_heading_tag = 'h2'
+    when 'h3'
+      assign heading_tag = 'h3'
+      assign first_heading_tag = 'h3'
+    else
+      if is_first_section and request.page_type == 'index'
+        assign first_heading_tag = 'h1'
+      endif
+  endcase
 -%}
 
+{{ 'pmd-carousel.css' | asset_url | stylesheet_tag }}
 {{ 'section-hero-slider.css' | asset_url | stylesheet_tag }}
 
 {%- if is_carousel -%}
+  <script src="{{ 'pmd-carousel.js' | asset_url }}" defer="defer"></script>
   <script src="{{ 'section-hero-slider.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
@@ -39,7 +61,9 @@
 {%- endunless -%}
 
 <hero-slider
-  class="hero color-{{ section.settings.color_scheme }} hero--{{ section.settings.transition }}"
+  class="hero hero--{{ section.settings.height | default: 'standard' }} pmd-carousel color-{{ section.settings.color_scheme }}"
+  data-transition="{{ section.settings.transition }}"
+  data-loop="{{ section.settings.loop }}"
   {% if is_carousel %}
     role="region"
     aria-roledescription="{{ 'sections.hero_slider.carousel' | t }}"
@@ -48,7 +72,7 @@
     data-counter="{{ 'sections.hero_slider.counter' | t: index: '[index]', count: slide_count }}"
   {% endif %}
 >
-  <div class="hero__slides" data-slides>
+  <div class="pmd-carousel__slides" data-slides>
     {%- for block in section.blocks -%}
       {%- liquid
         # Either image can stand in for the other
@@ -56,11 +80,14 @@
         assign mobile_image = block.settings.image_mobile | default: desktop_image
         assign image_alt = block.settings.image_alt | default: desktop_image.alt
 
-        assign heading_tag = 'h2'
+        assign slide_heading_tag = heading_tag
+        if forloop.first
+          assign slide_heading_tag = first_heading_tag
+        endif
+
         assign image_loading = 'lazy'
         assign image_priority = 'auto'
         if forloop.first and is_first_section
-          assign heading_tag = 'h1'
           assign image_loading = 'eager'
           assign image_priority = 'high'
         endif
@@ -93,7 +120,7 @@
       -%}
 
       <div
-        class="hero__slide{% if forloop.first %} is-active{% endif %}"
+        class="hero__slide pmd-carousel__slide{% if forloop.first %} is-active{% endif %}"
         id="HeroSlide-{{ section.id }}-{{ forloop.index }}"
         {% if is_carousel %}
           role="group"
@@ -145,7 +172,7 @@
                 <p class="hero__eyebrow">{{ block.settings.eyebrow | escape }}</p>
               {%- endif -%}
               {%- if block.settings.heading != blank -%}
-                <{{ heading_tag }} class="hero__title h0">{{ block.settings.heading | escape }}</{{ heading_tag }}>
+                <{{ slide_heading_tag }} class="hero__title h0">{{ block.settings.heading | escape }}</{{ slide_heading_tag }}>
               {%- endif -%}
               {%- if block.settings.text != blank -%}
                 <p class="hero__text{% if block.settings.text_on_phones %} hero__text--phones{% endif %}">{{ block.settings.text }}</p>
@@ -263,8 +290,8 @@
   "name": "t:sections.section-hero-slider.name",
   "class": "section-hero-slider",
   "max_blocks": 5,
-  "enabled_on": {
-    "templates": ["index", "page"]
+  "disabled_on": {
+    "groups": ["header", "footer"]
   },
   "settings": [
     {
@@ -281,6 +308,17 @@
     },
     {
       "type": "select",
+      "id": "height",
+      "label": "t:sections.section-hero-slider.settings.height.label",
+      "info": "t:sections.section-hero-slider.settings.height.info",
+      "options": [
+        { "value": "standard", "label": "t:sections.section-hero-slider.settings.height.options__standard.label" },
+        { "value": "short", "label": "t:sections.section-hero-slider.settings.height.options__short.label" }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "select",
       "id": "transition",
       "label": "t:sections.section-hero-slider.settings.transition.label",
       "info": "t:sections.section-hero-slider.settings.transition.info",
@@ -289,6 +327,26 @@
         { "value": "slide", "label": "t:sections.section-hero-slider.settings.transition.options__slide.label" }
       ],
       "default": "fade"
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "t:sections.section-hero-slider.settings.loop.label",
+      "info": "t:sections.section-hero-slider.settings.loop.info",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "t:sections.section-hero-slider.settings.heading_level.label",
+      "info": "t:sections.section-hero-slider.settings.heading_level.info",
+      "options": [
+        { "value": "auto", "label": "t:sections.section-hero-slider.settings.heading_level.options__auto.label" },
+        { "value": "h1", "label": "t:sections.section-hero-slider.settings.heading_level.options__h1.label" },
+        { "value": "h2", "label": "t:sections.section-hero-slider.settings.heading_level.options__h2.label" },
+        { "value": "h3", "label": "t:sections.section-hero-slider.settings.heading_level.options__h3.label" }
+      ],
+      "default": "auto"
     }
   ],
   "blocks": [

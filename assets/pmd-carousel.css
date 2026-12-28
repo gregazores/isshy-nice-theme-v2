@@ -1,0 +1,149 @@
+/* PMD carousel: how slides stack, fade and move (brand guide §10).
+   Script and markup: assets/pmd-carousel.js. Loaded by each section that
+   uses it, before the section's own CSS. The class .pmd-carousel goes on the
+   element, so components that extend it (hero-slider) get these styles too.
+   Only movement lives here; how slides and buttons look is the section's.
+   Transform and opacity only. Under reduced motion (OS or the footer switch)
+   the duration tokens are 0, so every change is instant. */
+
+.pmd-carousel {
+  display: block; /* custom elements are inline by default */
+}
+
+/* ---------- Slides: stacked in one grid cell, so the carousel keeps the
+   height of its tallest slide and the page never jumps ---------- */
+.pmd-carousel__slides {
+  display: grid;
+  touch-action: pan-y; /* vertical scrolling stays with the browser; the script reads sideways swipes */
+}
+
+.pmd-carousel__slide {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0; /* wide content can't stretch the carousel */
+  opacity: 0;
+  visibility: hidden;
+}
+
+.pmd-carousel__slide.is-active {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- data-transition="fade": cross-fade ---------- */
+.pmd-carousel:not([data-transition='slide']) .pmd-carousel__slide {
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    visibility 0s linear var(--duration-slow);
+}
+
+.pmd-carousel:not([data-transition='slide']) .pmd-carousel__slide.is-active {
+  transition-delay: 0s;
+}
+
+/* ---------- data-transition="slide" ----------
+   The new slide pushes the old one out, from the side of travel
+   (data-direction, set by the script after the first change, so nothing
+   moves on page load). Keyframes start from --carousel-from, the point where
+   a finger let go, so a drag carries on without a jump. */
+.pmd-carousel[data-transition='slide'] {
+  overflow-x: clip; /* slides waiting or moving outside don't show or widen the page */
+}
+
+.pmd-carousel[data-transition='slide'] .pmd-carousel__slide {
+  opacity: 1;
+}
+
+/* The outgoing slide stays visible while it moves out; the script tidies it
+   away afterwards. Peek = the neighbour shown at the edge during a drag. */
+.pmd-carousel[data-transition='slide'] .pmd-carousel__slide:is(.is-leaving, .is-peek-next, .is-peek-prev) {
+  visibility: visible;
+}
+
+.pmd-carousel[data-transition='slide'][data-direction='next'] .pmd-carousel__slide.is-active {
+  animation: pmd-carousel-from-right var(--duration-slow) var(--ease-out) both;
+}
+
+.pmd-carousel[data-transition='slide'][data-direction='next'] .pmd-carousel__slide.is-leaving {
+  animation: pmd-carousel-to-left var(--duration-slow) var(--ease-out) both;
+}
+
+.pmd-carousel[data-transition='slide'][data-direction='prev'] .pmd-carousel__slide.is-active {
+  animation: pmd-carousel-from-left var(--duration-slow) var(--ease-out) both;
+}
+
+.pmd-carousel[data-transition='slide'][data-direction='prev'] .pmd-carousel__slide.is-leaving {
+  animation: pmd-carousel-to-right var(--duration-slow) var(--ease-out) both;
+}
+
+/* Drag (touch): the track follows the finger (--carousel-drag, set by the
+   script). Letting go short of a change glides back over --duration-base. */
+.pmd-carousel[data-transition='slide'] .pmd-carousel__slides {
+  transform: translateX(var(--carousel-drag, 0px));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.pmd-carousel[data-transition='slide'].is-dragging .pmd-carousel__slides {
+  transition: none;
+}
+
+.pmd-carousel[data-transition='slide'] .pmd-carousel__slide.is-peek-next {
+  transform: translateX(100%);
+  animation: none;
+}
+
+.pmd-carousel[data-transition='slide'] .pmd-carousel__slide.is-peek-prev {
+  transform: translateX(-100%);
+  animation: none;
+}
+
+/* ---------- Controls ---------- */
+
+/* No working controls until the script runs. visibility keeps their space,
+   so nothing moves when they appear */
+.pmd-carousel:not(:defined) :is([data-step], [data-slide-to]) {
+  visibility: hidden;
+}
+
+/* Loop off, first or last slide: no pointer events, so no hover style
+   either. Only the icon or label inside fades (as much as the cart's disabled
+   stepper buttons): the button can still have focus, and its ring must stay
+   at full strength. */
+.pmd-carousel [data-step][aria-disabled='true'] {
+  pointer-events: none;
+}
+
+.pmd-carousel [data-step][aria-disabled='true'] > * {
+  opacity: 0.5;
+}
+
+@keyframes pmd-carousel-from-right {
+  from {
+    transform: translateX(calc(100% + var(--carousel-from, 0px)));
+  }
+}
+
+@keyframes pmd-carousel-to-left {
+  from {
+    transform: translateX(var(--carousel-from, 0px));
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes pmd-carousel-from-left {
+  from {
+    transform: translateX(calc(-100% + var(--carousel-from, 0px)));
+  }
+}
+
+@keyframes pmd-carousel-to-right {
+  from {
+    transform: translateX(var(--carousel-from, 0px));
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

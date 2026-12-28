@@ -1,0 +1,272 @@
+{%- comment -%}
+  Product row (brand guide §9; mockup index.html, "section-product-row"):
+  "Trending now" on the home page, or any other collection as one row of cards.
+  The row is the shared card slider: assets/pmd-card-slider.css and .js, with
+  its arrows from snippets/pmd-card-slider-controls.liquid. Cards are
+  snippets/card-product.liquid. Heading, spacing and the button are shared
+  section styles in assets/pmd-base.css §11, so this section has no CSS of
+  its own.
+  The heading is an H2: product names in the cards are H3.
+{%- endcomment -%}
+
+{%- liquid
+  assign collection = section.settings.collection
+  assign products = collection.products
+  assign default_label = 'sections.product_row.label' | t
+  assign quick_add = 'none'
+  if section.settings.quick_add
+    assign quick_add = 'standard'
+  endif
+
+  # Placeholders in the theme editor only; shoppers never see an empty row
+  assign show_placeholders = false
+  if products.size == 0 or collection == blank
+    if request.design_mode
+      assign show_placeholders = true
+    endif
+  endif
+
+  assign button_link = section.settings.button_link | default: collection.url
+  assign show_button = false
+  if section.settings.button_label != blank and button_link != blank
+    assign show_button = true
+  endif
+-%}
+
+{%- if products.size > 0 or show_placeholders -%}
+  {{ 'component-card.css' | asset_url | stylesheet_tag }}
+  {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
+
+  {%- if section.settings.quick_add -%}
+    {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+
+  <section
+    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }}{% unless show_button %} pmd-section--ends-in-cards{% endunless %} color-{{ section.settings.color_scheme }} gradient"
+    {% if section.settings.heading != blank %}
+      aria-labelledby="ProductRowTitle-{{ section.id }}"
+    {% else %}
+      aria-label="{{ collection.title | default: default_label | escape }}"
+    {% endif %}
+  >
+    <pmd-card-slider
+      class="pmd-card-slider page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      data-move="{{ section.settings.move }}"
+      data-loop="{{ section.settings.loop }}"
+      data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
+      data-status-loop="{{ 'sections.card_slider.status_one' | t: first: '[first]', count: '[count]' }}"
+    >
+      <div class="pmd-section-head">
+        <div class="pmd-section-head__text">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="pmd-section-title" id="ProductRowTitle-{{ section.id }}">
+              {{- section.settings.heading | escape -}}
+            </h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </div>
+        {%- liquid
+          assign previous_label = 'sections.product_row.previous' | t
+          assign next_label = 'sections.product_row.next' | t
+          render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
+        -%}
+      </div>
+
+      <ul
+        class="pmd-card-slider__track"
+        role="list"
+        tabindex="0"
+        aria-label="{{ 'sections.product_row.list_label' | t }}"
+        data-cards
+      >
+        {%- if show_placeholders -%}
+          {%- for i in (1..section.settings.products_to_show) -%}
+            {%- capture placeholder_image -%}
+              product-apparel-{% cycle '1', '2', '3', '4' %}
+            {%- endcapture -%}
+            <li>{% render 'card-product', placeholder_image: placeholder_image %}</li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign skip_styles = false -%}
+          {%- for product in products limit: section.settings.products_to_show -%}
+            <li>
+              {% render 'card-product',
+                card_product: product,
+                media_aspect_ratio: 'square',
+                show_secondary_image: section.settings.show_secondary_image,
+                show_rating: section.settings.show_rating,
+                skip_styles: skip_styles,
+                section_id: section.id,
+                quick_add: quick_add,
+                product_view_context: 'collection'
+              %}
+            </li>
+            {%- assign skip_styles = true -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+      {%- if show_button -%}
+        <div class="pmd-section-more">
+          <a class="button button--secondary" href="{{ button_link }}">
+            {{- section.settings.button_label | escape -}}
+            {%- if section.settings.heading != blank -%}
+              <span class="visually-hidden">: {{ section.settings.heading | escape }}</span>
+            {%- endif -%}
+          </a>
+        </div>
+      {%- endif -%}
+    </pmd-card-slider>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.section-product-row.name",
+  "class": "section-product-row",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.section-product-row.settings.heading.label",
+      "default": "t:sections.section-product-row.settings.heading.default"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.section-product-row.settings.text.label"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.section-product-row.settings.header_products.content"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:sections.section-product-row.settings.collection.label"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8,
+      "label": "t:sections.section-product-row.settings.products_to_show.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "label": "t:sections.section-product-row.settings.show_secondary_image.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "t:sections.section-product-row.settings.show_rating.label",
+      "info": "t:sections.section-product-row.settings.show_rating.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "quick_add",
+      "label": "t:sections.section-product-row.settings.quick_add.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.card_slider.header"
+    },
+    {
+      "type": "select",
+      "id": "move",
+      "label": "t:sections.all.card_slider.move.label",
+      "info": "t:sections.all.card_slider.move.info",
+      "options": [
+        { "value": "row", "label": "t:sections.all.card_slider.move.options__row.label" },
+        { "value": "1", "label": "t:sections.all.card_slider.move.options__1.label" },
+        { "value": "2", "label": "t:sections.all.card_slider.move.options__2.label" },
+        { "value": "3", "label": "t:sections.all.card_slider.move.options__3.label" },
+        { "value": "4", "label": "t:sections.all.card_slider.move.options__4.label" }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "t:sections.all.card_slider.loop.label",
+      "info": "t:sections.all.card_slider.loop.info",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:sections.section-product-row.settings.header_button.content"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.section-product-row.settings.button_label.label",
+      "info": "t:sections.section-product-row.settings.button_label.info",
+      "default": "t:sections.section-product-row.settings.button_label.default"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.section-product-row.settings.button_link.label",
+      "info": "t:sections.section-product-row.settings.button_link.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.section_space.header"
+    },
+    {
+      "type": "select",
+      "id": "space_above",
+      "label": "t:sections.all.section_space.above.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "select",
+      "id": "space_below",
+      "label": "t:sections.all.section_space.below.label",
+      "info": "t:sections.section-product-row.settings.space_below.info",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.section-product-row.presets.name"
+    }
+  ]
+}
+{% endschema %}

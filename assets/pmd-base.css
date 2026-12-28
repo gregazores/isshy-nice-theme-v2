@@ -4,7 +4,7 @@
    rules win without !important. Values come from pmd-tokens.css only.
    Sections: 1 motion · 2 per-scheme colours · 3 links · 4 type · 5 small text
              6 layout · 7 focus ring · 8 buttons · 9 form fields
-             10 rating stars
+             10 rating stars · 11 section spacing and headings
    ========================================================================== */
 
 /* ---------- 1. Motion: Dawn's timings mapped to PMD tokens ----------
@@ -705,4 +705,73 @@ blockquote,
   -webkit-mask: var(--star) 0 0 / 20% 100% repeat-x;
   mask: var(--star) 0 0 / 20% 100% repeat-x;
   forced-color-adjust: none;
+}
+
+/* ---------- 11. Section spacing and headings (brand guide §9) ----------
+   Shared by PMD sections. Settings "Space above" and "Space below" pick the
+   --above-* and --below-* classes. */
+.pmd-section {
+  --space-above: var(--section-pad);
+  --space-below: var(--section-pad);
+  padding-block: var(--space-above) var(--space-below);
+}
+
+.pmd-section--above-small {
+  --space-above: var(--space-4);
+}
+
+.pmd-section--above-none {
+  --space-above: 0px;
+}
+
+.pmd-section--below-small {
+  --space-below: var(--space-4);
+}
+
+.pmd-section--below-none {
+  --space-below: 0px;
+}
+
+/* Heading and intro on the left; controls, if any, on the right */
+.pmd-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pmd-section-head__text {
+  max-width: var(--reading);
+}
+
+.pmd-section-title {
+  margin: 0;
+}
+
+/* The 55 x 4px bar. Deep pink on the pink band, where brand pink is too faint */
+.pmd-section-title::after {
+  content: '';
+  display: block;
+  width: var(--space-5);
+  height: calc(var(--space-1) / 2);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-pink);
+}
+
+.color-scheme-3 .pmd-section-title::after {
+  background: var(--color-accent-alt);
+}
+
+.pmd-section-intro {
+  margin-top: var(--space-2);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+/* One button under the content */
+.pmd-section-more {
+  display: flex;
+  justify-content: center;
 }

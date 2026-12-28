@@ -307,6 +307,16 @@
       "announcement": "Announcement",
       "announcement_bar": "Announcement bar"
     },
+    "card_slider": {
+      "status": "{{ first }}–{{ last }} of {{ count }}",
+      "status_one": "{{ first }} of {{ count }}"
+    },
+    "product_row": {
+      "label": "Products",
+      "list_label": "Products, scrollable",
+      "previous": "Previous products",
+      "next": "Next products"
+    },
     "hero_slider": {
       "label": "Featured",
       "carousel": "Carousel",

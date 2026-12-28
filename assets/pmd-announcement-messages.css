@@ -2,6 +2,7 @@
    PMD Beauty: announcement messages (arrows version)
    Loaded by sections/announcement-messages.liquid only. Values come from
    pmd-tokens.css; colours and the white focus ring from the Dark scheme.
+   How messages change is shared: pmd-carousel.css, loaded before this file.
    ========================================================================== */
 
 .announcement-messages {
@@ -23,9 +24,8 @@
   padding-inline: var(--space-1);
 }
 
-/* ---------- Messages: stacked in one cell, only the active one shows ---------- */
+/* ---------- Messages: stacked by the carousel, only the active one shows ---------- */
 .announcement-messages__list {
-  display: grid;
   flex: 1;
   align-items: center;
   min-width: 0;
@@ -34,17 +34,17 @@
 }
 
 .announcement-messages__message {
-  grid-area: 1 / 1;
   margin: 0;
   color: rgb(var(--color-foreground));
-  opacity: 0;
-  visibility: hidden;
 }
 
-/* Only the incoming message fades, so two never overlap */
-.announcement-messages__message.is-active {
-  opacity: 1;
-  visibility: visible;
+/* Only the incoming message fades, and faster than a photo, so two lines of
+   text never overlap (.pmd-carousel is there to win over the shared fade) */
+.announcement-messages.pmd-carousel .announcement-messages__message {
+  transition: none;
+}
+
+.announcement-messages.pmd-carousel .announcement-messages__message.is-active {
   transition: opacity var(--duration-base) var(--ease-out);
 }
 

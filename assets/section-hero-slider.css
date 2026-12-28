@@ -1,10 +1,11 @@
-/* PMD hero slider (brand guide §9 and §10; mockup components.css "Hero").
+/* Banner slider (brand guide §9 and §10; mockup components.css "Hero").
    Below 900px (phones, tablets in portrait): the 4:5 photo with the copy
    over its bottom on a scrim that fades out upwards. From 900px: the photo
-   is 1.618:1 and the copy sits on the left over a scrim that fades out to
-   the right. The pager (and from 900px the tabs) sit in a strip under the
-   hero, on the section's own background.
+   is 1.618:1 (2.618:1 with "Height: Short") and the copy sits on the left
+   over a scrim that fades out to the right. The pager (and from 900px the
+   tabs) sit in a strip under the hero, on the section's own background.
    Markup: sections/section-hero-slider.liquid. Script: section-hero-slider.js.
+   How slides change is shared: pmd-carousel.css, loaded before this file.
    Height cap and panel width: --hero-max-h, --hero-copy-w (pmd-tokens.css). */
 
 hero-slider {
@@ -31,89 +32,14 @@ hero-slider {
   --hero-accent: rgb(var(--color-foreground));
 }
 
-/* ---------- Slides: stacked in one grid cell, so the hero keeps the height
-   of its tallest slide and never jumps ---------- */
-.hero__slides {
-  display: grid;
-  touch-action: pan-y; /* vertical scrolling stays with the browser; the script reads sideways swipes */
-}
-
+/* Stacking, Fade and Slide: assets/pmd-carousel.css */
 .hero__slide {
-  grid-area: 1 / 1;
-  position: relative;
   display: grid; /* photo and copy share one cell */
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--duration-slow) var(--ease-out),
-    visibility 0s linear var(--duration-slow);
-}
-
-.hero__slide.is-active {
-  z-index: 1;
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
-}
-
-/* ---------- "Slide change: Slide" ----------
-   The new slide pushes the old one out, from the side of travel
-   (data-direction, set by the script). Only after the first change, so the
-   page load shows just the settle. Keyframes start from --hero-from, the
-   point a finger let go, so a drag carries on without a jump.
-   Transform only; instant under reduced motion (the durations are 0). */
-.hero--slide .hero__slide {
-  opacity: 1;
-  transition: none;
-}
-
-/* The outgoing slide stays visible while it moves out; the script tidies it
-   away afterwards. Peek = the neighbour shown during a drag or the nudge. */
-.hero--slide .hero__slide:is(.is-leaving, .is-peek-next, .is-peek-prev) {
-  visibility: visible;
-}
-
-.hero--slide[data-direction='next'] .hero__slide.is-active {
-  animation: hero-slide-from-right var(--duration-slow) var(--ease-out) both;
-}
-
-.hero--slide[data-direction='next'] .hero__slide.is-leaving {
-  animation: hero-slide-to-left var(--duration-slow) var(--ease-out) both;
-}
-
-.hero--slide[data-direction='prev'] .hero__slide.is-active {
-  animation: hero-slide-from-left var(--duration-slow) var(--ease-out) both;
-}
-
-.hero--slide[data-direction='prev'] .hero__slide.is-leaving {
-  animation: hero-slide-to-right var(--duration-slow) var(--ease-out) both;
-}
-
-/* Drag (touch, Slide mode): the track follows the finger (--hero-drag, set
-   by the script), the neighbour waits just off the edge. Letting go short of
-   a change springs back over --duration-base. */
-.hero--slide .hero__slides {
-  transform: translateX(var(--hero-drag, 0px));
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
-.hero--slide.is-dragging .hero__slides {
-  transition: none;
-}
-
-.hero--slide .hero__slide.is-peek-next {
-  transform: translateX(100%);
-  animation: none;
-}
-
-.hero--slide .hero__slide.is-peek-prev {
-  transform: translateX(-100%);
-  animation: none;
 }
 
 /* The one-time hint on touch screens: 21px left and back, showing the edge
    of the next slide. The script never adds it under reduced motion. */
-.hero--slide.is-nudging .hero__slides {
+.hero.is-nudging .pmd-carousel__slides {
   animation: hero-nudge var(--duration-slow) var(--ease-out);
 }
 
@@ -304,6 +230,11 @@ hero-slider:not(:defined) .hero__nav {
   padding-inline: var(--space-2);
 }
 
+/* Loop off, last slide: nothing comes next */
+.hero__next-up[hidden] {
+  display: none;
+}
+
 .hero__next-up-text {
   overflow: hidden;
   font-size: var(--text-ui);
@@ -319,8 +250,28 @@ hero-slider:not(:defined) .hero__nav {
 
 /* ---------- From 900px: copy over the photo, tab strip under it ---------- */
 @media (min-width: 900px) {
-  .hero__media {
+  /* An empty box sets the height: 1.618:1, or 2.618:1 (1.618 squared) with
+     "Height: Short", up to the cap. The photo stretches over it, so text that
+     needs more room makes the banner taller instead of being cut off. */
+  .hero__slide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__slide::before {
+    content: '';
+    grid-area: 1 / 1;
+    align-self: start; /* keeps its own height, or its ratio would widen the slide */
     aspect-ratio: var(--ratio-banner);
+    max-height: var(--hero-max-h);
+  }
+
+  .hero--short .hero__slide::before {
+    aspect-ratio: var(--ratio-article);
+  }
+
+  .hero__media {
+    aspect-ratio: auto;
+    max-height: none;
   }
 
   .hero__image {
@@ -328,16 +279,13 @@ hero-slider:not(:defined) .hero__nav {
   }
 
   .hero__content {
-    position: absolute;
-    inset-block: 0;
     align-self: stretch; /* fill the photo; end would shrink the box to its content */
-    left: 0;
     display: flex;
     align-items: center;
     width: var(--hero-copy-w);
     /* Left edge in line with the header's logo (same .page-width maths);
        % here is of the slide's width */
-    padding-block: var(--hero-pad);
+    padding-block: var(--space-5); /* the least space; the copy is centred in the rest */
     padding-inline: max(var(--gutter), calc((100% - var(--page-width)) / 2 + var(--gutter))) var(--space-6);
     /* Solid behind the copy, fading out over the right padding only, so
        no text ever sits on the fade */
@@ -465,36 +413,6 @@ hero-slider:not(:defined) .hero__nav {
   from {
     opacity: 0;
     transform: translateY(var(--reveal-distance));
-  }
-}
-
-@keyframes hero-slide-from-right {
-  from {
-    transform: translateX(calc(100% + var(--hero-from, 0px)));
-  }
-}
-
-@keyframes hero-slide-to-left {
-  from {
-    transform: translateX(var(--hero-from, 0px));
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes hero-slide-from-left {
-  from {
-    transform: translateX(calc(-100% + var(--hero-from, 0px)));
-  }
-}
-
-@keyframes hero-slide-to-right {
-  from {
-    transform: translateX(var(--hero-from, 0px));
-  }
-  to {
-    transform: translateX(100%);
   }
 }
 

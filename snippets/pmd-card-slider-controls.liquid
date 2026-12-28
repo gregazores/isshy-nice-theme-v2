@@ -1,0 +1,26 @@
+{% doc %}
+  Renders the "1–4 of 8" status and the two arrows of a card slider.
+  Place it anywhere inside <pmd-card-slider>; the script finds the parts by
+  their data attributes and fills in the status.
+  Styles: assets/pmd-card-slider.css. Script: assets/pmd-card-slider.js.
+
+  @param {string} previous_label - Screen reader label of the back arrow, such as "Previous products".
+  @param {string} next_label - Screen reader label of the forward arrow.
+
+  @example
+  {% render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label %}
+{% enddoc %}
+<div class="pmd-card-slider__controls">
+  <p class="pmd-card-slider__status" aria-live="polite" data-card-status></p>
+  <button
+    type="button"
+    class="pmd-card-slider__arrow pmd-card-slider__arrow--previous"
+    aria-label="{{ previous_label | escape }}"
+    data-step="-1"
+  >
+    <span class="svg-wrapper" aria-hidden="true">{{- 'icon-chevron.svg' | inline_asset_content -}}</span>
+  </button>
+  <button type="button" class="pmd-card-slider__arrow" aria-label="{{ next_label | escape }}" data-step="1">
+    <span class="svg-wrapper" aria-hidden="true">{{- 'icon-chevron.svg' | inline_asset_content -}}</span>
+  </button>
+</div>
