@@ -22,6 +22,7 @@ Also read:
 
 ## Hard rules
 - No third-party apps, scripts, jQuery, frameworks or animation libraries. Log needs as backlog items in PROGRESS.md.
+- Components: use Dawn's if it does the job, extend it if it nearly does, and only then write a new one, generic and in its own file so other sections can share it.
 - Market-ready: money filters only, `routes.*` for URLs, every string from `locales/`, no hard-coded currency, country or language.
 - WCAG 2.2 AA: contrast pairs from the brand guide only, 44 px targets, visible focus ring, alt-text setting on every image, labelled controls, live regions for dynamic updates.
 - Performance: hero image eager with fetchpriority high, everything else lazy with width/height; section CSS/JS loads only where the section renders; JS deferred.
