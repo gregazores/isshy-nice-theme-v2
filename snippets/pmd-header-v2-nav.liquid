@@ -6,8 +6,8 @@
     Content > Menus opens as a panel. The menu's items are the column
     headings, their sub-items the links under them.
   Highlighting is worked out here, in Liquid, on every page load.
-  Open and close: <pmd-header-v2-nav> script in sections/header-v2.liquid.
-  Styles: assets/pmd-header.css (sections 4 and 7), assets/pmd-header-v2.css.
+  Open and close: <pmd-mega-nav>, assets/pmd-header.js.
+  Styles: assets/pmd-header.css (sections 4 and 7).
 
   @param {object[]} blocks - The Header V2 section's blocks (section.blocks)
 
@@ -15,7 +15,7 @@
   {% render 'pmd-header-v2-nav', blocks: section.blocks %}
 {% enddoc %}
 
-<pmd-header-v2-nav class="header__inline-menu" role="navigation" aria-label="{{ 'sections.header.menu' | t }}">
+<pmd-mega-nav class="header__inline-menu" role="navigation" aria-label="{{ 'sections.header.menu' | t }}">
   <ul class="list-menu list-menu--inline" role="list">
     {%- for block in blocks -%}
       {%- if block.type == 'link' -%}
@@ -240,4 +240,4 @@
       {%- endif -%}
     {%- endfor -%}
   </ul>
-</pmd-header-v2-nav>
+</pmd-mega-nav>

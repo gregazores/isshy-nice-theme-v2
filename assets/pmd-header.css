@@ -230,7 +230,7 @@ shopify-account.header__icon {
 
 /* ---------- 7. Mega menus (from 1200px) ----------
    Markup: snippets/pmd-mega-menu.liquid. Open state (is-open) is set by the
-   <pmd-mega-nav> script in header.liquid. The panel spans the whole header
+   <pmd-mega-nav> in assets/pmd-header.js. The panel spans the whole header
    (.header-wrapper is position: relative) and drops in from 13px above;
    columns and tiles follow 30ms apart. Reduced motion sets --drop,
    --duration-base and --stagger to 0, so it simply appears. */
