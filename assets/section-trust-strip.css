@@ -1,0 +1,64 @@
+/* Trust strip (mockup components.css ".trust"): a slim band of icons with a
+   short text. Two columns on phones and tablets, one line from 900px. */
+
+.trust-strip {
+  padding-block: var(--space-3);
+}
+
+.trust-strip__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  list-style: none;
+}
+
+/* An odd last item gets the whole line */
+.trust-strip__list > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+  .trust-strip__list {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    justify-content: space-between;
+  }
+
+  .trust-strip__list > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+.trust-strip__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  color: rgb(var(--color-foreground));
+}
+
+.trust-strip__item .pmd-icon {
+  flex: none;
+  color: var(--color-brand-pink);
+}
+
+/* Brand pink is never used on the pink band */
+.color-scheme-3 .trust-strip__item .pmd-icon {
+  color: var(--color-accent-alt-deep);
+}
+
+/* The underline shows which items are links */
+a.trust-strip__item {
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+
+@media (hover: hover) {
+  a.trust-strip__item:hover {
+    text-decoration-thickness: 0.2rem;
+  }
+}

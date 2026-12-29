@@ -637,6 +637,59 @@
         "name": "Announcement messages"
       }
     },
+    "section-trust-strip": {
+      "name": "Trust strip",
+      "blocks": {
+        "item": {
+          "name": "Reason",
+          "settings": {
+            "icon": {
+              "label": "Icon",
+              "options__shield": {
+                "label": "Warranty shield"
+              },
+              "options__truck": {
+                "label": "Delivery truck"
+              },
+              "options__card": {
+                "label": "Payment card"
+              },
+              "options__refund": {
+                "label": "Money back"
+              },
+              "options__chat": {
+                "label": "Advice"
+              },
+              "options__gift": {
+                "label": "Gift"
+              },
+              "options__sparkle": {
+                "label": "Sparkle"
+              },
+              "options__check": {
+                "label": "Check mark"
+              }
+            },
+            "text": {
+              "label": "Text",
+              "info": "A few words work best. Say any condition here, such as a minimum order."
+            },
+            "link": {
+              "label": "Link",
+              "info": "Optional, for example to the warranty page."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Trust strip",
+        "warranty": "20-year warranty",
+        "shipping": "Free US shipping",
+        "pay_later": "Buy now, pay later",
+        "money_back": "Money-back guarantee",
+        "guidance": "Expert guidance from estheticians"
+      }
+    },
     "section-press-strip": {
       "name": "Press strip",
       "settings": {

@@ -315,6 +315,10 @@
       "pause": "Pause",
       "play": "Play"
     },
+    "trust_strip": {
+      "label": "Why shop with {{ shop }}",
+      "placeholder": "Reason to buy"
+    },
     "press_strip": {
       "label": "Press",
       "placeholder": "Publication name"

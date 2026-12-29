@@ -1,0 +1,163 @@
+{%- comment -%}
+  Trust strip (mockup index.html, "section-trust-strip"): up to five reasons to
+  buy from PMD, each an icon and a short text, with an optional link. For the
+  home page and product pages. Icons are snippets/pmd-icon.liquid. No script.
+{%- endcomment -%}
+
+{%- liquid
+  # Shoppers see nothing for an empty item, and no strip without any items
+  assign has_items = false
+  for block in section.blocks
+    if block.settings.text != blank or request.design_mode
+      assign has_items = true
+      break
+    endif
+  endfor
+  assign order = -1
+-%}
+
+{%- if has_items -%}
+  {{ 'section-trust-strip.css' | asset_url | stylesheet_tag }}
+
+  <section
+    class="trust-strip color-{{ section.settings.color_scheme }} gradient"
+    aria-label="{{ 'sections.trust_strip.label' | t: shop: shop.name | escape }}"
+  >
+    <ul
+      class="trust-strip__list page-width {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+      role="list"
+    >
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign text = block.settings.text
+          if text == blank
+            if request.design_mode
+              assign text = 'sections.trust_strip.placeholder' | t
+            else
+              continue
+            endif
+          endif
+          assign order = order | plus: 1
+          assign tag = 'span'
+          if block.settings.link != blank
+            assign tag = 'a'
+          endif
+        -%}
+        <li style="--order: {{ order }}" {{ block.shopify_attributes }}>
+          <{{ tag }}
+            class="trust-strip__item"
+            {% if tag == 'a' %}
+              href="{{ block.settings.link }}"
+            {% endif %}
+          >
+            {% render 'pmd-icon', name: block.settings.icon %}
+            <span>{{ text | escape }}</span>
+          </{{ tag }}>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.section-trust-strip.name",
+  "class": "section-trust-strip",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
+      "default": "scheme-2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "t:sections.section-trust-strip.blocks.item.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.section-trust-strip.blocks.item.settings.icon.label",
+          "options": [
+            { "value": "shield", "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__shield.label" },
+            { "value": "truck", "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__truck.label" },
+            { "value": "card", "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__card.label" },
+            { "value": "refund", "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__refund.label" },
+            { "value": "chat", "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__chat.label" },
+            { "value": "gift", "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__gift.label" },
+            { "value": "sparkle", "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__sparkle.label" },
+            { "value": "check", "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__check.label" }
+          ],
+          "default": "check"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:sections.section-trust-strip.blocks.item.settings.text.label",
+          "info": "t:sections.section-trust-strip.blocks.item.settings.text.info"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.section-trust-strip.blocks.item.settings.link.label",
+          "info": "t:sections.section-trust-strip.blocks.item.settings.link.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.section-trust-strip.presets.name",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "text": "t:sections.section-trust-strip.presets.warranty"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "text": "t:sections.section-trust-strip.presets.shipping"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "card",
+            "text": "t:sections.section-trust-strip.presets.pay_later"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "refund",
+            "text": "t:sections.section-trust-strip.presets.money_back"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "chat",
+            "text": "t:sections.section-trust-strip.presets.guidance"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
