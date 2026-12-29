@@ -1,0 +1,68 @@
+/* Press strip (mockup components.css "Press strip"). The drifting row and its
+   button are assets/pmd-marquee.css; this is the label and the logos. */
+
+.press-strip {
+  border-bottom: var(--border-subtle);
+}
+
+.press-strip__inner {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.press-strip__head {
+  display: flex;
+  align-items: center;
+}
+
+/* Label and button beside the logos */
+@media (min-width: 900px) {
+  .press-strip__inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-5);
+  }
+}
+
+.press-strip__label {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* A name in type, where there is no logo yet */
+.press-strip__name {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+  color: rgb(var(--color-foreground));
+}
+
+.press-strip__name--sans {
+  font-family: var(--font-body);
+  font-weight: var(--weight-bold);
+}
+
+/* All logos equally high, so no publication shouts */
+.press-strip__logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: var(--space-4);
+  object-fit: contain;
+}
+
+/* "One colour": every logo in the charcoal of the text (black at 80% on
+   white), and white on dark grounds, where a dark logo would disappear */
+.press-strip--one-color .press-strip__logo {
+  filter: brightness(0) opacity(0.8);
+}
+
+.press-strip--one-color.color-scheme-4 .press-strip__logo,
+[data-theme='dark'] .press-strip--one-color:is(.color-scheme-1, .color-scheme-2) .press-strip__logo {
+  filter: brightness(0) invert(1);
+}

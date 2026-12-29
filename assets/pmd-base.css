@@ -5,6 +5,7 @@
    Sections: 1 motion · 2 per-scheme colours · 3 links · 4 type · 5 small text
              6 layout · 7 focus ring · 8 buttons · 9 form fields
              10 rating stars · 11 section spacing and headings
+             12 reveal on scroll
    ========================================================================== */
 
 /* ---------- 1. Motion: Dawn's timings mapped to PMD tokens ----------
@@ -774,4 +775,35 @@ blockquote,
 .pmd-section-more {
   display: flex;
   justify-content: center;
+}
+
+/* ---------- 12. Reveal on scroll (brand guide §10, Section reveals) ----------
+   Classes come from snippets/pmd-reveal.liquid. .pmd-reveal is one block;
+   .pmd-reveal-children is a list whose items follow one another by --order.
+   Dawn's animations.js takes scroll-trigger--offscreen away once 50px is in
+   view, and never puts it back, so each plays once. Without JavaScript or
+   with reduced motion there is no animation: everything is simply there. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion='reduce'])) :is(.pmd-reveal, .pmd-reveal-children > *) {
+    animation: pmd-reveal var(--duration-slow) var(--ease-out) calc(var(--order, 0) * var(--stagger)) backwards
+      var(--reveal-state, running);
+  }
+}
+
+/* The items of a list inherit this from the list */
+:is(.pmd-reveal, .pmd-reveal-children).scroll-trigger--offscreen {
+  --reveal-state: paused;
+}
+
+/* After an edit in the theme editor: shown at once, as Dawn does */
+.pmd-reveal.scroll-trigger--design-mode,
+.pmd-reveal-children.scroll-trigger--design-mode > * {
+  animation: none;
+}
+
+@keyframes pmd-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
 }

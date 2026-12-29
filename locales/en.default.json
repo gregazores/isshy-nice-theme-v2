@@ -311,11 +311,32 @@
       "status": "{{ first }}–{{ last }} of {{ count }}",
       "status_one": "{{ first }} of {{ count }}"
     },
+    "marquee": {
+      "pause": "Pause",
+      "play": "Play"
+    },
+    "press_strip": {
+      "label": "Press",
+      "placeholder": "Publication name"
+    },
     "product_row": {
       "label": "Products",
       "list_label": "Products, scrollable",
       "previous": "Previous products",
       "next": "Next products"
+    },
+    "article_row": {
+      "label": "Articles",
+      "previous": "Previous articles",
+      "next": "Next articles",
+      "read": "Read article",
+      "reading_time": "{{ minutes }} min read"
+    },
+    "collection_tiles": {
+      "label": "Collections",
+      "previous": "Previous collections",
+      "next": "Next collections",
+      "shop": "Shop {{ collection }}"
     },
     "hero_slider": {
       "label": "Featured",

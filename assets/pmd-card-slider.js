@@ -18,8 +18,8 @@
    than the cards fully in view, so none is skipped on a phone.
    data-loop: true or false (default). Loop moves the real cards that are out
    of view from one end to the other; nothing is copied, so forms, IDs and
-   screen readers see each product once. Put any reveal animation on the whole
-   slider, not on each card: a card that moves would play it again.
+   screen readers see each product once. A card that has moved doesn't play
+   its reveal (snippets/pmd-reveal.liquid) again.
    Cards must all have the same width. Load with defer from the section that
    renders it. Loading it twice is safe. */
 
@@ -108,15 +108,18 @@ if (!customElements.get('pmd-card-slider')) {
       const visible = Math.min(count, Math.max(1, Math.floor((room + pitch - a.width + 1) / pitch)));
       // In view at all, with the part of a card at the edge
       const span = (track.clientWidth - left - 1) / pitch;
+      const end = Math.max(0, track.scrollWidth - track.clientWidth);
+      const fits = end <= 2; // nothing to scroll: few cards, or a grid
       return {
         cards,
         count,
         pitch,
         visible,
         span,
-        hidden: count - Math.min(count, Math.ceil(span)),
+        fits,
+        hidden: fits ? 0 : count - Math.min(count, Math.ceil(span)),
         position: track.scrollLeft / pitch, // 2 = the third card is first in view
-        end: Math.max(0, track.scrollWidth - track.clientWidth) / pitch,
+        end: end / pitch,
       };
     }
 
@@ -235,6 +238,11 @@ if (!customElements.get('pmd-card-slider')) {
       if (this.loops(m)) {
         this.spread(m);
         m = this.measure();
+      } else if (m.fits && m.cards[0] !== this.order[0] && !this.track.contains(document.activeElement)) {
+        // Turned from a looping row into a grid: back to the first card first
+        this.track.append(...this.order);
+        this.keepShown(this.order);
+        m = this.measure();
       }
       // Stopped part-way through a card (a glide cut short, or Loop's very
       // end): finish the step. The end of a row without Loop is a fine place.
@@ -269,10 +277,19 @@ if (!customElements.get('pmd-card-slider')) {
       const inView = m.cards[Math.floor(m.position + 0.02)];
       const left = inView.getBoundingClientRect().left;
       this.track.style.scrollSnapType = 'none'; // or the browser snaps in between
-      if (by > 0) this.track.append(...m.cards.slice(0, count));
-      else this.track.prepend(...m.cards.slice(-count));
+      const moving = by > 0 ? m.cards.slice(0, count) : m.cards.slice(-count);
+      if (by > 0) this.track.append(...moving);
+      else this.track.prepend(...moving);
+      this.keepShown(moving);
       this.track.scrollLeft += inView.getBoundingClientRect().left - left;
       return by > 0 ? count : -count;
+    }
+
+    // The browser restarts the animation of a card that moves, so a revealed
+    // card would fade in again. Not while the row still waits to be revealed.
+    keepShown(cards) {
+      if (this.track.classList.contains('scroll-trigger--offscreen')) return;
+      cards.forEach((card) => (card.style.animation = 'none'));
     }
 
     // Arrows and status. aria-disabled, not disabled: a disabled button would
@@ -281,7 +298,8 @@ if (!customElements.get('pmd-card-slider')) {
       const loops = this.loops(m);
       const atStart = m.position * m.pitch <= 2;
       const atEnd = (m.end - m.position) * m.pitch <= 2;
-      this.toggleAttribute('data-fits', m.end * m.pitch <= 2); // nothing to scroll: CSS hides the controls
+      this.toggleAttribute('data-fits', m.fits); // CSS hides the controls
+      this.track.tabIndex = m.fits ? -1 : 0; // no Tab stop on a row that can't scroll
       this.steps.forEach((step) => {
         const stopped = !loops && (Number(step.dataset.step) > 0 ? atEnd : atStart);
         if (stopped) step.setAttribute('aria-disabled', 'true');

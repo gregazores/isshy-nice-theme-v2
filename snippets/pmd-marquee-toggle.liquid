@@ -1,0 +1,26 @@
+{% doc %}
+  The Pause and Play button of a marquee: a quiet icon, with its name for
+  screen readers only. Place it anywhere inside
+  <pmd-marquee>. Hidden while nothing moves (Drift off, reduced motion, no
+  JavaScript).
+  Styles: assets/pmd-marquee.css. Script: assets/pmd-marquee.js.
+
+  @param {string} [label] - What the button pauses, for screen readers, such as
+    the section's heading: "Pause: As featured in".
+
+  @example
+  {% render 'pmd-marquee-toggle', label: section.settings.label %}
+{% enddoc %}
+<button type="button" class="pmd-marquee__toggle" data-marquee-toggle>
+  <span data-when="playing">
+    <span class="svg-wrapper" aria-hidden="true">{{- 'icon-pause.svg' | inline_asset_content -}}</span>
+    <span class="visually-hidden">{{ 'sections.marquee.pause' | t }}</span>
+  </span>
+  <span data-when="paused">
+    <span class="svg-wrapper" aria-hidden="true">{{- 'icon-play.svg' | inline_asset_content -}}</span>
+    <span class="visually-hidden">{{ 'sections.marquee.play' | t }}</span>
+  </span>
+  {%- if label != blank -%}
+    <span class="visually-hidden">: {{ label | escape }}</span>
+  {%- endif -%}
+</button>

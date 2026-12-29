@@ -29,6 +29,23 @@
   }
 }
 
+/* Photo tiles and articles are bigger than product cards */
+.pmd-card-slider--tiles {
+  --cards: 1.28;
+}
+
+@media (min-width: 600px) {
+  .pmd-card-slider--tiles {
+    --cards: 2.2;
+  }
+}
+
+@media (min-width: 900px) {
+  .pmd-card-slider--tiles {
+    --cards: 3;
+  }
+}
+
 /* A scrolling box cuts off what leaves it, so the padding leaves room for the
    cards' lift, shadow and focus ring. At the sides it reaches into the page's
    gutters: cards stay in line with the page, and on phones the next card runs
@@ -62,6 +79,24 @@
 /* Every card as tall as the tallest, whatever element it is wrapped in */
 .pmd-card-slider__track > * > * {
   height: 100%;
+}
+
+/* Layout "Grid": every card at once from 900px, still a row below that */
+@media (min-width: 900px) {
+  .pmd-card-slider--grid > .pmd-card-slider__track {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
+  }
+
+  .pmd-card-slider--grid .pmd-card-slider__controls {
+    display: none;
+  }
+
+  /* Reveal (pmd-base.css §12): in a grid each card waits until it is in view
+     itself, or the lower lines would play before anyone sees them */
+  .pmd-card-slider--grid > .pmd-card-slider__track > .scroll-trigger--offscreen {
+    --reveal-state: paused;
+  }
 }
 
 /* The row can have focus (arrow keys). Inside its box, as on phones the box

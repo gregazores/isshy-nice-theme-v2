@@ -1,0 +1,309 @@
+{%- comment -%}
+  Article row (mockup article.html, "related-articles"): the newest articles of
+  a blog. On the home page or any other page choose the blog; on an article or
+  blog page an empty Blog setting means the blog being read, and the article
+  being read is left out, so it also serves as "More posts like this".
+  Cards are snippets/pmd-article-card.liquid. The row is the shared card slider
+  (assets/pmd-card-slider.css and .js); Layout "Grid" turns it into a grid of
+  three across from 900px. Heading, spacing and the button are shared section
+  styles in assets/pmd-base.css §11, so this section has no CSS of its own.
+{%- endcomment -%}
+
+{%- liquid
+  assign source = section.settings.blog | default: blog
+  assign current_id = 0
+  if request.page_type == 'article'
+    assign current_id = article.id
+  endif
+
+  assign post_count = 0
+  for post in source.articles
+    if post.id != current_id
+      assign post_count = post_count | plus: 1
+      break
+    endif
+  endfor
+
+  # Placeholders in the theme editor only; shoppers never see an empty row
+  assign show_placeholders = false
+  if post_count == 0 and request.design_mode
+    assign show_placeholders = true
+  endif
+
+  assign button_link = section.settings.button_link | default: source.url
+  assign show_button = false
+  if section.settings.button_label != blank and button_link != blank
+    assign show_button = true
+  endif
+-%}
+
+{%- if post_count > 0 or show_placeholders -%}
+  {{ 'pmd-article-card.css' | asset_url | stylesheet_tag }}
+  {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
+
+  <section
+    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }}{% unless show_button %} pmd-section--ends-in-cards{% endunless %} color-{{ section.settings.color_scheme }} gradient"
+    {% if section.settings.heading != blank %}
+      aria-labelledby="ArticleRowTitle-{{ section.id }}"
+    {% else %}
+      aria-label="{{ 'sections.article_row.label' | t }}"
+    {% endif %}
+  >
+    <pmd-card-slider
+      class="pmd-card-slider pmd-card-slider--tiles{% if section.settings.layout == 'grid' %} pmd-card-slider--grid{% endif %} page-width"
+      data-move="{{ section.settings.move }}"
+      data-loop="{{ section.settings.loop }}"
+      data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
+      data-status-loop="{{ 'sections.card_slider.status_one' | t: first: '[first]', count: '[count]' }}"
+    >
+      <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
+        <div class="pmd-section-head__text">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="pmd-section-title" id="ArticleRowTitle-{{ section.id }}">
+              {{- section.settings.heading | escape -}}
+            </h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </div>
+        {%- liquid
+          assign previous_label = 'sections.article_row.previous' | t
+          assign next_label = 'sections.article_row.next' | t
+          render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
+        -%}
+      </div>
+
+      <ul
+        class="pmd-card-slider__track {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+        role="list"
+        tabindex="0"
+        aria-label="{{ 'sections.article_row.label' | t }}"
+        data-cards
+      >
+        {%- if show_placeholders -%}
+          {%- for i in (1..section.settings.posts_to_show) -%}
+            {%- liquid
+              assign order = forloop.index0 | at_most: 3
+              if section.settings.layout == 'grid'
+                assign order = forloop.index0 | modulo: 3
+              endif
+              assign placeholder_index = forloop.index0 | modulo: 3 | plus: 1
+              assign placeholder_image = 'blog-apparel-' | append: placeholder_index
+            -%}
+            <li
+              class="{% if section.settings.layout == 'grid' %}{% render 'pmd-reveal', index: section.index, part: 'child' %}{% endif %}"
+              style="--order: {{ order }}"
+            >
+              {% render 'pmd-article-card',
+                show_excerpt: section.settings.show_excerpt,
+                placeholder_image: placeholder_image
+              %}
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign shown = 0 -%}
+          {%- for post in source.articles -%}
+            {%- liquid
+              if post.id == current_id
+                continue
+              endif
+              if shown == section.settings.posts_to_show
+                break
+              endif
+              assign order = shown | at_most: 3
+              if section.settings.layout == 'grid'
+                assign order = shown | modulo: 3
+              endif
+              assign shown = shown | plus: 1
+            -%}
+            <li
+              class="{% if section.settings.layout == 'grid' %}{% render 'pmd-reveal', index: section.index, part: 'child' %}{% endif %}"
+              style="--order: {{ order }}"
+            >
+              {% render 'pmd-article-card',
+                article: post,
+                show_date: section.settings.show_date,
+                show_topic: section.settings.show_topic,
+                show_reading_time: section.settings.show_reading_time,
+                show_excerpt: section.settings.show_excerpt
+              %}
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+      {%- if show_button -%}
+        <div class="pmd-section-more {% render 'pmd-reveal', index: section.index %}">
+          <a class="button button--secondary" href="{{ button_link }}">
+            {{- section.settings.button_label | escape -}}
+          </a>
+        </div>
+      {%- endif -%}
+    </pmd-card-slider>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.section-article-row.name",
+  "class": "section-article-row",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.section-article-row.settings.heading.label",
+      "default": "t:sections.section-article-row.settings.heading.default"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.section-article-row.settings.text.label"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
+      "default": "scheme-3"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.section-article-row.settings.header_articles.content"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "t:sections.section-article-row.settings.blog.label",
+      "info": "t:sections.section-article-row.settings.blog.info"
+    },
+    {
+      "type": "range",
+      "id": "posts_to_show",
+      "min": 3,
+      "max": 9,
+      "step": 1,
+      "default": 6,
+      "label": "t:sections.section-article-row.settings.posts_to_show.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:sections.section-article-row.settings.show_date.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_topic",
+      "label": "t:sections.section-article-row.settings.show_topic.label",
+      "info": "t:sections.section-article-row.settings.show_topic.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reading_time",
+      "label": "t:sections.section-article-row.settings.show_reading_time.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "t:sections.section-article-row.settings.show_excerpt.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.card_slider.header"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.all.card_slider.layout.label",
+      "info": "t:sections.all.card_slider.layout.info",
+      "options": [
+        { "value": "row", "label": "t:sections.all.card_slider.layout.options__row.label" },
+        { "value": "grid", "label": "t:sections.all.card_slider.layout.options__grid.label" }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "select",
+      "id": "move",
+      "label": "t:sections.all.card_slider.move.label",
+      "info": "t:sections.all.card_slider.move.info",
+      "options": [
+        { "value": "row", "label": "t:sections.all.card_slider.move.options__row.label" },
+        { "value": "1", "label": "t:sections.all.card_slider.move.options__1.label" },
+        { "value": "2", "label": "t:sections.all.card_slider.move.options__2.label" },
+        { "value": "3", "label": "t:sections.all.card_slider.move.options__3.label" }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "t:sections.all.card_slider.loop.label",
+      "info": "t:sections.all.card_slider.loop.info",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:sections.section-article-row.settings.header_button.content"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.section-article-row.settings.button_label.label",
+      "info": "t:sections.section-article-row.settings.button_label.info",
+      "default": "t:sections.section-article-row.settings.button_label.default"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.section-article-row.settings.button_link.label",
+      "info": "t:sections.section-article-row.settings.button_link.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.section_space.header"
+    },
+    {
+      "type": "select",
+      "id": "space_above",
+      "label": "t:sections.all.section_space.above.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "select",
+      "id": "space_below",
+      "label": "t:sections.all.section_space.below.label",
+      "info": "t:sections.section-article-row.settings.space_below.info",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.section-article-row.presets.name"
+    }
+  ]
+}
+{% endschema %}

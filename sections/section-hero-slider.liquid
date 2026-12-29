@@ -24,6 +24,15 @@
     assign is_first_section = true
   endif
 
+  # Further down the page the entrance waits until the banner scrolls into view
+  # (Dawn's animations.js, as the other sections). At the top it plays on load.
+  # scroll-trigger--offscreen is there from the start, or a slow connection
+  # would play it before that script arrives
+  assign waits_for_scroll = false
+  if settings.animations_reveal_on_scroll and is_first_section == false
+    assign waits_for_scroll = true
+  endif
+
   # Heading level: first_heading_tag for slide 1, heading_tag for the rest
   assign heading_tag = 'h2'
   assign first_heading_tag = 'h2'
@@ -61,7 +70,7 @@
 {%- endunless -%}
 
 <hero-slider
-  class="hero hero--{{ section.settings.height | default: 'standard' }} pmd-carousel color-{{ section.settings.color_scheme }}"
+  class="hero hero--{{ section.settings.height | default: 'standard' }} pmd-carousel color-{{ section.settings.color_scheme }}{% if waits_for_scroll %} scroll-trigger scroll-trigger--offscreen{% endif %}"
   data-transition="{{ section.settings.transition }}"
   data-loop="{{ section.settings.loop }}"
   {% if is_carousel %}
@@ -167,7 +176,7 @@
 
         <div class="hero__content">
           <div class="hero__container page-width">
-            <div class="hero__copy">
+            <div class="hero__copy{% if waits_for_scroll and forloop.first %} scroll-trigger scroll-trigger--offscreen{% endif %}">
               {%- if block.settings.eyebrow != blank -%}
                 <p class="hero__eyebrow">{{ block.settings.eyebrow | escape }}</p>
               {%- endif -%}

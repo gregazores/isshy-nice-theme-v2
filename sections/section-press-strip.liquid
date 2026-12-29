@@ -1,0 +1,220 @@
+{%- comment -%}
+  Press strip (mockup index.html, "section-press-strip"): the publications that
+  wrote about PMD, drifting slowly past. The drift, its Pause button and the
+  still version for reduced motion are the shared marquee (assets/pmd-marquee.css
+  and .js). Each block is a logo, or the publication's name in type until there
+  is one; the name is always the logo's alt text.
+{%- endcomment -%}
+
+{%- liquid
+  # Shoppers see nothing for an empty block, and no strip without any names
+  assign has_logos = false
+  for block in section.blocks
+    if block.settings.name != blank or block.settings.image or request.design_mode
+      assign has_logos = true
+      break
+    endif
+  endfor
+-%}
+
+{%- if has_logos -%}
+  {{ 'pmd-marquee.css' | asset_url | stylesheet_tag }}
+  {{ 'section-press-strip.css' | asset_url | stylesheet_tag }}
+  {%- if section.settings.drift -%}
+    <script src="{{ 'pmd-marquee.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+
+  <section
+    class="press-strip{% if section.settings.one_color %} press-strip--one-color{% endif %} pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    {% if section.settings.label != blank %}
+      aria-labelledby="PressStripLabel-{{ section.id }}"
+    {% else %}
+      aria-label="{{ 'sections.press_strip.label' | t }}"
+    {% endif %}
+  >
+    <pmd-marquee class="pmd-marquee{% if section.settings.drift %} pmd-marquee--drift{% endif %} page-width">
+      <div class="press-strip__inner {% render 'pmd-reveal', index: section.index %}">
+        {%- if section.settings.label != blank or section.settings.drift -%}
+          <div class="press-strip__head">
+            {%- if section.settings.label != blank -%}
+              <h2 class="press-strip__label" id="PressStripLabel-{{ section.id }}">
+                {{- section.settings.label | escape -}}
+              </h2>
+            {%- endif -%}
+            {%- if section.settings.drift -%}
+              {%- assign default_label = 'sections.press_strip.label' | t -%}
+              {%- assign toggle_label = section.settings.label | default: default_label -%}
+              {% render 'pmd-marquee-toggle', label: toggle_label %}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="pmd-marquee__window">
+          <div class="pmd-marquee__track" data-marquee-track>
+            <ul class="pmd-marquee__group" role="list">
+              {%- for block in section.blocks -%}
+                {%- liquid
+                  assign name = block.settings.name
+                  assign logo = block.settings.image
+                  if name == blank and logo == blank
+                    if request.design_mode
+                      assign name = 'sections.press_strip.placeholder' | t
+                    else
+                      continue
+                    endif
+                  endif
+                -%}
+                <li {{ block.shopify_attributes }}>
+                  {%- if logo -%}
+                    {%- liquid
+                      # As wide as the logo is at the height in the CSS (34px)
+                      assign logo_width = logo.aspect_ratio | times: 34 | ceil
+                      assign logo_width_2x = logo_width | times: 2
+                      assign logo_width_3x = logo_width | times: 3
+                      assign logo_widths = logo_width | append: ', ' | append: logo_width_2x | append: ', ' | append: logo_width_3x
+                      assign logo_sizes = logo_width | append: 'px'
+                      assign logo_alt = name | default: logo.alt
+                    -%}
+                    {{
+                      logo
+                      | image_url: width: logo_width_3x
+                      | image_tag:
+                        class: 'press-strip__logo',
+                        widths: logo_widths,
+                        sizes: logo_sizes,
+                        alt: logo_alt,
+                        loading: 'lazy'
+                    }}
+                  {%- else -%}
+                    <span class="press-strip__name{% if block.settings.style == 'sans' %} press-strip__name--sans{% endif %}">
+                      {{- name | escape -}}
+                    </span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </pmd-marquee>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.section-press-strip.name",
+  "class": "section-press-strip",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:sections.section-press-strip.settings.label.label",
+      "default": "t:sections.section-press-strip.settings.label.default"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "drift",
+      "label": "t:sections.section-press-strip.settings.drift.label",
+      "info": "t:sections.section-press-strip.settings.drift.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "one_color",
+      "label": "t:sections.section-press-strip.settings.one_color.label",
+      "info": "t:sections.section-press-strip.settings.one_color.info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.section_space.header"
+    },
+    {
+      "type": "select",
+      "id": "space_above",
+      "label": "t:sections.all.section_space.above.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "small"
+    },
+    {
+      "type": "select",
+      "id": "space_below",
+      "label": "t:sections.all.section_space.below.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "small"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "t:sections.section-press-strip.blocks.logo.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.section-press-strip.blocks.logo.settings.name.label",
+          "info": "t:sections.section-press-strip.blocks.logo.settings.name.info"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.section-press-strip.blocks.logo.settings.image.label",
+          "info": "t:sections.section-press-strip.blocks.logo.settings.image.info"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "t:sections.section-press-strip.blocks.logo.settings.style.label",
+          "options": [
+            { "value": "serif", "label": "t:sections.section-press-strip.blocks.logo.settings.style.options__serif.label" },
+            { "value": "sans", "label": "t:sections.section-press-strip.blocks.logo.settings.style.options__sans.label" }
+          ],
+          "default": "serif"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.section-press-strip.presets.name",
+      "blocks": [
+        { "type": "logo", "settings": { "name": "Forbes", "style": "serif" } },
+        { "type": "logo", "settings": { "name": "NewBeauty", "style": "sans" } },
+        { "type": "logo", "settings": { "name": "marie claire", "style": "serif" } },
+        { "type": "logo", "settings": { "name": "Cosmopolitan", "style": "sans" } },
+        { "type": "logo", "settings": { "name": "InStyle", "style": "serif" } },
+        { "type": "logo", "settings": { "name": "Reader's Digest", "style": "serif" } },
+        { "type": "logo", "settings": { "name": "Daily Mail", "style": "serif" } },
+        { "type": "logo", "settings": { "name": "well+good", "style": "sans" } },
+        { "type": "logo", "settings": { "name": "PureWow", "style": "serif" } },
+        { "type": "logo", "settings": { "name": "Elite Daily", "style": "sans" } },
+        { "type": "logo", "settings": { "name": "Bridal Guide", "style": "serif" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

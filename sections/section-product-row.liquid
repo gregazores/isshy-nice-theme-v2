@@ -53,13 +53,13 @@
     {% endif %}
   >
     <pmd-card-slider
-      class="pmd-card-slider page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      class="pmd-card-slider page-width"
       data-move="{{ section.settings.move }}"
       data-loop="{{ section.settings.loop }}"
       data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
       data-status-loop="{{ 'sections.card_slider.status_one' | t: first: '[first]', count: '[count]' }}"
     >
-      <div class="pmd-section-head">
+      <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
         <div class="pmd-section-head__text">
           {%- if section.settings.heading != blank -%}
             <h2 class="pmd-section-title" id="ProductRowTitle-{{ section.id }}">
@@ -78,7 +78,7 @@
       </div>
 
       <ul
-        class="pmd-card-slider__track"
+        class="pmd-card-slider__track {% render 'pmd-reveal', index: section.index, part: 'children' %}"
         role="list"
         tabindex="0"
         aria-label="{{ 'sections.product_row.list_label' | t }}"
@@ -89,12 +89,14 @@
             {%- capture placeholder_image -%}
               product-apparel-{% cycle '1', '2', '3', '4' %}
             {%- endcapture -%}
-            <li>{% render 'card-product', placeholder_image: placeholder_image %}</li>
+            <li style="--order: {{ forloop.index0 | at_most: 4 }}">
+              {% render 'card-product', placeholder_image: placeholder_image %}
+            </li>
           {%- endfor -%}
         {%- else -%}
           {%- assign skip_styles = false -%}
           {%- for product in products limit: section.settings.products_to_show -%}
-            <li>
+            <li style="--order: {{ forloop.index0 | at_most: 4 }}">
               {% render 'card-product',
                 card_product: product,
                 media_aspect_ratio: 'square',
@@ -112,7 +114,7 @@
       </ul>
 
       {%- if show_button -%}
-        <div class="pmd-section-more">
+        <div class="pmd-section-more {% render 'pmd-reveal', index: section.index %}">
           <a class="button button--secondary" href="{{ button_link }}">
             {{- section.settings.button_label | escape -}}
             {%- if section.settings.heading != blank -%}

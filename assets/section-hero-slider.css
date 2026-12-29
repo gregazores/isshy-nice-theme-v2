@@ -402,6 +402,17 @@ hero-slider:not(:defined) .hero__nav {
   animation-delay: calc(var(--stagger) * 3);
 }
 
+/* Further down the page: hold the first frame until in view. The photo and the
+   copy each start when they come into view themselves; Dawn's animations.js
+   then removes the class. Not without JavaScript, nor after an edit in the
+   theme editor, as nothing would remove it there */
+@media (scripting: enabled) {
+  .hero.scroll-trigger--offscreen:not(.scroll-trigger--design-mode) .hero__slide.is-active .hero__image,
+  .hero__slide.is-active .hero__copy.scroll-trigger--offscreen:not(.scroll-trigger--design-mode) > * {
+    animation-play-state: paused;
+  }
+}
+
 /* 110% to 100% (brand guide §10, Hero) */
 @keyframes hero-settle {
   from {

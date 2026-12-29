@@ -458,6 +458,12 @@
       },
       "card_slider": {
         "header": "Row",
+        "layout": {
+          "label": "Layout",
+          "info": "Grid shows everything at once, three across, on screens from 900 px wide. Smaller screens always get a row.",
+          "options__row": { "label": "Row" },
+          "options__grid": { "label": "Grid" }
+        },
         "move": {
           "label": "Arrows move",
           "info": "Never more cards than fit on the screen, so none is skipped. Phones move one at a time.",
@@ -631,6 +637,50 @@
         "name": "Announcement messages"
       }
     },
+    "section-press-strip": {
+      "name": "Press strip",
+      "settings": {
+        "label": {
+          "label": "Label",
+          "default": "As featured in"
+        },
+        "drift": {
+          "label": "Drift",
+          "info": "The logos move slowly past, with a Pause button. Off, they stand still, as they do for shoppers who turned motion off."
+        },
+        "one_color": {
+          "label": "Logos in one color",
+          "info": "Charcoal, or white on dark backgrounds. Needs logos with a transparent background. Turn off to show the original colors."
+        }
+      },
+      "blocks": {
+        "logo": {
+          "name": "Publication",
+          "settings": {
+            "name": {
+              "label": "Publication name",
+              "info": "Shown when there is no logo. With a logo, it is the alt text."
+            },
+            "image": {
+              "label": "Logo",
+              "info": "A transparent PNG or SVG, cropped close around the logo. Shown 34 px high."
+            },
+            "style": {
+              "label": "Letter style without a logo",
+              "options__serif": {
+                "label": "Serif"
+              },
+              "options__sans": {
+                "label": "Sans serif"
+              }
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Press strip"
+      }
+    },
     "section-product-row": {
       "name": "Product row",
       "settings": {
@@ -678,6 +728,119 @@
       },
       "presets": {
         "name": "Product row"
+      }
+    },
+    "section-article-row": {
+      "name": "Article row",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "Latest beauty news and tips"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "header_articles": {
+          "content": "Articles"
+        },
+        "blog": {
+          "label": "Blog",
+          "info": "On article and blog pages, leave empty to use the blog being read. The article being read is left out."
+        },
+        "posts_to_show": {
+          "label": "Articles to show"
+        },
+        "show_date": {
+          "label": "Show date"
+        },
+        "show_topic": {
+          "label": "Show topic",
+          "info": "The article's first tag."
+        },
+        "show_reading_time": {
+          "label": "Show reading time"
+        },
+        "show_excerpt": {
+          "label": "Show excerpt"
+        },
+        "header_button": {
+          "content": "Button"
+        },
+        "button_label": {
+          "label": "Button label",
+          "info": "Leave empty to hide the button.",
+          "default": "All articles"
+        },
+        "button_link": {
+          "label": "Button link",
+          "info": "Leave empty to link to the blog."
+        },
+        "space_below": {
+          "info": "Without a button, at least 55 px stays under the articles."
+        }
+      },
+      "presets": {
+        "name": "Article row"
+      }
+    },
+    "section-collection-tiles": {
+      "name": "Collection tiles",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "Shop by collection"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "logo": {
+          "label": "Logo before each name",
+          "info": "Optional. Use a white logo with a transparent background."
+        },
+        "header_button": {
+          "content": "Button"
+        },
+        "button_label": {
+          "label": "Button label",
+          "info": "Leave empty to hide the button.",
+          "default": "View all collections"
+        },
+        "button_link": {
+          "label": "Button link",
+          "info": "Leave empty to link to the page with all collections."
+        },
+        "space_below": {
+          "info": "Without a button, at least 55 px stays under the tiles."
+        }
+      },
+      "blocks": {
+        "collection": {
+          "name": "Collection",
+          "settings": {
+            "collection": {
+              "label": "Collection"
+            },
+            "image": {
+              "label": "Image",
+              "info": "Portrait, 4 : 5, at least 1200 px wide. Leave empty to use the collection's own image."
+            },
+            "image_alt": {
+              "label": "Image alt text",
+              "info": "Describes the image for screen readers. Leave empty to use the image's own alt text."
+            },
+            "title": {
+              "label": "Name",
+              "info": "Leave empty to use the collection's name."
+            },
+            "button_label": {
+              "label": "Button label",
+              "info": "Leave empty for \"Shop\" and the name."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Collection tiles"
       }
     },
     "section-hero-slider": {
