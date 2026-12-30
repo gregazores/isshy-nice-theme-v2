@@ -18,6 +18,7 @@
        <p data-counter-text aria-hidden="true"></p>       optional counter
        <span data-next-up="1">…</span>                    optional, one per slide:
                                                           only the coming slide's shows
+                                                          (data-prev-up: the one before)
        <p class="visually-hidden" aria-live="polite" data-slide-status></p>
      </pmd-carousel>
    data-transition: fade (default) or slide. data-loop: true (default) or
@@ -48,6 +49,7 @@ if (!customElements.get('pmd-carousel')) {
       this.tabs = [...this.querySelectorAll('[data-slide-to]')];
       this.steps = [...this.querySelectorAll('[data-step]')];
       this.nextUps = [...this.querySelectorAll('[data-next-up]')];
+      this.prevUps = [...this.querySelectorAll('[data-prev-up]')];
       this.status = this.querySelector('[data-slide-status]');
       this.counter = this.querySelector('[data-counter-text]');
       this.index = Math.max(
@@ -367,8 +369,11 @@ if (!customElements.get('pmd-carousel')) {
         tab.setAttribute('aria-current', Number(tab.dataset.slideTo) === this.index ? 'true' : 'false')
       );
       if (this.counter) this.counter.textContent = this.fill(this.dataset.counter);
-      const coming = (this.index + 1) % this.slides.length;
+      const count = this.slides.length;
+      const coming = (this.index + 1) % count;
+      const before = (this.index - 1 + count) % count;
       this.nextUps.forEach((item) => (item.hidden = Number(item.dataset.nextUp) !== coming));
+      this.prevUps.forEach((item) => (item.hidden = Number(item.dataset.prevUp) !== before));
       this.steps.forEach((step) => {
         if (this.canMove(Number(step.dataset.step))) step.removeAttribute('aria-disabled');
         else step.setAttribute('aria-disabled', 'true');

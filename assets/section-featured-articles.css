@@ -1,7 +1,8 @@
 /* ==========================================================================
    PMD Beauty: featured articles. Sliding, fading and the nudge are in
    pmd-carousel.css, the large card in pmd-article-card.css, the arrows in
-   pmd-card-slider.css. Here: the row of tabs and the "Next article" button.
+   pmd-card-slider.css. Here: the row of tabs and the "Next" and "Previous article"
+   buttons.
    Loaded by sections/section-featured-articles.liquid.
    ========================================================================== */
 
@@ -43,17 +44,13 @@
   -webkit-line-clamp: 3;
 }
 
-/* ---------- "Next article", below 900px ---------- */
-.featured-articles__tabs {
-  display: none;
-}
-
-.featured-articles__next {
+/* ---------- "Next article" and "Previous article" buttons ---------- */
+.featured-articles__step {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  margin-top: var(--space-3);
+  min-width: 0;
   padding: var(--space-2);
   border: var(--border-field);
   border-radius: var(--radius-m);
@@ -66,13 +63,13 @@
 
 /* All titles share one cell, so the button is as tall as the longest and the
    page never jumps. Hidden ones are out of reach of screen readers too */
-.featured-articles__next-items {
+.featured-articles__step-items {
   display: grid;
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.featured-articles__next-item {
+.featured-articles__step-item {
   display: flex;
   grid-area: 1 / 1;
   align-items: center;
@@ -80,14 +77,60 @@
   min-width: 0;
 }
 
-.featured-articles__next-item[hidden] {
+.featured-articles__step-item[hidden] {
   visibility: hidden;
 }
 
-.featured-articles__next > .svg-wrapper {
+.featured-articles__step > .svg-wrapper {
   flex: none;
   width: var(--space-3);
   height: var(--space-3);
+}
+
+/* Same arrow, pointing back (a static flip, not motion) */
+.featured-articles__step--previous > .svg-wrapper {
+  transform: scaleX(-1);
+}
+
+/* Below 900px: under the article. The other two layouts start at 900px */
+.featured-articles__next {
+  margin-top: var(--space-3);
+}
+
+.featured-articles__steps,
+.featured-articles__tabs {
+  display: none;
+}
+
+/* ---------- Navigation "Buttons on top", from 900px ----------
+   On their own line under the heading; beside it from 1280px */
+@media (min-width: 900px) {
+  .featured-articles--buttons .pmd-card-slider__arrow {
+    display: none;
+  }
+
+  .featured-articles__steps {
+    display: grid;
+    flex: 1 0 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .featured-articles__steps .article-thumb__title {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (min-width: 1280px) {
+  .featured-articles__steps {
+    flex: 0 0 var(--hero-copy-w);
+  }
+
+  /* Two articles: one button, about as wide as each of the two would be */
+  .featured-articles__steps--one {
+    grid-template-columns: minmax(0, 1fr);
+    flex-basis: calc(var(--hero-copy-w) / 2);
+  }
 }
 
 /* ---------- One tab per article, from 900px ---------- */
@@ -130,7 +173,7 @@
 }
 
 @media (hover: hover) {
-  :is(.featured-articles__tab, .featured-articles__next):hover .article-thumb__title {
+  :is(.featured-articles__tab, .featured-articles__step):hover .article-thumb__title {
     text-decoration: underline;
   }
 }

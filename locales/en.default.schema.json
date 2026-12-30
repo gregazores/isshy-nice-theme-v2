@@ -809,6 +809,12 @@
         },
         "transition": {
           "info": "Only with two or more articles. Slide also lets visitors drag on touch screens. Articles never change on their own."
+        },
+        "navigation": {
+          "label": "Navigation on larger screens",
+          "info": "From 900 px wide. Tabs name every article; buttons name the previous and the next one, so they work best with three articles. Phones look the same with either.",
+          "options__tabs": { "label": "Tabs below" },
+          "options__buttons": { "label": "Buttons on top" }
         }
       },
       "blocks": {

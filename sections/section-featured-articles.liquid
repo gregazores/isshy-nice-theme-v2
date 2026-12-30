@@ -1,8 +1,10 @@
 {%- comment -%}
   Featured articles (mockup blog.html, "blog-featured-post"): up to 4 articles
   picked by hand, one at a time, on the shared carousel (assets/pmd-carousel.*).
-  Never autoplays. Every article is named on screen: a row of photos and titles
-  from 900px, a "Next article" button on phones.
+  Never autoplays. Other articles are named on screen. From 900px that depends
+  on the Navigation setting: a row of tabs under the article, or "Previous
+  article" and "Next article" buttons above it. Below 900px it is always the
+  arrows above and a "Next article" button below.
   With one article it is a plain feature: no controls, no script.
   On a blog it shows on the first page only, not on page 2 or topic pages.
   The card is snippets/pmd-article-card.liquid (layout: 'lead'); the arrows are
@@ -60,7 +62,7 @@
   >
     <div class="page-width">
       <pmd-carousel
-        class="pmd-carousel featured-articles{% unless near_top %} {% render 'pmd-reveal', index: section.index %}{% endunless %}"
+        class="pmd-carousel featured-articles{% if section.settings.navigation == 'buttons' %} featured-articles--buttons{% endif %}{% unless near_top %} {% render 'pmd-reveal', index: section.index %}{% endunless %}"
         data-transition="{{ section.settings.transition }}"
         data-nudge="featured-articles"
         {% if is_carousel %}
@@ -71,6 +73,55 @@
           data-counter="{{ 'sections.hero_slider.counter' | t: index: '[index]', count: count }}"
         {% endif %}
       >
+        {%- comment -%}
+          Photo and title of every article, for the buttons: the script shows
+          only the one that comes next, or the one before
+        {%- endcomment -%}
+        {%- if is_carousel -%}
+          {%- liquid
+            assign next_label = 'sections.featured_articles.next' | t
+            assign previous_label = 'sections.featured_articles.previous' | t
+            assign next_items = ''
+            assign previous_items = ''
+            assign position = 0
+          -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign post = block.settings.article
+              if post == blank and request.design_mode == false
+                continue
+              endif
+              assign position = position | plus: 1
+            -%}
+            {%- capture item -%}
+              <span
+                class="featured-articles__step-item"
+                data-next-up="{{ position | minus: 1 }}"
+                {% if position != 2 %}
+                  hidden
+                {% endif %}
+              >
+                {% render 'pmd-article-thumb', article: post, label: next_label %}
+              </span>
+            {%- endcapture -%}
+            {%- assign next_items = next_items | append: item -%}
+            {%- if section.settings.navigation == 'buttons' -%}
+              {%- capture item -%}
+                <span
+                  class="featured-articles__step-item"
+                  data-prev-up="{{ position | minus: 1 }}"
+                  {% if position != count %}
+                    hidden
+                  {% endif %}
+                >
+                  {% render 'pmd-article-thumb', article: post, label: previous_label %}
+                </span>
+              {%- endcapture -%}
+              {%- assign previous_items = previous_items | append: item -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
         {%- if section.settings.heading != blank or is_carousel -%}
           <div class="pmd-section-head">
             {%- if section.settings.heading != blank -%}
@@ -100,6 +151,26 @@
                   <span class="svg-wrapper" aria-hidden="true">{{- 'icon-chevron.svg' | inline_asset_content -}}</span>
                 </button>
               </div>
+
+              {%- if section.settings.navigation == 'buttons' -%}
+                <div class="featured-articles__steps{% if count == 2 %} featured-articles__steps--one{% endif %}">
+                  {%- comment -%} With two articles both buttons would name the same one {%- endcomment -%}
+                  {%- if count > 2 -%}
+                    <button
+                      type="button"
+                      class="featured-articles__step featured-articles__step--previous"
+                      data-step="-1"
+                    >
+                      <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
+                      <span class="featured-articles__step-items">{{ previous_items }}</span>
+                    </button>
+                  {%- endif -%}
+                  <button type="button" class="featured-articles__step" data-step="1">
+                    <span class="featured-articles__step-items">{{ next_items }}</span>
+                    <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
+                  </button>
+                </div>
+              {%- endif -%}
             {%- endif -%}
           </div>
         {%- endif -%}
@@ -154,34 +225,8 @@
         </div>
 
         {%- if is_carousel -%}
-          {%- comment -%}
-            The same photo and title twice: in the row of tabs, and in the
-            "Next article" button, which shows only the one that comes next
-          {%- endcomment -%}
-          <div class="featured-articles__tabs">
-            {%- assign position = 0 -%}
-            {%- for block in section.blocks -%}
-              {%- liquid
-                assign post = block.settings.article
-                if post == blank and request.design_mode == false
-                  continue
-                endif
-                assign position = position | plus: 1
-              -%}
-              <button
-                type="button"
-                class="featured-articles__tab"
-                aria-controls="FeaturedArticle-{{ section.id }}-{{ position }}"
-                aria-current="{% if position == 1 %}true{% else %}false{% endif %}"
-                data-slide-to="{{ position | minus: 1 }}"
-              >
-                {% render 'pmd-article-thumb', article: post %}
-              </button>
-            {%- endfor -%}
-          </div>
-
-          <button type="button" class="featured-articles__next" data-step="1">
-            <span class="featured-articles__next-items">
+          {%- if section.settings.navigation != 'buttons' -%}
+            <div class="featured-articles__tabs">
               {%- assign position = 0 -%}
               {%- for block in section.blocks -%}
                 {%- liquid
@@ -190,19 +235,23 @@
                     continue
                   endif
                   assign position = position | plus: 1
-                  assign next_label = 'sections.featured_articles.next' | t
                 -%}
-                <span
-                  class="featured-articles__next-item"
-                  data-next-up="{{ position | minus: 1 }}"
-                  {% if position != 2 %}
-                    hidden
-                  {% endif %}
+                <button
+                  type="button"
+                  class="featured-articles__tab"
+                  aria-controls="FeaturedArticle-{{ section.id }}-{{ position }}"
+                  aria-current="{% if position == 1 %}true{% else %}false{% endif %}"
+                  data-slide-to="{{ position | minus: 1 }}"
                 >
-                  {% render 'pmd-article-thumb', article: post, label: next_label %}
-                </span>
+                  {% render 'pmd-article-thumb', article: post %}
+                </button>
               {%- endfor -%}
-            </span>
+            </div>
+          {%- endif -%}
+
+          {%- comment -%} Below 900px, whatever the Navigation setting {%- endcomment -%}
+          <button type="button" class="featured-articles__step featured-articles__next" data-step="1">
+            <span class="featured-articles__step-items">{{ next_items }}</span>
             <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
           </button>
 
@@ -238,6 +287,17 @@
         { "value": "fade", "label": "t:sections.section-hero-slider.settings.transition.options__fade.label" }
       ],
       "default": "slide"
+    },
+    {
+      "type": "select",
+      "id": "navigation",
+      "label": "t:sections.section-featured-articles.settings.navigation.label",
+      "info": "t:sections.section-featured-articles.settings.navigation.info",
+      "options": [
+        { "value": "tabs", "label": "t:sections.section-featured-articles.settings.navigation.options__tabs.label" },
+        { "value": "buttons", "label": "t:sections.section-featured-articles.settings.navigation.options__buttons.label" }
+      ],
+      "default": "tabs"
     },
     {
       "type": "select",
