@@ -2359,38 +2359,9 @@
     "main-blog": {
       "name": "Blog posts",
       "settings": {
-        "show_image": {
-          "label": "Featured image"
-        },
-        "show_date": {
-          "label": "Date"
-        },
-        "show_author": {
-          "label": "Author"
-        },
-        "layout": {
-          "label": "Layout",
-          "options__1": {
-            "label": "Grid"
-          },
-          "options__2": {
-            "label": "Collage"
-          }
-        },
-        "image_height": {
-          "label": "Image height",
-          "options__1": {
-            "label": "Adapt to image"
-          },
-          "options__2": {
-            "label": "Small"
-          },
-          "options__3": {
-            "label": "Medium"
-          },
-          "options__4": {
-            "label": "Large"
-          }
+        "posts_per_page": {
+          "label": "Articles per page",
+          "info": "Steps of three, so every row is full on large screens."
         }
       }
     },

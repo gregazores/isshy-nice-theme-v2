@@ -44,6 +44,9 @@
       "shop": "Shop"
     },
     "pagination": {
+      "status": "Page {{ number }} of {{ count }}",
+      "next_short": "Next",
+      "previous_short": "Previous",
       "label": "Pagination",
       "page": "Page {{ number }}",
       "next": "Next page",
@@ -102,6 +105,9 @@
     "complementary_products": "Complementary products"
   },
   "blogs": {
+    "blog": {
+      "empty": "There are no articles here yet."
+    },
     "article": {
       "blog": "Blog",
       "read_more_title": "Read more: {{ title }}",

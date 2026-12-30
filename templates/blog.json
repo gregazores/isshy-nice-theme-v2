@@ -22,11 +22,37 @@
     "featured_articles": {
       "type": "section-featured-articles",
       "blocks": {
-        "article_1": { "type": "article", "settings": {} },
-        "article_2": { "type": "article", "settings": {} },
-        "article_3": { "type": "article", "settings": {} }
+        "article_1": {
+          "type": "article",
+          "settings": {
+            "article": ""
+          }
+        },
+        "article_2": {
+          "type": "article",
+          "settings": {
+            "article": ""
+          }
+        },
+        "article_3": {
+          "type": "article",
+          "settings": {
+            "article": ""
+          }
+        },
+        "article_ihL866": {
+          "type": "article",
+          "settings": {
+            "article": ""
+          }
+        }
       },
-      "block_order": ["article_1", "article_2", "article_3"],
+      "block_order": [
+        "article_1",
+        "article_2",
+        "article_3",
+        "article_ihL866"
+      ],
       "settings": {
         "heading": "Featured articles",
         "transition": "slide",
@@ -42,13 +68,7 @@
     "main": {
       "type": "main-blog",
       "settings": {
-        "layout": "collage",
-        "show_image": true,
-        "image_height": "medium",
-        "show_date": true,
-        "show_author": false,
-        "padding_top": 36,
-        "padding_bottom": 36
+        "show_date": true
       }
     }
   },

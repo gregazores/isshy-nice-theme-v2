@@ -1,158 +1,158 @@
-{{ 'component-article-card.css' | asset_url | stylesheet_tag }}
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Blog page: the grid of articles with page numbers (mockup blog.html,
+  "main-blog"). Three across from 900px, two from 600px, one on phones.
+  Cards are snippets/pmd-article-card.liquid. The page title is in "Page header".
+{%- endcomment -%}
+
+{{ 'pmd-article-card.css' | asset_url | stylesheet_tag }}
 {{ 'section-main-blog.css' | asset_url | stylesheet_tag }}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+{%- liquid
+  # Page 2 and topic pages have no "Featured articles", so the grid is at the
+  # top of the page there and its first photo loads first
+  assign near_top = false
+  if current_page > 1 or current_tags.size > 0
+    assign near_top = true
+  endif
+-%}
 
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
-
-{%- paginate blog.articles by 6 -%}
-  <div class="main-blog page-width section-{{ section.id }}-padding card-shadow-{{ section.settings.card_shadow }}">
-    <div class="blog-articles {% if section.settings.layout == 'collage' %}blog-articles--collage{% endif %}">
-      {%- for article in blog.articles -%}
-        <div
-          class="blog-articles__article article{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-          {% if settings.animations_reveal_on_scroll %}
-            data-cascade
-            style="--animation-order: {{ forloop.index }};"
-          {% endif %}
-        >
-          {%- render 'article-card',
-            article: article,
-            media_height: section.settings.image_height,
-            media_aspect_ratio: article.image.aspect_ratio,
-            show_image: section.settings.show_image,
-            show_date: section.settings.show_date,
-            show_author: section.settings.show_author,
-            show_excerpt: true
-          -%}
+{%- paginate blog.articles by section.settings.posts_per_page -%}
+  <section
+    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    {% if section.settings.heading != blank %}
+      aria-labelledby="BlogGridTitle-{{ section.id }}"
+    {% else %}
+      aria-label="{{ 'sections.article_row.label' | t }}"
+    {% endif %}
+  >
+    <div class="page-width">
+      {%- if section.settings.heading != blank -%}
+        <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
+          <h2 class="pmd-section-title" id="BlogGridTitle-{{ section.id }}">
+            {{- section.settings.heading | escape -}}
+          </h2>
         </div>
-      {%- endfor -%}
-    </div>
+      {%- endif -%}
 
-    {%- if paginate.pages > 1 -%}
-      {%- render 'pagination', paginate: paginate -%}
-    {%- endif -%}
-  </div>
+      {%- if blog.articles.size > 0 -%}
+        <ul class="blog-grid {% render 'pmd-reveal', index: section.index, part: 'children' %}" role="list">
+          {%- for article in blog.articles -%}
+            {%- liquid
+              assign order = forloop.index0 | modulo: 3
+              assign loading = 'lazy'
+              if forloop.first and near_top
+                assign loading = 'eager'
+              endif
+            -%}
+            <li
+              class="{% render 'pmd-reveal', index: section.index, part: 'child' %}"
+              style="--order: {{ order }}"
+            >
+              {% render 'pmd-article-card',
+                article: article,
+                loading: loading,
+                show_date: section.settings.show_date,
+                show_topic: section.settings.show_topic,
+                show_reading_time: section.settings.show_reading_time,
+                show_excerpt: section.settings.show_excerpt
+              %}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <p class="blog-grid__empty">{{ 'blogs.blog.empty' | t }}</p>
+      {%- endif -%}
+
+      {%- if paginate.pages > 1 -%}
+        {%- render 'pagination', paginate: paginate -%}
+      {%- endif -%}
+    </div>
+  </section>
 {%- endpaginate -%}
 
 {% schema %}
 {
   "name": "t:sections.main-blog.name",
-  "tag": "section",
-  "class": "section",
+  "class": "section-main-blog",
   "settings": [
     {
-      "type": "select",
-      "id": "layout",
-      "options": [
-        {
-          "value": "grid",
-          "label": "t:sections.main-blog.settings.layout.options__1.label"
-        },
-        {
-          "value": "collage",
-          "label": "t:sections.main-blog.settings.layout.options__2.label"
-        }
-      ],
-      "default": "collage",
-      "label": "t:sections.main-blog.settings.layout.label"
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.section-article-row.settings.heading.label",
+      "default": "t:sections.section-article-row.settings.heading.default"
     },
     {
-      "type": "checkbox",
-      "id": "show_image",
-      "default": true,
-      "label": "t:sections.main-blog.settings.show_image.label"
+      "type": "range",
+      "id": "posts_per_page",
+      "min": 6,
+      "max": 24,
+      "step": 3,
+      "default": 9,
+      "label": "t:sections.main-blog.settings.posts_per_page.label",
+      "info": "t:sections.main-blog.settings.posts_per_page.info"
     },
     {
       "type": "select",
-      "id": "image_height",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
       "options": [
-        {
-          "value": "adapt",
-          "label": "t:sections.main-blog.settings.image_height.options__1.label"
-        },
-        {
-          "value": "small",
-          "label": "t:sections.main-blog.settings.image_height.options__2.label"
-        },
-        {
-          "value": "medium",
-          "label": "t:sections.main-blog.settings.image_height.options__3.label"
-        },
-        {
-          "value": "large",
-          "label": "t:sections.main-blog.settings.image_height.options__4.label"
-        }
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
       ],
-      "default": "medium",
-      "label": "t:sections.main-blog.settings.image_height.label"
+      "default": "scheme-1"
     },
     {
       "type": "checkbox",
       "id": "show_date",
-      "default": true,
-      "label": "t:sections.main-blog.settings.show_date.label"
+      "label": "t:sections.section-article-row.settings.show_date.label",
+      "default": true
     },
     {
       "type": "checkbox",
-      "id": "show_author",
-      "default": false,
-      "label": "t:sections.main-blog.settings.show_author.label"
+      "id": "show_topic",
+      "label": "t:sections.section-article-row.settings.show_topic.label",
+      "info": "t:sections.section-article-row.settings.show_topic.info",
+      "default": true
     },
     {
-      "type": "select",
-      "id": "card_shadow",
-      "options": [
-        {
-          "value": "theme",
-          "label": "t:sections.all.card_shadow.options__1.label"
-        },
-        {
-          "value": "show",
-          "label": "t:sections.all.card_shadow.options__2.label"
-        },
-        {
-          "value": "hide",
-          "label": "t:sections.all.card_shadow.options__3.label"
-        }
-      ],
-      "default": "theme",
-      "label": "t:sections.all.card_shadow.label"
+      "type": "checkbox",
+      "id": "show_reading_time",
+      "label": "t:sections.section-article-row.settings.show_reading_time.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "t:sections.section-article-row.settings.show_excerpt.label",
+      "default": true
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:sections.all.section_space.header"
     },
     {
-      "type": "range",
-      "id": "padding_top",
-      "min": 0,
-      "max": 100,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "type": "select",
+      "id": "space_above",
+      "label": "t:sections.all.section_space.above.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
     },
     {
-      "type": "range",
-      "id": "padding_bottom",
-      "min": 0,
-      "max": 100,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "type": "select",
+      "id": "space_below",
+      "label": "t:sections.all.section_space.below.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
     }
   ]
 }
