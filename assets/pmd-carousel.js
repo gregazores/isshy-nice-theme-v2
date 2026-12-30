@@ -20,6 +20,8 @@
      </pmd-carousel>
    data-transition: fade (default) or slide. data-loop: true (default) or
    false. Texts come from the locale files through the data attributes.
+   data-nudge="hero" (optional, Slide mode, touch screens): a one-time hint
+   that there is more, once per visit for each name.
 
    Need more? Extend it:
      class MySlider extends window.PmdCarousel {
@@ -51,6 +53,7 @@ if (!customElements.get('pmd-carousel')) {
       );
       this.pointer = null;
       this.busy = false; // a Slide change is still moving
+      this.interacted = false; // the shopper has used the controls: no nudge
       this.controller = new AbortController();
       this.signal = this.controller.signal;
       const { signal } = this;
@@ -89,10 +92,13 @@ if (!customElements.get('pmd-carousel')) {
         },
         { signal }
       );
+
+      this.scheduleNudge();
     }
 
     disconnectedCallback() {
       this.controller?.abort();
+      this.cancelNudge();
       clearTimeout(this.leaveTimer);
       clearTimeout(this.peekTimer);
     }
@@ -111,13 +117,21 @@ if (!customElements.get('pmd-carousel')) {
     onChange() {}
     onInteract() {}
 
+    // Every control, key and swipe comes through here, so the nudge stops
+    // even when a component has its own onInteract
+    interact() {
+      this.interacted = true;
+      this.cancelNudge();
+      this.onInteract();
+    }
+
     // ---------- Controls ----------
 
     onClick(event) {
       const tab = event.target.closest('[data-slide-to]');
       const step = event.target.closest('[data-step]');
       if (!tab && !step) return;
-      this.onInteract();
+      this.interact();
       if (tab) this.show(Number(tab.dataset.slideTo));
       else this.move(Number(step.dataset.step));
     }
@@ -130,7 +144,7 @@ if (!customElements.get('pmd-carousel')) {
       if (!control || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
 
       event.preventDefault();
-      this.onInteract();
+      this.interact();
       if (event.key === 'ArrowRight') this.move(1);
       else if (event.key === 'ArrowLeft') this.move(-1);
       else if (event.key === 'Home') this.show(0, { direction: 'prev' });
@@ -166,7 +180,7 @@ if (!customElements.get('pmd-carousel')) {
         const canDrag = this.slideMode && p.type !== 'mouse' && !this.busy;
         if (!canDrag || Math.abs(dx) < PmdCarousel.DRAG_SLOP || Math.abs(dx) < Math.abs(dy)) return;
         p.dragging = true;
-        this.onInteract();
+        this.interact();
         clearTimeout(this.peekTimer);
         this.classList.add('is-dragging');
         try {
@@ -205,7 +219,7 @@ if (!customElements.get('pmd-carousel')) {
 
       // Mostly sideways and far enough, or it was a tap or a scroll
       if (Math.abs(dx) < PmdCarousel.SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return;
-      this.onInteract();
+      this.interact();
       this.move(by);
     }
 
@@ -246,6 +260,52 @@ if (!customElements.get('pmd-carousel')) {
       this.slides.forEach((slide) => slide.classList.remove('is-peek-next', 'is-peek-prev'));
     }
 
+    // ---------- The one-time nudge (data-nudge, Slide mode, touch screens) ----------
+
+    get nudgeKey() {
+      return `pmd-${this.dataset.nudge}-nudged`; // sessionStorage: once per visit
+    }
+
+    scheduleNudge() {
+      if (!this.dataset.nudge || !this.slideMode || window.Shopify?.designMode) return;
+      if (!window.matchMedia('(pointer: coarse)').matches) return;
+      try {
+        if (sessionStorage.getItem(this.nudgeKey)) return;
+      } catch (error) {}
+
+      // Once the slider is half on screen, wait for its photo to settle
+      this.nudgeObserver = new IntersectionObserver(
+        (entries) => {
+          if (!entries[0].isIntersecting) return;
+          this.nudgeObserver.disconnect();
+          this.nudgeTimer = setTimeout(() => this.nudge(), this.duration('--duration-hero'));
+        },
+        { threshold: 0.5 }
+      );
+      this.nudgeObserver.observe(this);
+    }
+
+    nudge() {
+      if (this.interacted || this.busy || pmdPrefersReducedMotion()) return;
+      try {
+        sessionStorage.setItem(this.nudgeKey, '1');
+      } catch (error) {}
+      this.setPeek('next');
+      this.classList.add('is-nudging');
+      this.nudgeTimer = setTimeout(() => this.endNudge(), this.duration('--duration-slow'));
+    }
+
+    endNudge() {
+      this.classList.remove('is-nudging');
+      this.clearPeek();
+    }
+
+    cancelNudge() {
+      clearTimeout(this.nudgeTimer);
+      this.nudgeObserver?.disconnect();
+      if (this.classList.contains('is-nudging')) this.endNudge();
+    }
+
     // ---------- Changing slide ----------
 
     // One step forwards (1) or backwards (-1). With Loop off, the ends stop it
@@ -273,6 +333,7 @@ if (!customElements.get('pmd-carousel')) {
       // Read before the old slide goes inert, which can drop its focus
       const hadFocus = this.slides[previous].contains(document.activeElement);
 
+      this.cancelNudge();
       this.clearPeek();
       this.slides.forEach((slide, i) => {
         slide.classList.toggle('is-active', i === next);

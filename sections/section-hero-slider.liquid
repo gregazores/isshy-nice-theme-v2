@@ -73,6 +73,7 @@
   class="hero hero--{{ section.settings.height | default: 'standard' }} pmd-carousel color-{{ section.settings.color_scheme }}{% if waits_for_scroll %} scroll-trigger scroll-trigger--offscreen{% endif %}"
   data-transition="{{ section.settings.transition }}"
   data-loop="{{ section.settings.loop }}"
+  data-nudge="hero"
   {% if is_carousel %}
     role="region"
     aria-roledescription="{{ 'sections.hero_slider.carousel' | t }}"

@@ -9,6 +9,16 @@
  */
 {
   "sections": {
+    "page_header": {
+      "type": "section-page-header",
+      "settings": {
+        "heading": "The #BrilliantConfidence Report",
+        "text": "<p>Skin tips, at-home spa treatments and real stories from PMD Beauty.</p>",
+        "heading_level": "h1",
+        "show_breadcrumb": true,
+        "color_scheme": "scheme-3"
+      }
+    },
     "main": {
       "type": "main-blog",
       "settings": {
@@ -23,6 +33,7 @@
     }
   },
   "order": [
+    "page_header",
     "main"
   ]
 }

@@ -37,12 +37,6 @@ hero-slider {
   display: grid; /* photo and copy share one cell */
 }
 
-/* The one-time hint on touch screens: 21px left and back, showing the edge
-   of the next slide. The script never adds it under reduced motion. */
-.hero.is-nudging .pmd-carousel__slides {
-  animation: hero-nudge var(--duration-slow) var(--ease-out);
-}
-
 /* ---------- Photo ---------- */
 .hero__media {
   position: relative;
@@ -424,11 +418,5 @@ hero-slider:not(:defined) .hero__nav {
   from {
     opacity: 0;
     transform: translateY(var(--reveal-distance));
-  }
-}
-
-@keyframes hero-nudge {
-  50% {
-    transform: translateX(calc(var(--space-3) * -1));
   }
 }
