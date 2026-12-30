@@ -1,0 +1,31 @@
+{% doc %}
+  Renders an article's small photo and title, for a button that leads to it.
+  Not a link itself. Styles: assets/section-featured-articles.css.
+
+  @param {article} [article] - The article. Blank renders a placeholder for the theme editor.
+  @param {string} [label] - Small text above the title, such as "Next article".
+
+  @example
+  {% render 'pmd-article-thumb', article: article %}
+{% enddoc %}
+{%- liquid
+  assign title = article.title
+  if article == blank
+    assign title = 'sections.featured_blog.onboarding_title' | t
+  endif
+-%}
+{%- if article.image -%}
+  {{
+    article.image
+    | image_url: width: 165, height: 165, crop: 'center'
+    | image_tag: class: 'article-thumb__image', widths: '55, 110, 165', sizes: '55px', alt: '', loading: 'lazy'
+  }}
+{%- elsif article == blank -%}
+  {{ 'blog-apparel-1' | placeholder_svg_tag: 'article-thumb__image placeholder-svg' }}
+{%- endif -%}
+<span class="article-thumb__text">
+  {%- if label != blank -%}
+    <span class="article-thumb__label">{{ label | escape }}</span>
+  {%- endif -%}
+  <span class="article-thumb__title">{{ title | escape }}</span>
+</span>

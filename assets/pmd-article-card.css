@@ -110,6 +110,42 @@
   transform: translateX(var(--nudge));
 }
 
+/* ---------- layout: 'lead': one large card (mockup ".featured-post") ---------- */
+.pmd-article-card--lead {
+  gap: var(--space-3);
+}
+
+.pmd-article-card--lead .pmd-article-card__media {
+  border-radius: var(--radius-l);
+}
+
+.pmd-article-card--lead .pmd-article-card__text {
+  gap: var(--space-2);
+}
+
+.pmd-article-card--lead .pmd-article-card__title {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+.pmd-article-card--lead .pmd-article-card__excerpt {
+  -webkit-line-clamp: 3;
+}
+
+@media (min-width: 900px) {
+  .pmd-article-card--lead {
+    grid-template-columns: minmax(0, var(--split-major)) minmax(0, var(--split-minor));
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  /* No photo: the text takes the whole width */
+  .pmd-article-card--lead .pmd-article-card__text:only-child {
+    grid-column: 1 / -1;
+    max-width: var(--reading);
+  }
+}
+
 /* Only where a real pointer exists, so a tapped card doesn't stay zoomed */
 @media (hover: hover) {
   .pmd-article-card:hover .pmd-article-card__image {

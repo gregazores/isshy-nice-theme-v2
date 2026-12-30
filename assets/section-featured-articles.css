@@ -1,0 +1,136 @@
+/* ==========================================================================
+   PMD Beauty: featured articles. Sliding, fading and the nudge are in
+   pmd-carousel.css, the large card in pmd-article-card.css, the arrows in
+   pmd-card-slider.css. Here: the row of tabs and the "Next article" button.
+   Loaded by sections/section-featured-articles.liquid.
+   ========================================================================== */
+
+/* 8px of room on both sides, so the edge that hides waiting slides doesn't
+   cut off a focus ring */
+.featured-articles {
+  margin-inline: calc(var(--space-1) * -1);
+  padding-inline: var(--space-1);
+}
+
+.pmd-section-head + .featured-articles__slides {
+  margin-top: var(--space-4);
+}
+
+/* ---------- Small photo and title: snippets/pmd-article-thumb.liquid ---------- */
+.article-thumb__image {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-s);
+  object-fit: cover;
+  background: var(--color-placeholder);
+}
+
+.article-thumb__text {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.article-thumb__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ---------- "Next article", below 900px ---------- */
+.featured-articles__tabs {
+  display: none;
+}
+
+.featured-articles__next {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-3);
+  padding: var(--space-2);
+  border: var(--border-field);
+  border-radius: var(--radius-m);
+  background: var(--color-field);
+  color: var(--color-field-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* All titles share one cell, so the button is as tall as the longest and the
+   page never jumps. Hidden ones are out of reach of screen readers too */
+.featured-articles__next-items {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.featured-articles__next-item {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.featured-articles__next-item[hidden] {
+  visibility: hidden;
+}
+
+.featured-articles__next > .svg-wrapper {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+/* ---------- One tab per article, from 900px ---------- */
+@media (min-width: 900px) {
+  .featured-articles__next {
+    display: none;
+  }
+
+  .featured-articles__tabs {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  /* Thin grey line on top; 4px in the text colour on the current one, drawn
+     inside the box so the title never moves */
+  .featured-articles__tab {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: var(--target-min);
+    padding: var(--space-2) 0 0;
+    border: 0;
+    border-top: var(--border-control);
+    background: none;
+    color: rgb(var(--color-text-secondary));
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .featured-articles__tab[aria-current='true'] {
+    border-top-color: rgb(var(--color-foreground));
+    box-shadow: inset 0 calc(var(--space-1) / 2) 0 rgb(var(--color-foreground));
+    color: rgb(var(--color-foreground));
+  }
+}
+
+@media (hover: hover) {
+  :is(.featured-articles__tab, .featured-articles__next):hover .article-thumb__title {
+    text-decoration: underline;
+  }
+}

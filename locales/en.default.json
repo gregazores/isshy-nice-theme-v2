@@ -338,6 +338,12 @@
       "previous": "Previous products",
       "next": "Next products"
     },
+    "featured_articles": {
+      "label": "Featured articles",
+      "previous": "Previous article",
+      "next": "Next article",
+      "status": "Article {{ index }} of {{ count }}"
+    },
     "article_row": {
       "label": "Articles",
       "previous": "Previous articles",

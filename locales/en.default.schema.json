@@ -800,6 +800,29 @@
         "show_breadcrumb": { "label": "Show breadcrumb" }
       }
     },
+    "section-featured-articles": {
+      "name": "Featured articles",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "Featured articles"
+        },
+        "transition": {
+          "info": "Only with two or more articles. Slide also lets visitors drag on touch screens. Articles never change on their own."
+        }
+      },
+      "blocks": {
+        "article": {
+          "name": "Article",
+          "settings": {
+            "article": {
+              "label": "Article",
+              "info": "Put the most important article first: many visitors don't go further. On a blog this section shows on the first page only."
+            }
+          }
+        }
+      }
+    },
     "section-article-row": {
       "name": "Article row",
       "settings": {
