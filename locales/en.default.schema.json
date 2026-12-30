@@ -882,6 +882,41 @@
         "name": "Article row"
       }
     },
+    "section-device-row": {
+      "name": "Device row",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "info": "Leave empty to show the row alone, as on collection pages.",
+          "default": "Shop the devices we write about"
+        }
+      },
+      "blocks": {
+        "collection": {
+          "name": "Collection",
+          "settings": {
+            "collection": {
+              "label": "Collection"
+            },
+            "image": {
+              "label": "Image",
+              "info": "Square, at least 300 px wide. Leave empty to use the collection's own image, or its first product's photo."
+            },
+            "image_alt": {
+              "label": "Image alt text",
+              "info": "Leave empty in most cases: the name below the photo is already read out."
+            },
+            "title": {
+              "label": "Name",
+              "info": "Leave empty to use the collection's name."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Device row"
+      }
+    },
     "section-collection-tiles": {
       "name": "Collection tiles",
       "settings": {

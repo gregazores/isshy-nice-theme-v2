@@ -1,0 +1,207 @@
+{%- comment -%}
+  Device row (mockup blog.html and collection.html, "section-device-row"):
+  round photos that link to collections, such as "Shop the devices we write
+  about" on the blog. One block per collection, up to 8. On a collection's own
+  page its link is marked as the current one.
+  The row is the shared .pmd-chips (assets/pmd-chips.css), so no script.
+{%- endcomment -%}
+
+{%- capture links -%}
+  {%- assign shown = 0 -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      # Blocks without a collection show in the theme editor only
+      assign linked = block.settings.collection
+      if linked == blank and request.design_mode == false
+        continue
+      endif
+      assign title = block.settings.title | default: linked.title
+      if title == blank
+        assign title = 'onboarding.collection_title' | t
+      endif
+      assign is_current = false
+      if linked != blank and collection.handle == linked.handle
+        assign is_current = true
+      endif
+
+      # A wide photo is cropped at the sides, so ask for a wider file
+      assign image = block.settings.image | default: linked.featured_image
+      assign zoom = 1.0
+      if image and image.aspect_ratio > 1
+        assign zoom = image.aspect_ratio | round: 2
+      endif
+      assign image_sizes = 'calc(89px * ' | append: zoom | append: ')'
+      assign focal_point = image.presentation.focal_point | default: 'center'
+      assign placeholder_index = forloop.index0 | modulo: 4 | plus: 1
+      assign placeholder_image = 'collection-apparel-' | append: placeholder_index
+    -%}
+    <li style="--order: {{ shown }}" {{ block.shopify_attributes }}>
+      <a
+        class="device-link"
+        {% if linked != blank %}
+          href="{{ linked.url }}"
+        {% else %}
+          role="link" aria-disabled="true"
+        {% endif %}
+        {% if is_current %}
+          aria-current="true"
+        {% endif %}
+      >
+        <span class="device-link__media" style="--focal-point: {{ focal_point }};">
+          {%- if image -%}
+            {{
+              image
+              | image_url: width: 600
+              | image_tag:
+                class: 'device-link__image',
+                widths: '90, 180, 270, 400, 600',
+                sizes: image_sizes,
+                alt: block.settings.image_alt,
+                loading: 'lazy'
+            }}
+          {%- else -%}
+            {{ placeholder_image | placeholder_svg_tag: 'device-link__image placeholder-svg' }}
+          {%- endif -%}
+        </span>
+        <span>{{ title | escape }}</span>
+      </a>
+    </li>
+    {%- assign shown = shown | plus: 1 -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign links = links | strip -%}
+
+{%- if links != blank -%}
+  {{ 'pmd-chips.css' | asset_url | stylesheet_tag }}
+  {{ 'section-device-row.css' | asset_url | stylesheet_tag }}
+
+  <nav
+    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    {% if section.settings.heading != blank %}
+      aria-labelledby="DeviceRowTitle-{{ section.id }}"
+    {% else %}
+      aria-label="{{ 'sections.device_row.label' | t }}"
+    {% endif %}
+  >
+    <div class="page-width">
+      {%- if section.settings.heading != blank -%}
+        <h2
+          class="device-row__title h4 {% render 'pmd-reveal', index: section.index %}"
+          id="DeviceRowTitle-{{ section.id }}"
+        >
+          {{- section.settings.heading | escape -}}
+        </h2>
+      {%- endif -%}
+      <ul
+        class="pmd-chips device-row__list {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+        role="list"
+      >
+        {{ links }}
+      </ul>
+    </div>
+  </nav>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.section-device-row.name",
+  "class": "section-device-row",
+  "max_blocks": 8,
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.section-device-row.settings.heading.label",
+      "info": "t:sections.section-device-row.settings.heading.info",
+      "default": "t:sections.section-device-row.settings.heading.default"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
+      "default": "scheme-3"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.section_space.header"
+    },
+    {
+      "type": "select",
+      "id": "space_above",
+      "label": "t:sections.all.section_space.above.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "small"
+    },
+    {
+      "type": "select",
+      "id": "space_below",
+      "label": "t:sections.all.section_space.below.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "small"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "t:sections.section-device-row.blocks.collection.name",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "t:sections.section-device-row.blocks.collection.settings.collection.label"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.section-device-row.blocks.collection.settings.image.label",
+          "info": "t:sections.section-device-row.blocks.collection.settings.image.info"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "t:sections.section-device-row.blocks.collection.settings.image_alt.label",
+          "info": "t:sections.section-device-row.blocks.collection.settings.image_alt.info"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.section-device-row.blocks.collection.settings.title.label",
+          "info": "t:sections.section-device-row.blocks.collection.settings.title.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.section-device-row.presets.name",
+      "blocks": [
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" }
+      ]
+    }
+  ]
+}
+{% endschema %}

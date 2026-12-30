@@ -360,6 +360,9 @@
       "read": "Read article",
       "reading_time": "{{ minutes }} min read"
     },
+    "device_row": {
+      "label": "Shop by device"
+    },
     "collection_tiles": {
       "label": "Collections",
       "previous": "Previous collections",

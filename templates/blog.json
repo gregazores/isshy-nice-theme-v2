@@ -118,11 +118,58 @@
         "space_above": "standard",
         "space_below": "standard"
       }
+    },
+    "device_row": {
+      "type": "section-device-row",
+      "blocks": {
+        "device_1": {
+          "type": "collection",
+          "settings": {
+            "collection": ""
+          }
+        },
+        "device_2": {
+          "type": "collection",
+          "settings": {
+            "collection": ""
+          }
+        },
+        "device_3": {
+          "type": "collection",
+          "settings": {
+            "collection": ""
+          }
+        },
+        "device_4": {
+          "type": "collection",
+          "settings": {
+            "collection": ""
+          }
+        },
+        "device_5": {
+          "type": "collection",
+          "settings": {
+            "collection": ""
+          }
+        }
+      },
+      "block_order": [
+        "device_1",
+        "device_2",
+        "device_3",
+        "device_4",
+        "device_5"
+      ],
+      "settings": {
+        "heading": "Shop the devices we write about",
+        "color_scheme": "scheme-3"
+      }
     }
   },
   "order": [
     "page_header",
     "featured_articles",
-    "main"
+    "main",
+    "device_row"
   ]
 }
