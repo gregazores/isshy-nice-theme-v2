@@ -113,6 +113,23 @@
   }
 }
 
+/* "Thumbnail carousel" layout: from 900px the photo leaves room for the header,
+   breadcrumb and thumbnails, so the thumbnails show without scrolling */
+@media screen and (min-width: 900px) {
+  .pmd-product.product--thumbnail_slider media-gallery:has(.thumbnail-slider) .constrain-height {
+    --viewport-offset: calc(var(--space-7) * 2 + var(--space-2));
+    --constrained-min-height: calc(var(--space-7) * 2);
+  }
+
+  .pmd-product.product--thumbnail_slider .product__media-list {
+    margin-bottom: var(--space-1);
+  }
+
+  .pmd-product.product--thumbnail_slider .thumbnail-list.slider--tablet-up .thumbnail-list__item.slider__slide {
+    width: var(--space-6);
+  }
+}
+
 /* ---------- 4. Title, badges and price ---------- */
 /* "Text" block in the uppercase style above the title */
 .pmd-product .product__text.caption-with-letter-spacing {
