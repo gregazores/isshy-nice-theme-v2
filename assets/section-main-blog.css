@@ -1,8 +1,38 @@
 /* ==========================================================================
-   PMD Beauty: the blog page's grid of articles (mockup ".post-grid").
-   The cards are in pmd-article-card.css, the page numbers in
-   component-pagination.css. Loaded by sections/main-blog.liquid.
+   PMD Beauty: the blog page's topics, search and grid of articles (mockup
+   ".blog-tools", ".post-grid"). The cards are in pmd-article-card.css, the
+   topics in pmd-chips.css, the page numbers in component-pagination.css.
+   Loaded by sections/main-blog.liquid.
    ========================================================================== */
+
+/* Heading and topics on the left, search on the right from 900px */
+.blog-tools,
+.blog-tools__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+/* One button in the field, so room for one */
+.field > .blog-search__input.field__input {
+  padding-right: calc(var(--space-2) + var(--target-min));
+}
+
+@media (min-width: 900px) {
+  .blog-tools {
+    grid-template-columns: minmax(0, var(--split-major)) minmax(0, var(--split-minor));
+    align-items: end;
+    gap: var(--space-5);
+  }
+
+  .blog-tools__main:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .blog-search {
+    grid-column: 2;
+  }
+}
 
 .blog-grid {
   display: grid;
@@ -13,8 +43,8 @@
   list-style: none;
 }
 
-.pmd-section-head + .blog-grid,
-.pmd-section-head + .blog-grid__empty {
+.blog-tools + .blog-grid,
+.blog-tools + .blog-grid__empty {
   margin-top: var(--space-4);
 }
 

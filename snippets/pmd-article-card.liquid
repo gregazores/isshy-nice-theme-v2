@@ -18,7 +18,7 @@
 {% enddoc %}
 {%- liquid
   assign title = article.title
-  assign excerpt = article.excerpt_or_content | strip_html
+  assign excerpt = article.excerpt_or_content | strip_html | replace: '&nbsp;', ' ' | strip
   if article == blank
     assign title = 'sections.featured_blog.onboarding_title' | t
     assign excerpt = 'sections.featured_blog.onboarding_content' | t

@@ -1,7 +1,10 @@
 {%- comment -%}
-  Blog page: the grid of articles with page numbers (mockup blog.html,
-  "main-blog"). Three across from 900px, two from 600px, one on phones.
-  Cards are snippets/pmd-article-card.liquid. The page title is in "Page header".
+  Blog page: topics, article search and the grid of articles with page numbers
+  (mockup blog.html, "main-blog"). Three across from 900px, two from 600px, one
+  on phones. Cards are snippets/pmd-article-card.liquid. The page title is in
+  "Page header".
+  Topics are links to Shopify's own tag pages, and the search goes to the
+  search page, so neither needs a script.
 {%- endcomment -%}
 
 {{ 'pmd-article-card.css' | asset_url | stylesheet_tag }}
@@ -14,23 +17,126 @@
   if current_page > 1 or current_tags.size > 0
     assign near_top = true
   endif
+
+  # On a topic page the topic is the heading
+  assign heading = section.settings.heading
+  assign current_topic = ''
+  if current_tags.size > 0
+    assign heading = current_tags.first
+    assign current_topic = current_tags.first | handleize
+  endif
+
+  # Every tag in use, as "|skincare-tips|beauty-technology|"
+  assign used_topics = '|'
+  for tag in blog.all_tags
+    assign handle = tag | handleize
+    assign used_topics = used_topics | append: handle | append: '|'
+  endfor
+
+  assign show_search = false
+  if section.settings.show_search
+    if blog.articles_count > 0 or current_tags.size > 0 or request.design_mode
+      assign show_search = true
+    endif
+  endif
 -%}
+
+{%- comment -%}
+  A tag no article uses has no page (404), so shoppers don't see that topic.
+  The theme editor shows them all
+{%- endcomment -%}
+{%- capture topics -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign handle = block.settings.tag | handleize
+      assign key = '|' | append: handle | append: '|'
+      if handle == blank
+        continue
+      endif
+      unless used_topics contains key or request.design_mode
+        continue
+      endunless
+    -%}
+    <li {{ block.shopify_attributes }}>
+      <a
+        class="pmd-chip"
+        href="{{ blog.url }}/tagged/{{ handle }}"
+        {% if handle == current_topic %}
+          aria-current="true"
+        {% endif %}
+      >
+        {{- block.settings.tag | escape -}}
+      </a>
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign topics = topics | strip -%}
+{%- if topics != blank -%}
+  {{ 'pmd-chips.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
 
 {%- paginate blog.articles by section.settings.posts_per_page -%}
   <section
     class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
-    {% if section.settings.heading != blank %}
+    {% if heading != blank %}
       aria-labelledby="BlogGridTitle-{{ section.id }}"
     {% else %}
       aria-label="{{ 'sections.article_row.label' | t }}"
     {% endif %}
   >
     <div class="page-width">
-      {%- if section.settings.heading != blank -%}
-        <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
-          <h2 class="pmd-section-title" id="BlogGridTitle-{{ section.id }}">
-            {{- section.settings.heading | escape -}}
-          </h2>
+      {%- if heading != blank or topics != blank or show_search -%}
+        <div class="blog-tools {% render 'pmd-reveal', index: section.index %}">
+          {%- if heading != blank or topics != blank -%}
+            <div class="blog-tools__main">
+              {%- if heading != blank -%}
+                <h2 class="pmd-section-title" id="BlogGridTitle-{{ section.id }}">
+                  {{- heading | escape -}}
+                </h2>
+              {%- endif -%}
+              {%- if topics != blank -%}
+                <nav aria-label="{{ 'blogs.blog.topics' | t }}">
+                  <ul class="pmd-chips" role="list">
+                    <li>
+                      <a
+                        class="pmd-chip"
+                        href="{{ blog.url }}"
+                        {% if current_topic == blank %}
+                          aria-current="true"
+                        {% endif %}
+                      >
+                        {{- 'blogs.blog.all_topics' | t -}}
+                      </a>
+                    </li>
+                    {{ topics }}
+                  </ul>
+                </nav>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if show_search -%}
+            <form action="{{ routes.search_url }}" method="get" role="search" class="blog-search">
+              <div class="field">
+                <input
+                  class="field__input blog-search__input"
+                  id="BlogSearch-{{ section.id }}"
+                  type="search"
+                  name="q"
+                  placeholder="{{ 'blogs.blog.search' | t }}"
+                  required
+                >
+                <label class="field__label" for="BlogSearch-{{ section.id }}">
+                  {{- 'blogs.blog.search' | t -}}
+                </label>
+                <input type="hidden" name="type" value="article">
+                <input type="hidden" name="options[prefix]" value="last">
+                <button class="field__button" aria-label="{{ 'general.search.search' | t }}">
+                  <span class="svg-wrapper">{{- 'icon-search.svg' | inline_asset_content -}}</span>
+                </button>
+              </div>
+            </form>
+          {%- endif -%}
         </div>
       {%- endif -%}
 
@@ -90,6 +196,13 @@
       "default": 9,
       "label": "t:sections.main-blog.settings.posts_per_page.label",
       "info": "t:sections.main-blog.settings.posts_per_page.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "t:sections.main-blog.settings.show_search.label",
+      "info": "t:sections.main-blog.settings.show_search.info",
+      "default": true
     },
     {
       "type": "select",
@@ -153,6 +266,21 @@
         { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
       ],
       "default": "standard"
+    }
+  ],
+  "max_blocks": 10,
+  "blocks": [
+    {
+      "type": "topic",
+      "name": "t:sections.main-blog.blocks.topic.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "t:sections.main-blog.blocks.topic.settings.tag.label",
+          "info": "t:sections.main-blog.blocks.topic.settings.tag.info"
+        }
+      ]
     }
   ]
 }

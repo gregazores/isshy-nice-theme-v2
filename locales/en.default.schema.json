@@ -2362,6 +2362,21 @@
         "posts_per_page": {
           "label": "Articles per page",
           "info": "Steps of three, so every row is full on large screens."
+        },
+        "show_search": {
+          "label": "Show article search",
+          "info": "Searches the articles of every blog in the store and opens the search page."
+        }
+      },
+      "blocks": {
+        "topic": {
+          "name": "Topic",
+          "settings": {
+            "tag": {
+              "label": "Tag",
+              "info": "Type the tag as it is on your articles. The button shows to visitors once an article has it."
+            }
+          }
         }
       }
     },

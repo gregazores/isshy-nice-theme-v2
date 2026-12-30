@@ -25,25 +25,25 @@
         "article_1": {
           "type": "article",
           "settings": {
-            "article": ""
+            "article": "news/how-to-treat-dry-skin-around-your-eyes-in-winter"
           }
         },
         "article_2": {
           "type": "article",
           "settings": {
-            "article": ""
+            "article": "news/how-to-start-using-a-new-skincare-device-the-right-way"
           }
         },
         "article_3": {
           "type": "article",
           "settings": {
-            "article": ""
+            "article": "news/how-to-steam-your-face-at-home-for-softer-winter-skin"
           }
         },
         "article_ihL866": {
           "type": "article",
           "settings": {
-            "article": ""
+            "article": "news/how-to-add-a-vitamin-c-serum-to-your-morning-routine"
           }
         }
       },
@@ -56,6 +56,7 @@
       "settings": {
         "heading": "Featured articles",
         "transition": "slide",
+        "navigation": "buttons",
         "color_scheme": "scheme-1",
         "show_date": true,
         "show_topic": true,
@@ -67,8 +68,55 @@
     },
     "main": {
       "type": "main-blog",
+      "blocks": {
+        "topic_1": {
+          "type": "topic",
+          "settings": {
+            "tag": "#BrilliantConfidence movements"
+          }
+        },
+        "topic_2": {
+          "type": "topic",
+          "settings": {
+            "tag": "At-home spa treatments"
+          }
+        },
+        "topic_3": {
+          "type": "topic",
+          "settings": {
+            "tag": "Beauty technology"
+          }
+        },
+        "topic_4": {
+          "type": "topic",
+          "settings": {
+            "tag": "Customer stories"
+          }
+        },
+        "topic_5": {
+          "type": "topic",
+          "settings": {
+            "tag": "Skincare tips"
+          }
+        }
+      },
+      "block_order": [
+        "topic_1",
+        "topic_2",
+        "topic_3",
+        "topic_4",
+        "topic_5"
+      ],
       "settings": {
-        "show_date": true
+        "heading": "Latest beauty news and tips",
+        "posts_per_page": 9,
+        "color_scheme": "scheme-1",
+        "show_date": true,
+        "show_topic": true,
+        "show_reading_time": true,
+        "show_excerpt": true,
+        "space_above": "standard",
+        "space_below": "standard"
       }
     }
   },
