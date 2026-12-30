@@ -1,105 +1,61 @@
 {% doc %}
   Renders an icon-with-text block containing up to three items.
 
+  PMD: one loop instead of Dawn's three copies; an item without text is left out
+  (so is the whole list when all are empty, e.g. a product without benefits), and
+  a third layout, "panel", puts the vertical list on a grey card.
+
   @param {block} block - The section block whose settings provide the layout, headings, icons, and images.
 
   @example
   {% render 'icon-with-text', block: block %}
 {% enddoc %}
 {%- liquid
-  assign heading_1_empty = false
-  assign heading_2_empty = false
-  assign heading_3_empty = false
   assign text_only_all_items = true
+  assign has_items = false
 
-  if block.settings.heading_1 == empty
-    assign heading_1_empty = true
-  endif
-
-  if block.settings.heading_2 == empty
-    assign heading_2_empty = true
-  endif
-
-  if block.settings.heading_3 == empty
-    assign heading_3_empty = true
-  endif
-
-  if heading_1_empty == false and block.settings.icon_1 != 'none' or block.settings.image_1 != null
-    assign text_only_all_items = false
-  elsif heading_2_empty == false and block.settings.icon_2 != 'none' or block.settings.image_2 != null
-    assign text_only_all_items = false
-  elsif heading_3_empty == false and block.settings.icon_3 != 'none' or block.settings.image_3 != null
-    assign text_only_all_items = false
+  assign layout_class = 'icon-with-text--' | append: block.settings.layout
+  if block.settings.layout == 'panel'
+    assign layout_class = 'icon-with-text--vertical icon-with-text--panel color-scheme-2'
   endif
 -%}
-<ul
-  class="icon-with-text icon-with-text--{{ block.settings.layout }} list-unstyled{% if text_only_all_items %} icon-with-text--text-only{% endif %}"
-  {{ block.shopify_attributes }}
->
-  {%- unless heading_1_empty -%}
+{%- capture items -%}
+  {%- for number in (1..3) -%}
+    {%- liquid
+      assign heading_key = 'heading_' | append: number
+      assign icon_key = 'icon_' | append: number
+      assign image_key = 'image_' | append: number
+      assign heading = block.settings[heading_key]
+      assign icon = block.settings[icon_key]
+      assign image = block.settings[image_key]
+
+      if heading == blank
+        continue
+      endif
+      assign has_items = true
+      if icon != 'none' or image != blank
+        assign text_only_all_items = false
+      endif
+    -%}
     <li class="icon-with-text__item">
-      {%- if block.settings.image_1 == null -%}
-        {%- render 'icon-accordion', icon: block.settings.icon_1 -%}
+      {%- if image == blank -%}
+        {%- render 'icon-accordion', icon: icon -%}
       {%- else -%}
-        <img
-          src="{{ block.settings.image_1 | image_url }}"
-          {% if block.settings.image_1.alt != blank %}
-            alt="{{ block.settings.image_1.alt | escape }}"
-          {% else %}
-            role="presentation"
-          {% endif %}
-          height="auto"
-          width="auto"
-          loading="lazy"
-        >
+        {{ image | image_url: width: 120 | image_tag: widths: '40, 80, 120', sizes: '40px', loading: 'lazy' }}
       {%- endif -%}
       <span class="h4 inline-richtext">
-        {{- block.settings.heading_1 -}}
+        {{- heading -}}
       </span>
     </li>
-  {%- endunless -%}
-  {%- unless heading_2_empty -%}
-    <li class="icon-with-text__item">
-      {%- if block.settings.image_2 == null -%}
-        {% render 'icon-accordion', icon: block.settings.icon_2 -%}
-      {%- else -%}
-        <img
-          src="{{ block.settings.image_2 | image_url }}"
-          {% if block.settings.image_2.alt != blank %}
-            alt="{{ block.settings.image_2.alt | escape }}"
-          {% else %}
-            role="presentation"
-          {% endif %}
-          height="auto"
-          width="auto"
-          loading="lazy"
-        >
-      {%- endif -%}
-      <span class="h4 inline-richtext">
-        {{- block.settings.heading_2 -}}
-      </span>
-    </li>
-  {%- endunless -%}
-  {%- unless heading_3_empty -%}
-    <li class="icon-with-text__item">
-      {%- if block.settings.image_3 == null -%}
-        {% render 'icon-accordion', icon: block.settings.icon_3 -%}
-      {%- else -%}
-        <img
-          src="{{ block.settings.image_3 | image_url }}"
-          {% if block.settings.image_3.alt != blank %}
-            alt="{{ block.settings.image_3.alt | escape }}"
-          {% else %}
-            role="presentation"
-          {% endif %}
-          height="auto"
-          width="auto"
-          loading="lazy"
-        >
-      {%- endif -%}
-      <span class="h4 inline-richtext">
-        {{- block.settings.heading_3 -}}
-      </span>
-    </li>
-  {%- endunless -%}
-</ul>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if has_items -%}
+  <ul
+    class="icon-with-text {{ layout_class }} list-unstyled{% if text_only_all_items %} icon-with-text--text-only{% endif %}"
+    role="list"
+    {{ block.shopify_attributes }}
+  >
+    {{- items -}}
+  </ul>
+{%- endif -%}

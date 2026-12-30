@@ -1,0 +1,91 @@
+{%- doc -%}
+  Works out which product photos to show, and in what order. Prints a comma-separated list of positions, not HTML:
+  - `media:3` is the photo at index 3 of `product.media`
+  - `variant:1:0` is photo 0 in the `custom.variant_images` metafield of the variant at index 1
+
+  Order: chosen variant's main image, its supporting images, common images, then the other variants' images.
+
+  @param {product} product - The product whose photos are listed.
+  @param {boolean} [hide_others] - Leaves out the other variants' images. Defaults to false.
+
+  @example
+  {% capture media_order %}{% render 'product-media-order', product: product, hide_others: true %}{% endcapture %}
+{%- enddoc -%}
+
+{%- liquid
+  if product.has_only_default_variant
+    for media in product.media
+      echo 'media:' | append: forloop.index0 | append: ','
+    endfor
+  else
+    assign chosen = product.selected_or_first_available_variant
+    assign main_ids = '|'
+    assign shown_ids = '|'
+
+    for variant in product.variants
+      if variant.featured_media != null
+        assign main_ids = main_ids | append: variant.featured_media.id | append: '|'
+      endif
+      if variant.id == chosen.id
+        assign chosen_index = forloop.index0
+      endif
+    endfor
+
+    # 1. Chosen variant's main image
+    for media in product.media
+      if chosen.featured_media != null and media.id == chosen.featured_media.id
+        echo 'media:' | append: forloop.index0 | append: ','
+        assign shown_ids = shown_ids | append: media.id | append: '|'
+        break
+      endif
+    endfor
+
+    # 2. Chosen variant's supporting images
+    for photo in chosen.metafields.custom.variant_images.value
+      assign position = 'variant:' | append: chosen_index | append: ':' | append: forloop.index0
+      assign photo_id = photo.id | default: position
+      assign key = '|' | append: photo_id | append: '|'
+      unless shown_ids contains key
+        echo position | append: ','
+        assign shown_ids = shown_ids | append: photo_id | append: '|'
+      endunless
+    endfor
+
+    # 3. Common images: in Media, but not the main image of any variant
+    for media in product.media
+      assign key = '|' | append: media.id | append: '|'
+      unless main_ids contains key or shown_ids contains key
+        echo 'media:' | append: forloop.index0 | append: ','
+        assign shown_ids = shown_ids | append: media.id | append: '|'
+      endunless
+    endfor
+
+    # 4. Other variants: each main image, then its supporting images
+    unless hide_others
+      for variant in product.variants
+        assign variant_index = forloop.index0
+
+        for media in product.media
+          assign key = '|' | append: media.id | append: '|'
+          if variant.featured_media != null and media.id == variant.featured_media.id
+            unless shown_ids contains key
+              echo 'media:' | append: forloop.index0 | append: ','
+              assign shown_ids = shown_ids | append: media.id | append: '|'
+            endunless
+            break
+          endif
+        endfor
+
+        for photo in variant.metafields.custom.variant_images.value
+          assign position = 'variant:' | append: variant_index | append: ':' | append: forloop.index0
+          assign photo_id = photo.id | default: position
+          assign key = '|' | append: photo_id | append: '|'
+          unless shown_ids contains key
+            echo position | append: ','
+            assign shown_ids = shown_ids | append: photo_id | append: '|'
+          endunless
+        endfor
+      endfor
+    endunless
+  endif
+-%}

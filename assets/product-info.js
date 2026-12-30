@@ -203,6 +203,8 @@ if (!customElements.get('product-info')) {
           };
 
           updateSourceFromDestination('price');
+          updateSourceFromDestination('Button-Price', ({ classList }) => classList.contains('hidden'));
+          updateSourceFromDestination('Purchase-Options', ({ classList }) => classList.contains('hidden'));
           updateSourceFromDestination('Sku', ({ classList }) => classList.contains('hidden'));
           updateSourceFromDestination('Inventory', ({ innerText }) => innerText === '');
           updateSourceFromDestination('Volume');
@@ -249,76 +251,52 @@ if (!customElements.get('product-info')) {
       setUnavailable() {
         this.productForm?.toggleSubmitButton(true, window.variantStrings.unavailable);
 
-        const selectors = ['price', 'Inventory', 'Sku', 'Price-Per-Item', 'Volume-Note', 'Volume', 'Quantity-Rules']
+        const selectors = [
+          'price',
+          'Button-Price',
+          'Purchase-Options',
+          'Inventory',
+          'Sku',
+          'Price-Per-Item',
+          'Volume-Note',
+          'Volume',
+          'Quantity-Rules',
+        ]
           .map((id) => `#${id}-${this.dataset.section}`)
           .join(', ');
         document.querySelectorAll(selectors).forEach(({ classList }) => classList.add('hidden'));
       }
 
       updateMedia(html, variantFeaturedMediaId) {
-        if (!variantFeaturedMediaId) return;
+        const gallery = this.querySelector('media-gallery');
+        const newGallery = html.querySelector('media-gallery');
 
-        const mediaGallerySource = this.querySelector('media-gallery ul');
-        const mediaGalleryDestination = html.querySelector(`media-gallery ul`);
-
-        const refreshSourceData = () => {
-          if (this.hasAttribute('data-zoom-on-hover')) enableZoomOnHover(2);
-          const mediaGallerySourceItems = Array.from(mediaGallerySource.querySelectorAll('li[data-media-id]'));
-          const sourceSet = new Set(mediaGallerySourceItems.map((item) => item.dataset.mediaId));
-          const sourceMap = new Map(
-            mediaGallerySourceItems.map((item, index) => [item.dataset.mediaId, { item, index }])
-          );
-          return [mediaGallerySourceItems, sourceSet, sourceMap];
-        };
-
-        if (mediaGallerySource && mediaGalleryDestination) {
-          let [mediaGallerySourceItems, sourceSet, sourceMap] = refreshSourceData();
-          const mediaGalleryDestinationItems = Array.from(
-            mediaGalleryDestination.querySelectorAll('li[data-media-id]')
-          );
-          const destinationSet = new Set(mediaGalleryDestinationItems.map(({ dataset }) => dataset.mediaId));
-          let shouldRefresh = false;
-
-          // add items from new data not present in DOM
-          for (let i = mediaGalleryDestinationItems.length - 1; i >= 0; i--) {
-            if (!sourceSet.has(mediaGalleryDestinationItems[i].dataset.mediaId)) {
-              mediaGallerySource.prepend(mediaGalleryDestinationItems[i]);
-              shouldRefresh = true;
-            }
+        if (gallery && newGallery) {
+          // the quick add pop-up renames its section, so rename the new photos to match
+          if (this.sectionId !== this.dataset.section) {
+            newGallery.id = gallery.id;
+            newGallery.innerHTML = newGallery.innerHTML.replaceAll(this.sectionId, this.dataset.section);
           }
 
-          // remove items from DOM not present in new data
-          for (let i = 0; i < mediaGallerySourceItems.length; i++) {
-            if (!destinationSet.has(mediaGallerySourceItems[i].dataset.mediaId)) {
-              mediaGallerySourceItems[i].remove();
-              shouldRefresh = true;
-            }
+          const getMediaIds = (element) =>
+            Array.from(element.querySelectorAll('li[data-media-id]'), ({ dataset }) => dataset.mediaId);
+          const newMediaIds = getMediaIds(newGallery);
+          const hasChanged = getMediaIds(gallery).join() !== newMediaIds.join();
+
+          // photos and thumbnails arrive in display order (see product-media-order.liquid)
+          if (hasChanged) {
+            newGallery
+              .querySelectorAll('.scroll-trigger')
+              .forEach((element) => element.classList.add('scroll-trigger--cancel'));
+            gallery.replaceWith(newGallery);
+            if (this.hasAttribute('data-zoom-on-hover')) enableZoomOnHover(2);
+            window.ProductModel?.loadShopifyXR();
           }
 
-          // refresh
-          if (shouldRefresh) [mediaGallerySourceItems, sourceSet, sourceMap] = refreshSourceData();
-
-          // if media galleries don't match, sort to match new data order
-          mediaGalleryDestinationItems.forEach((destinationItem, destinationIndex) => {
-            const sourceData = sourceMap.get(destinationItem.dataset.mediaId);
-
-            if (sourceData && sourceData.index !== destinationIndex) {
-              mediaGallerySource.insertBefore(
-                sourceData.item,
-                mediaGallerySource.querySelector(`li:nth-of-type(${destinationIndex + 1})`)
-              );
-
-              // refresh source now that it has been modified
-              [mediaGallerySourceItems, sourceSet, sourceMap] = refreshSourceData();
-            }
-          });
+          if (newMediaIds.length && (hasChanged || variantFeaturedMediaId)) {
+            this.querySelector('media-gallery').setActiveMedia?.(newMediaIds[0]);
+          }
         }
-
-        // set featured media as active in the media gallery
-        this.querySelector(`media-gallery`)?.setActiveMedia?.(
-          `${this.dataset.section}-${variantFeaturedMediaId}`,
-          true
-        );
 
         // update media modal
         const modalContent = this.productModal?.querySelector(`.product-media-modal__content`);

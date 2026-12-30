@@ -1,0 +1,112 @@
+{% doc %}
+  Breadcrumb for product, collection, blog and article pages, with the same trail
+  as BreadcrumbList data for search engines. Reads the page's own product,
+  collection, blog or article. Prints nothing on other pages.
+
+  Product: Home / Shop / collection / product. The collection is the one the shopper
+  came through when the address says so (/collections/x/products/y), otherwise the
+  product's first one, leaving out "Home page", "All" and the cart upsells.
+  Styles: assets/component-breadcrumb.css.
+
+  @example
+  {% render 'breadcrumb' %}
+{% enddoc %}
+
+{%- liquid
+  assign parent_title = 'general.breadcrumb.shop' | t
+  assign parent_url = routes.all_products_collection_url
+  assign middle = null
+  assign current_title = ''
+
+  case request.page_type
+    when 'product'
+      assign current_title = product.title
+      assign skip = 'frontpage,all,' | append: settings.cart_upsell_collection.handle | split: ','
+      if collection.handle != blank
+        unless skip contains collection.handle
+          assign middle = collection
+        endunless
+      endif
+      if middle == null
+        for item in product.collections
+          unless skip contains item.handle
+            assign middle = item
+            break
+          endunless
+        endfor
+      endif
+    when 'collection'
+      assign current_title = collection.title
+    when 'blog'
+      assign parent_title = ''
+      assign current_title = blog.title
+    when 'article'
+      assign parent_title = blog.title
+      assign parent_url = blog.url
+      assign current_title = article.title
+  endcase
+-%}
+
+{%- if current_title != blank -%}
+  {{ 'component-breadcrumb.css' | asset_url | stylesheet_tag }}
+
+  <nav class="breadcrumb quick-add-hidden" aria-label="{{ 'general.breadcrumb.label' | t }}">
+    <ol class="breadcrumb__list" role="list">
+      <li>
+        <a href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t }}</a>
+      </li>
+      {%- if parent_title != blank -%}
+        <li>
+          <a href="{{ parent_url }}">{{ parent_title | escape }}</a>
+        </li>
+      {%- endif -%}
+      {%- if middle != null -%}
+        <li>
+          <a href="{{ middle.url }}">{{ middle.title | escape }}</a>
+        </li>
+      {%- endif -%}
+      <li>
+        <span aria-current="page">{{ current_title | escape }}</span>
+      </li>
+    </ol>
+  </nav>
+
+  {%- assign position = 1 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": {{ 'general.breadcrumb.home' | t | json }},
+          "item": {{ request.origin | append: routes.root_url | json }}
+        },
+        {%- if parent_title != blank -%}
+          {%- assign position = position | plus: 1 -%}
+          {
+            "@type": "ListItem",
+            "position": {{ position }},
+            "name": {{ parent_title | json }},
+            "item": {{ request.origin | append: parent_url | json }}
+          },
+        {%- endif -%}
+        {%- if middle != null -%}
+          {%- assign position = position | plus: 1 -%}
+          {
+            "@type": "ListItem",
+            "position": {{ position }},
+            "name": {{ middle.title | json }},
+            "item": {{ request.origin | append: middle.url | json }}
+          },
+        {%- endif -%}
+        {
+          "@type": "ListItem",
+          "position": {{ position | plus: 1 }},
+          "name": {{ current_title | json }}
+        }
+      ]
+    }
+  </script>
+{%- endif -%}

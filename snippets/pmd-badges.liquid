@@ -5,6 +5,7 @@
 
   @param {product} product - The product to label.
   @param {string} id - ID for the wrapper, so a link can reference it with aria-labelledby.
+  @param {boolean} [tags_only] - Leaves out sold out and sale, for places where the price already shows them. Defaults to false.
   @param {string} [class] - Extra classes for the wrapper, such as the position on a card.
 
   @example
@@ -12,11 +13,13 @@
 {% enddoc %}
 {%- liquid
   assign keys = ''
-  if product.available == false
-    assign keys = 'sold-out,'
-  elsif product.compare_at_price > product.price
-    assign keys = 'sale,'
-  endif
+  unless tags_only
+    if product.available == false
+      assign keys = 'sold-out,'
+    elsif product.compare_at_price > product.price
+      assign keys = 'sale,'
+    endif
+  endunless
   if product.tags contains 'badge-best-seller'
     assign keys = keys | append: 'best-seller,'
   endif

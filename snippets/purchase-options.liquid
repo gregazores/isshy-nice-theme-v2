@@ -1,0 +1,173 @@
+{% doc %}
+  One-time purchase or subscription, for products with selling plans.
+
+  One row per choice: "One-time purchase" (left out when the variant is sold on
+  subscription only), then one per selling plan group, with a select when the
+  group has several plans. Nothing renders for products without selling plans.
+
+  Behaviour: assets/purchase-options.js, which puts the chosen plan in the product
+  form and its price in the Add to cart button. product-info.js refreshes the rows
+  when the variant changes. Styles: assets/component-purchase-options.css.
+
+  @param {product} product - The product being sold.
+  @param {string} section_id - The section ID used to namespace the element.
+  @param {object} [block] - The theme editor block, for its editor attributes.
+
+  @example
+  {% render 'purchase-options', product: product, section_id: section.id, block: block %}
+{% enddoc %}
+
+{%- if product.selling_plan_groups.size > 0 -%}
+  {%- liquid
+    assign variant = product.selected_or_first_available_variant
+    assign allocations = variant.selling_plan_allocations
+
+    # Picked in advance: the plan in the page's URL, or the first one if there is no one-time purchase
+    assign selected_allocation = variant.selected_selling_plan_allocation
+    if selected_allocation == null and variant.requires_selling_plan
+      assign selected_allocation = allocations.first
+    endif
+
+    assign one_time_money = variant.price | money
+    if settings.currency_code_enabled
+      assign one_time_money = variant.price | money_with_currency
+    endif
+  -%}
+  {{ 'component-purchase-options.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'purchase-options.js' | asset_url }}" defer="defer"></script>
+
+  <purchase-options
+    id="Purchase-Options-{{ section_id }}"
+    class="purchase-options{% if allocations.size == 0 %} hidden{% endif %}"
+    data-text-first-then="{{ 'sections.cart.upsell.price_first_then' | t: first: '[first]', recurring: '[recurring]' | escape }}"
+    data-text-same="{{ 'sections.cart.upsell.price_same' | t: price: '[price]' | escape }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if allocations.size > 0 -%}
+      <fieldset class="purchase-options__set">
+        <legend class="purchase-options__legend">{{ 'products.product.purchase_options.legend' | t }}</legend>
+
+        {%- unless variant.requires_selling_plan -%}
+          <div class="purchase-options__row">
+            <label class="purchase-options__label">
+              <input
+                type="radio"
+                name="purchase-option-{{ section_id }}-{{ product.id }}"
+                value=""
+                data-first-money="{{ one_time_money | strip_html | escape }}"
+                autocomplete="off"
+                {% if selected_allocation == null %}
+                  checked
+                {% endif %}
+              >
+              <span class="purchase-options__name">{{ 'products.product.purchase_options.one_time' | t }}</span>
+              <span class="purchase-options__price">{{ one_time_money }}</span>
+            </label>
+          </div>
+        {%- endunless -%}
+
+        {%- assign group_ids = allocations | map: 'selling_plan_group_id' | uniq -%}
+        {%- for group_id in group_ids -%}
+          {%- liquid
+            assign group = product.selling_plan_groups | where: 'id', group_id | first
+            assign group_allocations = allocations | where: 'selling_plan_group_id', group_id
+            assign allocation = group_allocations.first
+            assign checked = false
+            if selected_allocation.selling_plan_group_id == group_id
+              assign allocation = selected_allocation
+              assign checked = true
+            endif
+          -%}
+
+          {%- comment -%} One entry per plan: the select's options, and the first shown in the label {%- endcomment -%}
+          {%- capture plan_options -%}
+            {%- for plan_allocation in group_allocations -%}
+              {%- liquid
+                # price_adjustments: first order, then repeat orders
+                assign recurring = plan_allocation.price
+                if plan_allocation.price_adjustments.size > 0
+                  assign recurring = plan_allocation.price_adjustments.last.price
+                endif
+                assign plan_money = plan_allocation.price | money
+                assign recurring_money = recurring | money
+                if settings.currency_code_enabled
+                  assign plan_money = plan_allocation.price | money_with_currency
+                  assign recurring_money = recurring | money_with_currency
+                endif
+
+                if plan_allocation.selling_plan.id == allocation.selling_plan.id
+                  assign first_money = plan_money
+                  if plan_allocation.price == recurring
+                    assign terms = 'sections.cart.upsell.price_same' | t: price: recurring_money
+                  else
+                    assign terms = 'sections.cart.upsell.price_first_then' | t: first: plan_money, recurring: recurring_money
+                  endif
+                endif
+              -%}
+              <option
+                value="{{ plan_allocation.selling_plan.id }}"
+                data-first-money="{{ plan_money | strip_html | escape }}"
+                data-recurring-money="{{ recurring_money | strip_html | escape }}"
+                data-description="{{ plan_allocation.selling_plan.description | strip_html | escape }}"
+                {% if plan_allocation.price < variant.price %}
+                  data-cheaper
+                {% endif %}
+                {% if plan_allocation.selling_plan.id == allocation.selling_plan.id %}
+                  selected
+                {% endif %}
+              >
+                {{- plan_allocation.selling_plan.name | escape -}}
+              </option>
+            {%- endfor -%}
+          {%- endcapture -%}
+
+          <div class="purchase-options__row">
+            <label class="purchase-options__label">
+              <input
+                type="radio"
+                name="purchase-option-{{ section_id }}-{{ product.id }}"
+                value="{{ allocation.selling_plan.id }}"
+                data-first-money="{{ first_money | strip_html | escape }}"
+                autocomplete="off"
+                {% if checked %}
+                  checked
+                {% endif %}
+              >
+              <span class="purchase-options__name">{{ group.name | escape }}</span>
+              <span class="purchase-options__price">
+                <span data-was{% if allocation.price >= variant.price %} hidden{% endif %}>
+                  <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+                  <s>{{ one_time_money }}</s>
+                  <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+                </span>
+                <span data-first>{{ first_money }}</span>
+              </span>
+              <span class="purchase-options__details">
+                {%- if group_allocations.size == 1 -%}
+                  <span>{{ allocation.selling_plan.name | escape }}</span>
+                {%- endif -%}
+                <span data-terms>{{ terms }}</span>
+                <span data-description>{{ allocation.selling_plan.description | strip_html | escape }}</span>
+              </span>
+            </label>
+
+            {%- if group_allocations.size > 1 -%}
+              <div class="purchase-options__plan select">
+                <select
+                  class="select__select"
+                  aria-label="{{ 'sections.cart.upsell.plan_label' | t: product: product.title | escape }}"
+                  autocomplete="off"
+                >
+                  {{ plan_options }}
+                </select>
+                <span class="svg-wrapper">
+                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                </span>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </fieldset>
+    {%- endif -%}
+  </purchase-options>
+{%- endif -%}

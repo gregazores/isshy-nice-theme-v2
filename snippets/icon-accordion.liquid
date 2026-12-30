@@ -1,12 +1,29 @@
 {%- doc -%}
   Renders an accordion icon from the theme's icon assets.
 
+  PMD: where PMD has its own line icon (snippets/pmd-icon.liquid), that one is drawn.
+
   @param {string} icon - The icon setting value. Underscores are converted to hyphens to form the asset name; `none` renders nothing.
 
   @example
   {% render 'icon-accordion', icon: block.settings.icon %}
 {%- enddoc -%}
-{%- if icon != 'none' -%}
+{%- liquid
+  assign pmd_name = ''
+  case icon
+    when 'shield', 'truck'
+      assign pmd_name = icon
+    when 'check_mark'
+      assign pmd_name = 'check'
+    when 'return'
+      assign pmd_name = 'refund'
+    when 'chat_bubble'
+      assign pmd_name = 'chat'
+  endcase
+-%}
+{%- if pmd_name != '' -%}
+  <span class="svg-wrapper">{% render 'pmd-icon', name: pmd_name %}</span>
+{%- elsif icon != 'none' -%}
   {%- assign file = icon | replace: '_', '-' | prepend: 'icon-' | append: '.svg' -%}
   <span class="svg-wrapper">{{ file | inline_asset_content }}</span>
 {%- endif -%}

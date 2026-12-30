@@ -3,8 +3,6 @@
   # mockup: white card, radius 13, shadow
   assign pmd_card_style = 'card'
   assign pmd_inputs_shadow_vertical_offset = 0
-  # = --container in pmd-tokens.css
-  assign pmd_page_width = 1280
 -%}
 <product-info
   id="MainProduct-{{ section.id }}"
@@ -18,10 +16,10 @@
   {% endif %}
 >
   {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+  {{ 'pmd-product.css' | asset_url | stylesheet_tag }}
   {{ 'component-accordion.css' | asset_url | stylesheet_tag }}
   {{ 'component-price.css' | asset_url | stylesheet_tag }}
   {{ 'component-slider.css' | asset_url | stylesheet_tag }}
-  {{ 'component-rating.css' | asset_url | stylesheet_tag }}
   {{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
 
   {% unless product.has_only_default_variant %}
@@ -80,14 +78,20 @@
     >
   {%- endif -%}
 
-  {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
+  {%- capture media_order -%}
+    {%- render 'product-media-order', product: product, hide_others: section.settings.hide_variants -%}
+  {%- endcapture -%}
+  {%- assign media_order = media_order | strip | split: ',' -%}
   <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
     <div class="page-width">
-      <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
+      {%- if section.settings.show_breadcrumb -%}
+        {%- render 'breadcrumb' -%}
+      {%- endif -%}
+      <div class="product pmd-product product--large product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
-          {% render 'product-media-gallery', variant_images: variant_images %}
+          {% render 'product-media-gallery', media_order: media_order %}
         </div>
-        <div class="product__info-wrapper grid__item{% if pmd_page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        <div class="product__info-wrapper grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
           <section
             id="ProductInfo-{{ section.id }}"
             class="product__info-container{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
@@ -99,6 +103,12 @@
                 {%- when '@app' -%}
                   {% render block %}
                 {%- when 'text' -%}
+                  {%- liquid
+                    # PMD: a text block left empty (e.g. a product without a tagline) shows only in the theme editor
+                    if block.settings.text == blank and request.design_mode == false
+                      continue
+                    endif
+                  -%}
                   <p
                     class="product__text inline-richtext{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}"
                     {{ block.shopify_attributes }}
@@ -108,6 +118,8 @@
                 {%- when 'title' -%}
                   <div class="product__title" {{ block.shopify_attributes }}>
                     <h1>{{ product.title | escape }}</h1>
+                    {%- assign badges_id = 'Badges-' | append: section.id -%}
+                    {%- render 'pmd-badges', product: product, id: badges_id, class: 'product__badges', tags_only: true -%}
                     <a href="{{ product.url }}" class="product__title">
                       <h2 class="h1">
                         {{ product.title | escape }}
@@ -122,6 +134,11 @@
                       show_badges: true,
                       price_class: 'price--large'
                     -%}
+                    {%- assign price_variant = product.selected_or_first_available_variant -%}
+                    {%- if price_variant.compare_at_price > price_variant.price -%}
+                      {%- assign saving = price_variant.compare_at_price | minus: price_variant.price | money -%}
+                      <span class="visually-hidden">{{ 'products.product.price.save_html' | t: amount: saving }}</span>
+                    {%- endif -%}
                   </div>
                   {%- if product.quantity_price_breaks_configured? -%}
                     <div class="volume-pricing-note" id="Volume-Note-{{ section.id }}">
@@ -219,6 +236,16 @@
                 {%- when 'custom_liquid' -%}
                   {{ block.settings.custom_liquid }}
                 {%- when 'collapsible_tab' -%}
+                  {%- liquid
+                    # PMD: a row without text (e.g. this product's metafield is empty) shows only in the theme editor
+                    assign row_text = block.settings.content | append: block.settings.page.content
+                    assign row_words = row_text | strip_html | strip
+                    if row_words == blank and request.design_mode == false
+                      unless row_text contains '<img' or row_text contains '<iframe' or row_text contains '<video'
+                        continue
+                      endunless
+                    endif
+                  -%}
                   <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
                     <details id="Details-{{ block.id }}-{{ section.id }}">
                       <summary>
@@ -237,6 +264,7 @@
                     </details>
                   </div>
                 {%- when 'quantity_selector' -%}
+                  {%- capture quantity_html -%}
                   <div
                     id="Quantity-Form-{{ section.id }}"
                     class="product-form__input product-form__quantity{% if pmd_inputs_shadow_vertical_offset != 0 and pmd_inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
@@ -460,6 +488,15 @@
                       </volume-pricing>
                     {%- endif -%}
                   </div>
+                  {%- endcapture -%}
+                  {%- comment -%} PMD: followed by the buy buttons, it goes in one row with them (below) {%- endcomment -%}
+                  {%- assign next_block = section.blocks[forloop.index] -%}
+                  {%- if next_block.type != 'buy_buttons' -%}
+                    {{ quantity_html }}
+                    {%- assign quantity_html = '' -%}
+                  {%- endif -%}
+                {%- when 'purchase_options' -%}
+                  {%- render 'purchase-options', product: product, section_id: section.id, block: block -%}
                 {%- when 'popup' -%}
                   <modal-opener
                     class="product-popup-modal__opener quick-add-hidden"
@@ -497,49 +534,21 @@
                     product_form_id: product_form_id
                   %}
                 {%- when 'buy_buttons' -%}
-                  {%- render 'buy-buttons',
-                    block: block,
-                    product: product,
-                    product_form_id: product_form_id,
-                    section_id: section.id,
-                    show_pickup_availability: true
-                  -%}
+                  <div class="product__buy-row">
+                    {{ quantity_html }}
+                    {%- render 'buy-buttons',
+                      block: block,
+                      product: product,
+                      product_form_id: product_form_id,
+                      section_id: section.id,
+                      show_pickup_availability: true,
+                      show_price: true
+                    -%}
+                  </div>
                 {%- when 'rating' -%}
                   {%- if product.metafields.reviews.rating.value != blank -%}
-                    <div class="rating-wrapper">
-                      {% liquid
-                        assign rating_decimal = 0
-                        assign decimal = product.metafields.reviews.rating.value.rating | modulo: 1
-                        if decimal >= 0.3 and decimal <= 0.7
-                          assign rating_decimal = 0.5
-                        elsif decimal > 0.7
-                          assign rating_decimal = 1
-                        endif
-                      %}
-                      <div
-                        class="rating"
-                        role="img"
-                        aria-label="{{ 'accessibility.star_reviews_info' | t: rating_value: product.metafields.reviews.rating.value, rating_max: product.metafields.reviews.rating.value.scale_max }}"
-                      >
-                        <span
-                          aria-hidden="true"
-                          class="rating-star"
-                          style="--rating: {{ product.metafields.reviews.rating.value.rating | floor }}; --rating-max: {{ product.metafields.reviews.rating.value.scale_max }}; --rating-decimal: {{ rating_decimal }};"
-                        ></span>
-                      </div>
-                      <p class="rating-text caption">
-                        <span aria-hidden="true">
-                          {{- product.metafields.reviews.rating.value }} /
-                          {{ product.metafields.reviews.rating.value.scale_max -}}
-                        </span>
-                      </p>
-                      <p class="rating-count caption">
-                        <span aria-hidden="true">({{ product.metafields.reviews.rating_count }})</span>
-                        <span class="visually-hidden">
-                          {{- product.metafields.reviews.rating_count }}
-                          {{ 'accessibility.total_reviews' | t -}}
-                        </span>
-                      </p>
+                    <div {{ block.shopify_attributes }}>
+                      {%- render 'pmd-rating', product: product -%}
                     </div>
                   {%- endif -%}
                 {%- when 'complementary' -%}
@@ -703,7 +712,12 @@
         </div>
       </div>
 
-      {% render 'product-media-modal', variant_images: variant_images %}
+      {%- assign buy_buttons = section.blocks | where: 'type', 'buy_buttons' -%}
+      {%- if section.settings.show_sticky_add_to_cart and buy_buttons.size > 0 -%}
+        {%- render 'sticky-add-to-cart', product: product, product_form_id: product_form_id -%}
+      {%- endif -%}
+
+      {% render 'product-media-modal', media_order: media_order %}
 
       {% assign popups = section.blocks | where: 'type', 'popup' %}
       {%- for block in popups -%}
@@ -875,6 +889,17 @@
           "id": "show_inventory_quantity",
           "label": "t:sections.main-product.blocks.inventory.settings.show_inventory_quantity.label",
           "default": true
+        }
+      ]
+    },
+    {
+      "type": "purchase_options",
+      "name": "t:sections.main-product.blocks.purchase_options.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "t:sections.main-product.blocks.purchase_options.settings.paragraph.content"
         }
       ]
     },
@@ -1183,6 +1208,10 @@
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__35.label"
             },
             {
+              "value": "shield",
+              "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__shield.label"
+            },
+            {
               "value": "serving_dish",
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__36.label"
             },
@@ -1428,6 +1457,10 @@
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__35.label"
             },
             {
+              "value": "shield",
+              "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__shield.label"
+            },
+            {
               "value": "serving_dish",
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__36.label"
             },
@@ -1549,6 +1582,10 @@
             {
               "value": "vertical",
               "label": "t:sections.main-product.blocks.icon_with_text.settings.layout.options__2.label"
+            },
+            {
+              "value": "panel",
+              "label": "t:sections.main-product.blocks.icon_with_text.settings.layout.options__3.label"
             }
           ],
           "default": "horizontal",
@@ -1702,6 +1739,10 @@
             {
               "value": "ruler",
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__35.label"
+            },
+            {
+              "value": "shield",
+              "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__shield.label"
             },
             {
               "value": "serving_dish",
@@ -1904,6 +1945,10 @@
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__35.label"
             },
             {
+              "value": "shield",
+              "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__shield.label"
+            },
+            {
               "value": "serving_dish",
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__36.label"
             },
@@ -2104,6 +2149,10 @@
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__35.label"
             },
             {
+              "value": "shield",
+              "label": "t:sections.section-trust-strip.blocks.item.settings.icon.options__shield.label"
+            },
+            {
               "value": "serving_dish",
               "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__36.label"
             },
@@ -2161,6 +2210,19 @@
   "settings": [
     {
       "type": "checkbox",
+      "id": "show_breadcrumb",
+      "default": true,
+      "label": "t:sections.main-product.settings.show_breadcrumb.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sticky_add_to_cart",
+      "default": true,
+      "label": "t:sections.main-product.settings.show_sticky_add_to_cart.label",
+      "info": "t:sections.main-product.settings.show_sticky_add_to_cart.info"
+    },
+    {
+      "type": "checkbox",
       "id": "enable_sticky_info",
       "default": true,
       "label": "t:sections.main-product.settings.enable_sticky_info.label"
@@ -2180,26 +2242,6 @@
     {
       "type": "header",
       "content": "t:sections.main-product.settings.header.content"
-    },
-    {
-      "type": "select",
-      "id": "media_size",
-      "options": [
-        {
-          "value": "small",
-          "label": "t:sections.main-product.settings.media_size.options__1.label"
-        },
-        {
-          "value": "medium",
-          "label": "t:sections.main-product.settings.media_size.options__2.label"
-        },
-        {
-          "value": "large",
-          "label": "t:sections.main-product.settings.media_size.options__3.label"
-        }
-      ],
-      "default": "large",
-      "label": "t:sections.main-product.settings.media_size.label"
     },
     {
       "type": "checkbox",

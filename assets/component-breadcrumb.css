@@ -1,0 +1,61 @@
+/* ==========================================================================
+   PMD Beauty: breadcrumb (mockup components.css ".breadcrumb")
+   Loaded by snippets/breadcrumb.liquid.
+   ========================================================================== */
+
+.breadcrumb {
+  margin-bottom: var(--space-2);
+}
+
+.breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The empty text after the slash keeps screen readers from reading it */
+.breadcrumb li + li::before {
+  content: '/';
+  content: '/' / '';
+  color: rgb(var(--color-text-secondary));
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  color: inherit;
+  text-decoration: none;
+}
+
+.breadcrumb a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+@media (hover: hover) {
+  .breadcrumb a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3rem;
+  }
+}
+
+.breadcrumb [aria-current] {
+  color: rgb(var(--color-foreground));
+  font-weight: var(--weight-bold);
+}

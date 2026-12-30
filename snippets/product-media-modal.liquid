@@ -1,13 +1,22 @@
 {%- doc -%}
   Renders a product media modal.
 
-  @param {string[]} variant_images - Image URLs for product images associated with a variant.
   @param {product} [product] - The product whose media is rendered. Uses the current product when omitted.
   @param {object} [section] - The current product section context, supplied implicitly when rendered from that section and used for gallery IDs, behavior, and presentation.
+  @param {string[]} [media_order] - Positions from `product-media-order`, in display order. Worked out here when omitted.
 
   @example
-  {% render 'product-media-modal', product: product, variant_images: variant_images %}
+  {% render 'product-media-modal', product: product, media_order: media_order %}
 {%- enddoc -%}
+
+{%- liquid
+  if media_order == blank
+    capture media_order
+      render 'product-media-order', product: product, hide_others: section.settings.hide_variants
+    endcapture
+    assign media_order = media_order | strip | split: ','
+  endif
+-%}
 
 <product-modal id="ProductModal-{{ section.id }}" class="product-media-modal media-modal">
   <div
@@ -32,24 +41,23 @@
       aria-label="{{ 'products.modal.label' | t }}"
       tabindex="0"
     >
-      {%- liquid
-        if product.selected_or_first_available_variant.featured_media != null
-          assign media = product.selected_or_first_available_variant.featured_media
-          render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: section.settings.hide_variants
-        endif
-      -%}
-
-      {%- for media in product.media -%}
+      {%- for position_key in media_order -%}
         {%- liquid
-          if section.settings.hide_variants and variant_images contains media.src or variant_images contains media.id
-            assign variant_image = true
+          assign parts = position_key | split: ':'
+          assign photo_index = parts.last | plus: 0
+          assign media = null
+          if parts.first == 'media'
+            assign media = product.media[photo_index]
           else
-            assign variant_image = false
+            assign variant_index = parts[1] | plus: 0
+            for photo in product.variants[variant_index].metafields.custom.variant_images.value limit: 1 offset: photo_index
+              assign media = photo
+            endfor
           endif
 
-          unless media.id == product.selected_or_first_available_variant.featured_media.id
-            render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: variant_image
-          endunless
+          if media != null
+            render 'product-media', media: media, loop: section.settings.enable_video_looping
+          endif
         -%}
       {%- endfor -%}
     </div>

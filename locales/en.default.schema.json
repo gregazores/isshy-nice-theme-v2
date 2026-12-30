@@ -1387,8 +1387,8 @@
           "name": "Buy buttons",
           "settings": {
             "show_dynamic_checkout": {
-              "label": "Dynamic checkout buttons",
-              "info": "Customers will see their preferred payment option. [Learn more](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)"
+              "label": "Show \"Buy it now\" button",
+              "info": "Goes straight to checkout, so shoppers skip the cart drawer with its free gift and upsells. Shopify may show Shop Pay, PayPal or another payment button instead. [Learn more](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)"
             }
           }
         },
@@ -2609,12 +2609,20 @@
             }
           }
         },
+        "purchase_options": {
+          "name": "Subscription options",
+          "settings": {
+            "paragraph": {
+              "content": "Shows only on products with a subscription plan. Create plans in your subscription app."
+            }
+          }
+        },
         "buy_buttons": {
           "name": "Buy buttons",
           "settings": {
             "show_dynamic_checkout": {
-              "label": "Dynamic checkout buttons",
-              "info": "Customers will see their preferred payment option. [Learn more](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)"
+              "label": "Show \"Buy it now\" button",
+              "info": "Goes straight to checkout, so shoppers skip the cart drawer with its free gift and upsells. Shopify may show Shop Pay, PayPal or another payment button instead. [Learn more](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)"
             },
             "show_gift_card_recipient": {
               "label": " Gift card sending options",
@@ -2883,6 +2891,9 @@
               },
               "options__2": {
                 "label": "Vertical"
+              },
+              "options__3": {
+                "label": "Vertical, on a grey panel"
               }
             },
             "pairing_1": {
@@ -2934,6 +2945,13 @@
       "settings": {
         "header": {
           "content": "Media"
+        },
+        "show_breadcrumb": {
+          "label": "Show breadcrumb"
+        },
+        "show_sticky_add_to_cart": {
+          "label": "Show Add to cart bar on phones",
+          "info": "Stays at the bottom of the screen once the main button has scrolled out of view. The offers strip hides meanwhile."
         },
         "enable_sticky_info": {
           "label": "Sticky content"

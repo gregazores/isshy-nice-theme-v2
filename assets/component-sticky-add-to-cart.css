@@ -1,0 +1,87 @@
+/* ==========================================================================
+   PMD Beauty: Add to cart bar at the bottom of the screen, below 900px
+   Loaded by snippets/sticky-add-to-cart.liquid. In the product's own colours.
+   ========================================================================== */
+
+.sticky-atc {
+  display: none;
+}
+
+@media screen and (max-width: 899px) {
+  :root {
+    /* Two lines of text and the padding */
+    --sticky-atc-h: calc(
+      var(--text-ui) * var(--leading-ui) * 2 + var(--space-1) * 2 + env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  /* Same level as the offers strip: the open menu and drawers cover it */
+  .sticky-atc {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: calc(var(--z-header) - 1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-height: var(--sticky-atc-h);
+    padding: var(--space-1) var(--gutter) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+    border-top: var(--border-subtle);
+    background-color: rgb(var(--color-background));
+  }
+
+  /* The bar and the offers strip take turns, each sliding out below the screen */
+  .sticky-atc,
+  body:has(.sticky-atc) .announcement__strip {
+    transition: transform var(--duration-base) var(--ease-out), visibility var(--duration-base);
+  }
+
+  .sticky-atc:not(.is-visible),
+  body:has(.sticky-atc.is-visible) .announcement__strip {
+    visibility: hidden;
+    transform: translateY(100%);
+  }
+
+  /* Neither ever covers the footer or a focused control */
+  body:has(.sticky-atc) {
+    padding-bottom: max(var(--sticky-atc-h), var(--announcement-strip-h, 0px));
+  }
+
+  html:has(.sticky-atc) {
+    scroll-padding-bottom: calc(max(var(--sticky-atc-h), var(--announcement-strip-h, 0px)) + var(--space-1));
+  }
+}
+
+.sticky-atc__info {
+  display: grid;
+  margin: 0;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.sticky-atc__name,
+.sticky-atc__details {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sticky-atc__name {
+  color: rgb(var(--color-foreground));
+  font-weight: var(--weight-bold);
+}
+
+/* The dot only between a variant and a price */
+.sticky-atc__details [data-variant]:not(:empty) + [data-price]:not(:empty)::before {
+  content: '\00b7';
+  margin-right: calc(var(--space-1) / 2);
+}
+
+/* Compact: 44px tall instead of 48 */
+.sticky-atc__button.button {
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-3);
+}

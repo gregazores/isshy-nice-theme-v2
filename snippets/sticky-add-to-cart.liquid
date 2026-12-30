@@ -1,0 +1,36 @@
+{% doc %}
+  Add to cart bar at the bottom of the screen, below 900px, shown once the main
+  Add to cart button has scrolled off the top (mockup product.html ".sticky-atc").
+
+  Its button submits the product form itself, so colour, quantity and plan are
+  always the ones picked on the page. Must sit inside <product-info>, outside any
+  element that moves (a transform would stop it from sticking to the screen).
+  Behaviour: assets/sticky-add-to-cart.js. Styles, and hiding the offers strip
+  meanwhile: assets/component-sticky-add-to-cart.css.
+
+  @param {product} product - The product being sold.
+  @param {string} product_form_id - The ID of the product form to submit.
+
+  @example
+  {% render 'sticky-add-to-cart', product: product, product_form_id: product_form_id %}
+{% enddoc %}
+
+{{ 'component-sticky-add-to-cart.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sticky-add-to-cart.js' | asset_url }}" defer="defer"></script>
+
+{%- assign variant = product.selected_or_first_available_variant -%}
+<sticky-add-to-cart class="sticky-atc quick-add-hidden">
+  <p class="sticky-atc__info">
+    <strong class="sticky-atc__name">{{ product.title | escape }}</strong>
+    <span class="sticky-atc__details">
+      <span data-variant>
+        {%- unless product.has_only_default_variant -%}{{ variant.title | escape }}{%- endunless -%}
+      </span>
+      <span data-price></span>
+    </span>
+  </p>
+  <button type="submit" form="{{ product_form_id }}" class="sticky-atc__button button button--primary">
+    <span>{{ 'products.product.add_to_cart' | t }}</span>
+    {%- render 'loading-spinner' -%}
+  </button>
+</sticky-add-to-cart>

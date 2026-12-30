@@ -38,6 +38,11 @@
       }
     },
     "continue_shopping": "Continue shopping",
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "home": "Home",
+      "shop": "Shop"
+    },
     "pagination": {
       "label": "Pagination",
       "page": "Page {{ number }}",
@@ -155,6 +160,10 @@
         "play_video": "Play video"
       },
       "nested_label": "{{ title }} for {{ parent_title }}",
+      "purchase_options": {
+        "legend": "Purchase options",
+        "one_time": "One-time purchase"
+      },
       "quantity": {
         "label": "Quantity",
         "input_label": "Quantity for {{ product }}",

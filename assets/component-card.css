@@ -777,7 +777,8 @@
   color: rgb(var(--color-text-secondary));
 }
 
-/* Badges: sale and sold-out colours are in pmd-head-styles.liquid */
+/* Badge colours: sale and sold out in pmd-head-styles.liquid, the others in
+   pmd-base.css section 10, as the product page shows them too */
 .product-card-wrapper .card__badge {
   display: flex;
   flex-wrap: wrap;
@@ -787,25 +788,6 @@
 .product-card-wrapper .badge {
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-button);
-}
-
-.pmd-badge--best-seller {
-  --color-badge-background: var(--rgb-accent);
-  --color-badge-foreground: var(--rgb-text-strongest);
-  --color-badge-border: var(--rgb-accent);
-}
-
-.pmd-badge--new {
-  --alpha-badge-border: 1;
-  --color-badge-background: var(--rgb-base);
-  --color-badge-foreground: var(--rgb-text-strongest);
-  --color-badge-border: var(--rgb-border-control);
-}
-
-.pmd-badge--award {
-  --color-badge-background: var(--rgb-text-strongest);
-  --color-badge-foreground: var(--rgb-base);
-  --color-badge-border: var(--rgb-text-strongest);
 }
 
 /* Quick add over the photo, only where a real pointer exists. The wrapper

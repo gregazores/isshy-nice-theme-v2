@@ -1,0 +1,138 @@
+/* ==========================================================================
+   PMD Beauty: one-time purchase or subscription
+
+   Loaded by snippets/purchase-options.liquid, only for products with selling
+   plans. The rows are fields: white in every scheme, Night raised in dark mode.
+   ========================================================================== */
+
+.purchase-options {
+  display: block;
+  margin-block: var(--space-3);
+}
+
+.purchase-options__set {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.purchase-options__legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+}
+
+.purchase-options__row {
+  --color-background: var(--rgb-field);
+  --color-foreground: var(--rgb-field-text);
+  --color-text-secondary: var(--rgb-text-medium);
+  border: var(--border-field);
+  border-radius: var(--radius-m);
+  color: rgb(var(--color-foreground));
+  background-color: rgb(var(--color-background));
+}
+
+.purchase-options__row:has(input:checked) {
+  border-color: rgb(var(--color-foreground));
+  box-shadow: 0 0 0 1px rgb(var(--color-foreground));
+}
+
+/* The whole row is the target: circle, name and price, details below */
+.purchase-options__label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0 var(--space-2);
+  min-height: var(--target-min);
+  padding: var(--space-2);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  cursor: pointer;
+}
+
+.purchase-options__label input {
+  appearance: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  margin: 0;
+  border: var(--border-field);
+  border-radius: var(--radius-pill);
+  background-color: rgb(var(--color-background));
+  cursor: pointer;
+}
+
+.purchase-options__label input:checked {
+  border-color: rgb(var(--color-foreground));
+  background-color: rgb(var(--color-foreground));
+  box-shadow: inset 0 0 0 4px rgb(var(--color-background));
+}
+
+.purchase-options__label input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* High-contrast mode drops the drawn circle, so it gets the browser's own */
+@media (forced-colors: active) {
+  .purchase-options__label input {
+    appearance: auto;
+  }
+}
+
+.purchase-options__name,
+.purchase-options__price {
+  font-weight: var(--weight-bold);
+}
+
+.purchase-options__price {
+  text-align: right;
+}
+
+.purchase-options__price s {
+  margin-right: var(--space-1);
+  color: rgb(var(--color-text-secondary));
+  font-weight: var(--weight-regular);
+}
+
+.purchase-options__details {
+  display: grid;
+  grid-column: 2 / -1;
+  color: rgb(var(--color-text-secondary));
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.purchase-options__details > :empty {
+  display: none;
+}
+
+/* In line with the name: past the padding, the circle and the gap */
+.purchase-options__plan.select {
+  width: auto;
+  margin: 0 var(--space-2) var(--space-2) calc(var(--space-2) * 2 + var(--space-3));
+}
+
+.purchase-options__plan .select__select {
+  min-height: var(--target-min);
+}
+
+/* Caret inside the pill, not on its edge (base.css puts it at right: 0) */
+.purchase-options__plan .svg-wrapper {
+  right: var(--space-2);
+}
+
+/* Secondary text on a Night raised field (7.22) */
+[data-theme='dark'] .purchase-options__row {
+  --color-text-secondary: var(--rgb-border-subtle);
+}
+
+/* Pink band: fields stay white in dark mode, so their grey text does too */
+[data-theme='dark'] .color-scheme-3 .purchase-options__row {
+  --color-text-secondary: var(--rgb-text-medium);
+}

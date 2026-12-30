@@ -1,0 +1,355 @@
+/* ==========================================================================
+   PMD Beauty: product page layout and gallery
+   Loaded by sections/main-product.liquid only, right after Dawn's
+   section-main-product.css. It restyles Dawn's gallery; switching photos,
+   swipe, zoom, video and 3D models stay Dawn's (media-gallery.js).
+   Everything hangs on .pmd-product, so "Featured product" and the
+   "Choose options" pop-up, which share Dawn's file, keep their own layout.
+   Sections: 1 columns · 2 photo · 3 thumbnails · 4 title and price
+             5 options · 6 quantity and Add to cart · 7 benefits and assurances
+   ========================================================================== */
+
+/* ---------- 1. Columns: photos and details, 1.618 : 1 from 900px ---------- */
+.pmd-product .product__column-sticky {
+  top: calc(var(--header-h) + var(--space-3)); /* Stays clear of the header */
+}
+
+@media screen and (min-width: 900px) {
+  .product.pmd-product:not(.product--no-media, .quick-add-modal *) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--split-major)) minmax(0, var(--split-minor));
+    column-gap: var(--space-5);
+  }
+
+  .product.pmd-product.product--right:not(.product--no-media, .quick-add-modal *) {
+    grid-template-columns: minmax(0, var(--split-minor)) minmax(0, var(--split-major));
+  }
+
+  /* The grid sets the widths, so Dawn's percentages and side padding go */
+  .product.pmd-product:not(.product--no-media, .quick-add-modal *) > .grid__item {
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+}
+
+/* ---------- 2. Photo ---------- */
+.pmd-product media-gallery {
+  --media-radius: var(--radius-l);
+}
+
+/* Zoom, play and 3D signs: always visible, bottom right. The whole photo is
+   the button; this only shows what a click does. */
+.pmd-product .product__media-icon {
+  box-sizing: border-box;
+  inset: auto var(--space-2) var(--space-2) auto;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: var(--border-field);
+  opacity: 1;
+}
+
+.pmd-product .product__media-toggle:focus-visible::after,
+.pmd-product .product__media-toggle.focused::after {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+/* ---------- 3. Thumbnails ---------- */
+.pmd-product .thumbnail {
+  --media-radius: var(--radius-s);
+  box-shadow: 0 0 0 1px var(--color-border-subtle);
+}
+
+.pmd-product .thumbnail[aria-current],
+.pmd-product .thumbnail[aria-current]:focus:not(:focus-visible) {
+  box-shadow: 0 0 0 2px rgb(var(--color-foreground));
+}
+
+.pmd-product .thumbnail:focus-visible,
+.pmd-product .thumbnail.focused {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+/* "Thumbnails" layout: a column left of the photo from 900px */
+@media screen and (min-width: 900px) {
+  .pmd-product.product--thumbnail media-gallery:has(.thumbnail-slider) {
+    display: grid;
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
+
+  .pmd-product.product--thumbnail media-gallery:has(.thumbnail-slider) > * {
+    grid-column: 2;
+  }
+
+  .pmd-product.product--thumbnail .product__media-list {
+    margin-bottom: 0;
+  }
+
+  .pmd-product.product--thumbnail media-gallery > .thumbnail-slider {
+    position: relative;
+    grid-area: 1 / 1;
+  }
+
+  /* Out of the flow, so the photo alone sets the height; more thumbnails
+     than fit scroll. The extra edge leaves room for the focus ring. */
+  .pmd-product.product--thumbnail .thumbnail-list {
+    position: absolute;
+    inset: calc(var(--focus-offset) * -2);
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--space-1);
+    padding: calc(var(--focus-offset) * 2);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .pmd-product.product--thumbnail .thumbnail-list__item {
+    flex: none;
+  }
+}
+
+/* ---------- 4. Title, badges and price ---------- */
+/* "Text" block in the uppercase style above the title */
+.pmd-product .product__text.caption-with-letter-spacing {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  color: rgb(var(--color-link));
+}
+
+.pmd-product .product__title {
+  margin-bottom: 0;
+}
+
+.pmd-product .product__title h1 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+.pmd-product .product__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.pmd-product .badge {
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-button);
+}
+
+.pmd-product .price--large {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-h4);
+  letter-spacing: normal;
+}
+
+.pmd-product .price--large :is(.price__container, .badge) {
+  margin-bottom: 0;
+}
+
+.pmd-product .price--on-sale .price-item--sale {
+  color: rgb(var(--color-link));
+}
+
+.pmd-product .price--on-sale .price-item--regular {
+  font-weight: var(--weight-regular);
+}
+
+/* ---------- 5. Options: colour swatches and pills ---------- */
+.pmd-product :is(.product-form__input--swatch, .product-form__input--pill) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.pmd-product .product-form__input legend {
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-bold);
+  color: rgb(var(--color-foreground));
+}
+
+.pmd-product [data-selected-value] {
+  font-weight: var(--weight-regular);
+}
+
+/* 44px to tap, 32px to see. The ring is on the colour, not on the label */
+.pmd-product .product-form__input--swatch .swatch-input__input + .swatch-input__label {
+  --swatch-input--size: 32px;
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin: 0;
+  outline: none;
+  box-shadow: none;
+  transition: none;
+}
+
+.pmd-product .swatch-input__label > .swatch {
+  border-color: var(--color-field-border);
+}
+
+@media (hover: hover) {
+  .pmd-product .swatch-input__label:hover > .swatch {
+    box-shadow: 0 0 0 2px rgb(var(--color-background)), 0 0 0 3px rgb(var(--color-foreground));
+  }
+}
+
+.pmd-product .swatch-input__input:checked + .swatch-input__label > .swatch {
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgb(var(--color-background)), 0 0 0 4px rgb(var(--color-foreground));
+}
+
+.pmd-product .product-form__input--swatch .swatch-input__input:focus-visible + .swatch-input__label {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+.pmd-product .product-form__input--pill input[type='radio'] + label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border-color: var(--color-field-border);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  letter-spacing: normal;
+  transition: none;
+}
+
+.pmd-product .product-form__input--pill input[type='radio']:is(:hover, :checked) + label {
+  border-color: rgb(var(--color-foreground));
+}
+
+.pmd-product .product-form__input--pill input[type='radio'].disabled:not(:checked) + label {
+  color: rgb(var(--color-text-secondary));
+}
+
+.pmd-product .product-form__input--pill input[type='radio'].disabled:checked + label {
+  color: rgb(var(--color-background));
+}
+
+.pmd-product .product-form__input--pill input[type='radio']:focus-visible + label {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+/* ---------- 6. Quantity and Add to cart ----------
+   One row; the button drops below the stepper where it would get narrower
+   than 199px (small phones, narrow columns). */
+.pmd-product .product__buy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+
+.pmd-product .product__buy-row > * {
+  flex: 1 1 calc(var(--space-7) + var(--space-5));
+  min-width: 0;
+}
+
+.pmd-product .product__buy-row > .product-form__quantity {
+  flex: none;
+  margin: 0;
+}
+
+/* Still read out by screen readers, as the name of the field */
+.pmd-product .product__buy-row .quantity__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pmd-product .product__buy-row .product-form {
+  margin: 0;
+}
+
+.pmd-product .product__buy-row .product-form__buttons {
+  display: grid;
+  gap: var(--space-2);
+  max-width: none;
+}
+
+.pmd-product .product__buy-row .product-form__submit {
+  margin: 0;
+  padding-inline: var(--space-2);
+}
+
+.pmd-product .product-form__button-price::before {
+  content: '\00b7';
+  margin-right: var(--space-1);
+}
+
+/* ---------- 7. Benefits and assurances: Dawn's "Icon with text" block ---------- */
+.pmd-product .icon-with-text {
+  --icon-size: 24px;
+  margin-block: var(--space-3);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.pmd-product .icon-with-text .h4 {
+  color: inherit;
+  font-size: inherit;
+  font-weight: var(--weight-regular);
+  line-height: inherit;
+  letter-spacing: normal;
+}
+
+.pmd-product .icon-with-text .svg-wrapper {
+  color: var(--color-brand-pink);
+  fill: currentcolor;
+}
+
+/* Brand pink is never used on the pink band; the panel on it is grey */
+.color-scheme-3 .pmd-product .icon-with-text:not(.icon-with-text--panel) .svg-wrapper {
+  color: var(--color-accent-alt-deep);
+}
+
+.pmd-product .icon-with-text--vertical {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.pmd-product .icon-with-text--vertical .icon-with-text__item {
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+/* Level with the first line when the text wraps */
+.pmd-product .icon-with-text--vertical :is(.svg-wrapper, img) {
+  flex: none;
+  margin: calc((1lh - var(--icon-size)) / 2) 0 0;
+}
+
+.pmd-product .icon-with-text--panel {
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  color: rgb(var(--color-foreground));
+  background-color: rgb(var(--color-background));
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.pmd-product .icon-with-text--panel .icon-with-text__item {
+  gap: var(--space-2);
+}

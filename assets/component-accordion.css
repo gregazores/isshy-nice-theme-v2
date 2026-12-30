@@ -56,3 +56,93 @@
 .accordion__content img {
   max-width: 100%;
 }
+
+/* ==========================================================================
+   PMD: collapsible rows (brand guide §8 and §10)
+   Restyles Dawn's rows everywhere they are used: "Collapsible row" and
+   complementary products on the product page, and "Collapsible content".
+   Dawn's arrow becomes a plus that turns into a minus. No script: opening,
+   closing and keyboard use are the browser's own <details>.
+   ========================================================================== */
+.accordion {
+  margin-top: var(--space-3);
+  border-top: var(--border-subtle);
+  border-bottom: var(--border-subtle);
+}
+
+.accordion summary {
+  align-items: center;
+  min-height: 64px;
+  padding: var(--space-2) 0;
+  line-height: var(--leading-ui);
+}
+
+.accordion .accordion__title {
+  flex: 1;
+  max-width: none;
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+}
+
+/* Shorter rows with 16px titles beside the photos */
+.product__accordion summary {
+  min-height: 52px;
+}
+
+.product__accordion .accordion__title {
+  font-size: var(--text-ui);
+}
+
+/* Plus and minus: two lines in the same spot; the upright one turns flat.
+   Borders, not backgrounds, so they also show in Windows high contrast. */
+.accordion summary .icon-caret {
+  display: none;
+}
+
+.accordion summary::before,
+.accordion summary::after {
+  content: '';
+  flex: none;
+  width: 16px;
+  border-top: 2px solid currentColor;
+}
+
+.accordion summary::before {
+  order: 1;
+  margin-left: var(--space-2);
+  margin-right: -16px;
+  transform: rotate(90deg);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.accordion summary::after {
+  order: 2;
+  margin-right: 2px;
+}
+
+.accordion details[open] > summary::before {
+  transform: none;
+}
+
+/* Text: lined up with the title; the side padding only leaves room for the
+   focus ring of links */
+.accordion .accordion__content {
+  margin: 0 calc(var(--focus-offset) * -2);
+  padding: 0 calc(var(--focus-offset) * 2) var(--space-3);
+}
+
+/* Boxed rows already have side padding */
+.collapsible-row-layout .accordion .accordion__content {
+  margin-inline: 0;
+}
+
+.accordion details[open] > .accordion__content {
+  animation: pmd-accordion-rise var(--duration-base) var(--ease-out);
+}
+
+@keyframes pmd-accordion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--drop));
+  }
+}

@@ -6,6 +6,7 @@
   @param {string} product_form_id - The product form's unique ID.
   @param {string} section_id - The section ID used to namespace the form and submit button.
   @param {boolean} [show_pickup_availability] - Whether to render pickup availability. Defaults to `false`.
+  @param {boolean} [show_price] - Whether to show the variant's price in the add-to-cart button. Defaults to `false`.
   @param {object} [section] - The current section context, supplied implicitly when rendered from a section and used for IDs and pickup-availability colors.
 
   @example
@@ -77,7 +78,7 @@
             id="ProductSubmitButton-{{ section_id }}"
             type="submit"
             name="add"
-            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
+            class="product-form__submit button button--full-width button--primary"
             {% if product.selected_or_first_available_variant.available == false
               or quantity_rule_soldout
               or product.selected_or_first_available_variant == null
@@ -94,6 +95,22 @@
                 {{ 'products.product.add_to_cart' | t }}
               {%- endif -%}
             </span>
+            {%- if show_price -%}
+              {%- comment -%} PMD: outside the label, which product-form.js rewrites; product-info.js updates it {%- endcomment -%}
+              {%- liquid
+                assign button_variant = product.selected_or_first_available_variant
+                assign button_price = button_variant.price | money
+                if settings.currency_code_enabled
+                  assign button_price = button_variant.price | money_with_currency
+                endif
+              -%}
+              <span
+                id="Button-Price-{{ section_id }}"
+                class="product-form__button-price{% if button_variant.available != true or quantity_rule_soldout %} hidden{% endif %}"
+              >
+                {{- button_price -}}
+              </span>
+            {%- endif -%}
             {%- render 'loading-spinner' -%}
           </button>
           {%- if show_dynamic_checkout -%}
