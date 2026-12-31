@@ -18,7 +18,10 @@
         "author_name": "the PMD Beauty team",
         "show_reading_time": true,
         "show_share": true,
-        "image_shape": "wide"
+        "image_shape": "wide",
+        "note_title": "Written by the PMD Beauty team",
+        "note_text": "<p>This article is for general information and isn't medical advice.</p>",
+        "note_image_alt": ""
       }
     }
   },

@@ -1,0 +1,45 @@
+{% doc %}
+  Cleans up text written in Shopify's editor, such as an article, and prints
+  it. Put it inside an element with the class pmd-prose (assets/pmd-prose.css).
+
+  - Photos load only when the reader gets near them, at 1500px instead of full
+    size: enough for a 720px column on a sharp screen
+  - Empty paragraphs and image tags without a photo, left by pasting, are gone
+  - A paragraph that starts with "Caption:" becomes the caption of the photo
+    above it, without the word
+
+  @param {string} content - The HTML, such as article.content.
+
+  @example
+  <div class="pmd-prose">{% render 'pmd-rich-text', content: article.content %}</div>
+{% enddoc %}
+
+{%- liquid
+  assign text = content | replace: '<meta charset="utf-8">', ''
+  assign text = text | replace: '<p><span></span></p>', '' | replace: '<p>&nbsp;</p>', '' | replace: '<p><br></p>', '' | replace: '<p></p>', ''
+  assign text = text | replace: '<p><span>Caption:', '<p class="pmd-prose__caption"><span>' | replace: '<p>Caption:', '<p class="pmd-prose__caption">'
+  assign parts = text | split: '<img'
+-%}
+{%- for part in parts -%}
+  {%- if forloop.first -%}
+    {{- part -}}
+  {%- else -%}
+    {%- liquid
+      assign attributes = part | split: '>' | first
+      assign tag_end = attributes | append: '>'
+      assign rest = part | remove_first: tag_end
+      if attributes contains 'cdn.shopify.com' or attributes contains '/cdn/shop/'
+        unless attributes contains 'width=1500' or attributes contains '?width='
+          assign attributes = attributes | replace: '?v=', '?width=1500&amp;v='
+        endunless
+      endif
+    -%}
+    {%- if attributes contains 'src=' -%}
+      {%- comment -%} The editor doesn't say how large a photo is, so its size can't be given here {%- endcomment -%}
+      {%- # theme-check-disable ImgWidthAndHeight -%}
+      <img loading="lazy"{{ attributes }}>
+      {%- # theme-check-enable ImgWidthAndHeight -%}
+    {%- endif -%}
+    {{- rest -}}
+  {%- endif -%}
+{%- endfor -%}

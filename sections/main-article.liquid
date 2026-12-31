@@ -3,6 +3,8 @@
   author, reading time and share links, then a wide photo and the text in a
   720px column. The photo is the largest thing on screen, so it loads first.
   Not revealed on scroll: it is the first thing on the page.
+  The text goes through snippets/pmd-rich-text.liquid, with the styles of
+  assets/pmd-prose.css. An author note and a link back to the blog close it.
   Styles: assets/section-blog-post.css.
 {%- endcomment -%}
 
@@ -21,6 +23,7 @@
 -%}
 
 {{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
+{{ 'pmd-prose.css' | asset_url | stylesheet_tag }}
 
 {%- unless settings.type_header_font.system? -%}
   {% comment %}theme-check-disable AssetPreload{% endcomment %}
@@ -84,9 +87,37 @@
   {%- endif -%}
 
   <div class="article-page__body">
-    <div class="rte">
-      {{ article.content }}
+    <div class="rte pmd-prose">
+      {% render 'pmd-rich-text', content: article.content %}
     </div>
+
+    {%- if section.settings.note_title != blank or section.settings.note_text != blank -%}
+      <aside
+        class="article-page__note color-scheme-2"
+        aria-label="{{ 'blogs.article.author_note' | t }}"
+      >
+        {%- if section.settings.note_image -%}
+          {{
+            section.settings.note_image
+            | image_url: width: 267, height: 267, crop: 'center'
+            | image_tag:
+              class: 'article-page__note-image',
+              widths: '89, 178, 267',
+              sizes: '89px',
+              alt: section.settings.note_image_alt,
+              loading: 'lazy'
+          }}
+        {%- endif -%}
+        <div>
+          {%- if section.settings.note_title != blank -%}
+            <p class="article-page__note-title">{{ section.settings.note_title | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.note_text != blank -%}
+            <div class="article-page__note-text rte">{{ section.settings.note_text }}</div>
+          {%- endif -%}
+        </div>
+      </aside>
+    {%- endif -%}
 
     <a class="article-page__back link" href="{{ blog.url }}">
       <span class="svg-wrapper">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
@@ -152,6 +183,34 @@
         { "value": "standard", "label": "t:sections.main-article.settings.image_shape.options__standard.label" }
       ],
       "default": "wide"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-article.settings.header_note.content",
+      "info": "t:sections.main-article.settings.header_note.info"
+    },
+    {
+      "type": "text",
+      "id": "note_title",
+      "label": "t:sections.main-article.settings.note_title.label",
+      "default": "t:sections.main-article.settings.note_title.default"
+    },
+    {
+      "type": "richtext",
+      "id": "note_text",
+      "label": "t:sections.main-article.settings.note_text.label",
+      "default": "t:sections.main-article.settings.note_text.default"
+    },
+    {
+      "type": "image_picker",
+      "id": "note_image",
+      "label": "t:sections.main-article.settings.note_image.label"
+    },
+    {
+      "type": "text",
+      "id": "note_image_alt",
+      "label": "t:sections.main-article.settings.note_image_alt.label",
+      "info": "t:sections.main-article.settings.note_image_alt.info"
     }
   ]
 }

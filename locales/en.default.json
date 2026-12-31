@@ -131,6 +131,7 @@
       "post": "Post comment",
       "back_to_blog": "Back to blog",
       "by_author": "By {{ author }}",
+      "author_note": "About the author",
       "share": "Share this article",
       "success": "Your comment was posted successfully! Thank you!",
       "success_moderated": "Your comment was posted successfully. We will publish it in a little while, as our blog is moderated."

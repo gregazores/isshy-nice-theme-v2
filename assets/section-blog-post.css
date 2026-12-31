@@ -79,10 +79,45 @@
   }
 }
 
-/* ---------- 3. Text ---------- */
+/* ---------- 3. Text ----------
+   The text itself is styled by assets/pmd-prose.css */
 .article-page__body {
   max-width: var(--reading);
   margin-top: var(--space-5);
+}
+
+/* ---------- 4. Author note and link back ---------- */
+.article-page__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-3);
+  border-radius: var(--radius-l);
+  background: rgb(var(--color-background));
+  font-size: var(--text-ui);
+  line-height: var(--leading-body);
+}
+
+.article-page__note-image {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.article-page__note p {
+  margin: 0;
+}
+
+.article-page__note-title {
+  font-weight: var(--weight-bold);
+  color: rgb(var(--color-foreground));
+}
+
+.article-page__note-text {
+  color: rgb(var(--color-text-secondary));
 }
 
 .article-page__back {
@@ -91,6 +126,7 @@
   gap: var(--space-1);
   min-height: var(--target-min);
   margin-top: var(--space-4);
+  font-size: var(--text-ui);
 }
 
 /* Dawn's arrow points right */

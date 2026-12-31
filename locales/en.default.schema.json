@@ -2375,6 +2375,25 @@
           "options__standard": {
             "label": "Standard"
           }
+        },
+        "header_note": {
+          "content": "Author note",
+          "info": "A box under every article. Empty the title and the text to hide it."
+        },
+        "note_title": {
+          "label": "Title",
+          "default": "Written by the PMD Beauty team"
+        },
+        "note_text": {
+          "label": "Text",
+          "default": "<p>This article is for general information and isn't medical advice.</p>"
+        },
+        "note_image": {
+          "label": "Photo"
+        },
+        "note_image_alt": {
+          "label": "Photo description",
+          "info": "For screen readers. Leave empty if the title already says who it is."
         }
       }
     },
