@@ -1,175 +1,99 @@
-.article-template > *:first-child:not(.article-template__hero-container) {
-  margin-top: 5rem;
+/* ==========================================================================
+   PMD Beauty: article page (mockup components.css ".article-head",
+   ".article-hero", ".article-layout"). Replaces Dawn's article styles.
+   Loaded by sections/main-article.liquid.
+   ========================================================================== */
+
+.article-page {
+  padding-block: var(--space-3) var(--section-pad);
 }
 
-@media screen and (min-width: 750px) {
-  .article-template > *:first-child:not(.article-template__hero-container) {
-    margin-top: calc(5rem + var(--page-width-margin));
+/* ---------- 1. Title, date, author, share ---------- */
+.article-page__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  max-width: calc(var(--container) * 0.7); /* mockup: 896px */
+}
+
+.article-page__head .breadcrumb {
+  margin-bottom: 0;
+}
+
+/* Phones: the trail ends at the blog, as the title is right below it. Screen
+   readers still get the full trail. */
+@media (max-width: 599px) {
+  .article-page__head .breadcrumb li:last-child {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
 
-.article-template__hero-container {
-  max-width: 130rem;
-  margin: 0 auto;
-}
-
-.article-template__hero-small {
-  height: 11rem;
-}
-
-.article-template__hero-medium {
-  height: 22rem;
-}
-
-.article-template__hero-large {
-  height: 33rem;
-}
-
-@media screen and (min-width: 750px) and (max-width: 989px) {
-  .article-template__hero-small {
-    height: 22rem;
-  }
-
-  .article-template__hero-medium {
-    height: 44rem;
-  }
-
-  .article-template__hero-large {
-    height: 66rem;
-  }
-}
-
-@media screen and (min-width: 990px) {
-  .article-template__hero-small {
-    height: 27.5rem;
-  }
-
-  .article-template__hero-medium {
-    height: 55rem;
-  }
-
-  .article-template__hero-large {
-    height: 82.5rem;
-  }
-}
-
-.article-template header {
-  margin-top: 4.4rem;
-  margin-bottom: 2rem;
-  line-height: calc(0.8 / var(--font-body-scale));
-}
-
-@media screen and (min-width: 750px) {
-  .article-template header {
-    margin-top: 5rem;
-  }
-}
-
-.article-template__title {
+.article-page__title {
   margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  overflow-wrap: anywhere;
 }
 
-.article-template__title:not(:only-child) {
-  margin-bottom: 1rem;
-}
-
-.article-template__link {
-  font-size: 1.8rem;
+.article-page__meta {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  font-size: var(--text-ui);
+  line-height: var(--leading-body);
+  color: rgb(var(--color-text-secondary));
+}
+
+/* ---------- 2. Photo ----------
+   Phones 4:5, small tablets 1.618:1, from 900px the "Photo shape" setting */
+.article-page__photo {
+  overflow: hidden;
+  margin-top: var(--space-4);
+  aspect-ratio: var(--ratio-banner-mobile);
+  border-radius: var(--radius-l);
+  background: var(--color-placeholder);
+}
+
+.article-page__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focal-point, center);
+}
+
+@media (min-width: 600px) {
+  .article-page__photo {
+    aspect-ratio: var(--ratio-banner);
+  }
+}
+
+@media (min-width: 900px) {
+  .article-page__photo--wide {
+    aspect-ratio: var(--ratio-article);
+  }
+}
+
+/* ---------- 3. Text ---------- */
+.article-page__body {
+  max-width: var(--reading);
+  margin-top: var(--space-5);
+}
+
+.article-page__back {
+  display: inline-flex;
   align-items: center;
-  text-decoration: none;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  margin-top: var(--space-4);
 }
 
-.article-template__link .icon-wrap {
-  display: flex;
-  margin-right: 1rem;
-  transform: rotate(180deg);
-}
-
-.article-template__content {
-  margin-top: 3rem;
-  margin-bottom: 3rem;
-}
-
-.article-template__social-sharing {
-  margin-top: 3rem;
-}
-
-.article-template__social-sharing + header,
-.article-template__social-sharing + .article-template__content {
-  margin-top: 1.5rem;
-}
-
-.article-template__comment-wrapper {
-  margin-top: 5rem;
-  padding: 2.7rem 0;
-}
-
-@media screen and (min-width: 750px) {
-  .article-template__comment-wrapper {
-    margin-top: 6rem;
-    padding: 3.6rem 0;
-  }
-}
-
-.article-template__comment-wrapper h2 {
-  margin-top: 0;
-}
-
-.article-template__comments {
-  margin-bottom: 5rem;
-}
-
-@media screen and (min-width: 750px) {
-  .article-template__comments {
-    margin-bottom: 7rem;
-  }
-}
-
-.article-template__comments-fields {
-  margin-bottom: 4rem;
-}
-
-.article-template__comments-comment {
-  color: rgb(var(--color-body-text));
-  background-color: rgb(var(--color-background));
-  margin-bottom: 1.5rem;
-  padding: 2rem 2rem 1.5rem;
-}
-
-@media screen and (min-width: 750px) {
-  .article-template__comments-comment {
-    padding: 2rem 2.5rem;
-  }
-}
-
-.article-template__comments-comment p {
-  margin: 0 0 1rem;
-}
-
-.article-template__comment-fields > * {
-  margin-bottom: 3rem;
-}
-
-@media screen and (min-width: 750px) {
-  .article-template__comment-fields {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-column-gap: 4rem;
-  }
-}
-
-.article-template__comment-warning {
-  margin: 2rem 0 2.5rem;
-}
-
-@media screen and (min-width: 990px) {
-  .article-template__comments .pagination-wrapper {
-    margin: 5rem 0 8rem;
-  }
-}
-
-.article-template__back:last-child {
-  margin-bottom: 3.2rem;
+/* Dawn's arrow points right */
+.article-page__back .svg-wrapper {
+  transform: scaleX(-1);
 }

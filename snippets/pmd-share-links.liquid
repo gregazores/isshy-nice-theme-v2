@@ -1,0 +1,67 @@
+{% doc %}
+  A row of share links: copy the address, Pinterest, Facebook and email. Plain
+  links, so nothing loads from those sites until a shopper clicks. Copying is
+  <pmd-copy-link> (assets/pmd-copy-link.js). Styles: assets/pmd-share-links.css.
+
+  @param {string} url - Full address to share, starting with https.
+  @param {string} title - Title of the page, for the pin and the email's subject.
+  @param {image} [image] - Photo for the pin.
+
+  @example
+  {% render 'pmd-share-links', url: share_url, title: article.title, image: article.image %}
+{% enddoc %}
+
+{%- liquid
+  assign safe_url = url | url_param_escape
+  assign safe_title = title | url_param_escape
+
+  assign pinterest_url = 'https://www.pinterest.com/pin/create/button/?url=' | append: safe_url | append: '&description=' | append: safe_title
+  if image
+    assign safe_image = image | image_url: width: 1000 | prepend: 'https:' | url_param_escape
+    assign pinterest_url = pinterest_url | append: '&media=' | append: safe_image
+  endif
+  assign facebook_url = 'https://www.facebook.com/sharer/sharer.php?u=' | append: safe_url
+  assign email_url = 'mailto:?subject=' | append: safe_title | append: '&body=' | append: safe_url
+-%}
+
+{{ 'pmd-share-links.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'pmd-copy-link.js' | asset_url }}" defer="defer"></script>
+
+<pmd-copy-link
+  class="share-links"
+  role="group"
+  aria-label="{{ 'general.share.label' | t }}"
+  data-url="{{ url | escape }}"
+  data-copied="{{ 'general.share.success_message' | t }}"
+  data-failed="{{ 'general.share.copy_failed' | t }}"
+>
+  <span class="share-links__label" aria-hidden="true">{{ 'general.share.label' | t }}</span>
+  <button class="share-links__item" type="button" aria-label="{{ 'general.share.copy_to_clipboard' | t }}" data-copy>
+    <span class="share-links__copy">{% render 'pmd-icon', name: 'link' %}</span>
+    <span class="share-links__done">{% render 'pmd-icon', name: 'check' %}</span>
+  </button>
+  <a
+    class="share-links__item"
+    href="{{ pinterest_url | escape }}"
+    target="_blank"
+    rel="noopener"
+    aria-label="{{ 'general.share.on_pinterest' | t }}"
+    aria-describedby="a11y-new-window-message"
+  >
+    {%- render 'pmd-icon', name: 'pinterest' -%}
+  </a>
+  <a
+    class="share-links__item"
+    href="{{ facebook_url | escape }}"
+    target="_blank"
+    rel="noopener"
+    aria-label="{{ 'general.share.on_facebook' | t }}"
+    aria-describedby="a11y-new-window-message"
+  >
+    {%- render 'pmd-icon', name: 'facebook' -%}
+  </a>
+  <a class="share-links__item" href="{{ email_url | escape }}" aria-label="{{ 'general.share.by_email' | t }}">
+    {%- render 'pmd-icon', name: 'mail' -%}
+  </a>
+  <span class="share-links__status" role="status" data-copy-status></span>
+</pmd-copy-link>

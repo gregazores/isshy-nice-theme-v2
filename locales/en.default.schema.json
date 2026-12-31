@@ -2345,48 +2345,35 @@
     },
     "main-article": {
       "name": "Blog post",
-      "blocks": {
-        "featured_image": {
-          "name": "Featured image",
-          "settings": {
-            "image_height": {
-              "label": "Image height",
-              "options__1": {
-                "label": "Adapt to image"
-              },
-              "options__2": {
-                "label": "Small"
-              },
-              "options__3": {
-                "label": "Medium"
-              },
-              "options__4": {
-                "label": "Large"
-              }
-            }
-          }
+      "settings": {
+        "show_breadcrumb": {
+          "label": "Show breadcrumb"
         },
-        "title": {
-          "name": "Title",
-          "settings": {
-            "blog_show_date": {
-              "label": "Date"
-            },
-            "blog_show_author": {
-              "label": "Author"
-            }
-          }
+        "show_date": {
+          "label": "Show date"
         },
-        "content": {
-          "name": "Content"
+        "show_author": {
+          "label": "Show author"
         },
-        "share": {
-          "name": "Share",
-          "settings": {
-            "text": {
-              "label": "Text",
-              "default": "Share"
-            }
+        "author_name": {
+          "label": "Author name",
+          "info": "Shown on every article after the word By, such as: the PMD Beauty team. Leave empty to show the staff member chosen as each article's author."
+        },
+        "show_reading_time": {
+          "label": "Show reading time"
+        },
+        "show_share": {
+          "label": "Show share links",
+          "info": "Copy link, Pinterest, Facebook and email."
+        },
+        "image_shape": {
+          "label": "Photo shape on larger screens",
+          "info": "Phones always use a tall crop. Set the focal point on the article's photo to keep the subject in view.",
+          "options__wide": {
+            "label": "Wide"
+          },
+          "options__standard": {
+            "label": "Standard"
           }
         }
       }
