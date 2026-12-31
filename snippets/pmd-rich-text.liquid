@@ -7,8 +7,22 @@
   - Empty paragraphs and image tags without a photo, left by pasting, are gone
   - A paragraph that starts with "Caption:" becomes the caption of the photo
     above it, without the word
+  - A quote that starts with "Tip:" becomes a tip (snippets/pmd-tip.liquid):
+    the rest of its first line is the title, the other lines the text. With one
+    line only, that line is the text
+  - [product 1] on a line of its own becomes a card of the first of the
+    products (snippets/pmd-product-mention.liquid), [product 2] of the second.
+    A number without a product prints nothing
+  - With heading_ids, each H2 gets an id made from its words, for links such as
+    those of snippets/pmd-toc.liquid
 
   @param {string} content - The HTML, such as article.content.
+  @param {boolean} [heading_ids] - Whether to give the H2 headings ids.
+  @param {product[]} [products] - The products that [product 1], [product 2]... stand for.
+
+  The page loads the styles: pmd-tip.css if the result contains "<pmd-tip",
+  component-price.css and pmd-product-mention.css if it contains
+  "pmd-product-mention".
 
   @example
   <div class="pmd-prose">{% render 'pmd-rich-text', content: article.content %}</div>
@@ -20,6 +34,7 @@
   assign text = text | replace: '<p><span>Caption:', '<p class="pmd-prose__caption"><span>' | replace: '<p>Caption:', '<p class="pmd-prose__caption">'
   assign parts = text | split: '<img'
 -%}
+{%- capture text -%}
 {%- for part in parts -%}
   {%- if forloop.first -%}
     {{- part -}}
@@ -43,3 +58,129 @@
     {{- rest -}}
   {%- endif -%}
 {%- endfor -%}
+{%- endcapture -%}
+
+{%- if text contains '<blockquote' -%}
+  {%- assign tip_start = 'general.tip' | t | append: ':' | downcase -%}
+  {%- assign parts = text | split: '<blockquote' -%}
+  {%- capture text -%}
+    {%- for part in parts -%}
+      {%- if forloop.first -%}
+        {{- part -}}
+      {%- else -%}
+        {%- liquid
+          assign tag_end = part | split: '>' | first | append: '>'
+          assign rest = part | remove_first: tag_end
+          assign quote = rest | split: '</blockquote>' | first
+          assign quote_end = quote | append: '</blockquote>'
+          assign after = rest | remove_first: quote_end
+          assign words = quote | strip_html | replace: '&nbsp;', ' ' | strip
+          assign start = words | slice: 0, tip_start.size
+          assign start_check = start | downcase
+        -%}
+        {%- if start_check == tip_start -%}
+          {%- liquid
+            unless quote contains '<p'
+              assign quote = quote | prepend: '<p>' | append: '</p>'
+            endunless
+            assign lines = quote | replace: '<br>', '</p><p>' | replace: '<br/>', '</p><p>' | replace: '<br />', '</p><p>'
+            assign first_line = lines | split: '</p>' | first | append: '</p>'
+            assign tip_title = first_line | strip_html | replace: '&nbsp;', ' ' | strip | remove_first: start | strip
+            assign tip_content = lines | remove_first: first_line
+            assign content_words = tip_content | strip_html | replace: '&nbsp;', ' ' | strip
+            if content_words == blank
+              assign tip_title = ''
+              assign tip_content = lines | remove_first: start
+            endif
+            render 'pmd-tip', title: tip_title, content: tip_content
+          -%}
+        {%- else -%}
+          {{- '<blockquote' }}{{ part -}}
+        {%- endif -%}
+        {%- if start_check == tip_start -%}{{- after -}}{%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+{%- endif -%}
+
+{%- if heading_ids -%}
+  {%- assign parts = text | split: '<h2' -%}
+  {%- assign used = ' ' -%}
+  {%- capture text -%}
+  {%- for part in parts -%}
+    {%- if forloop.first -%}
+      {{- part -}}
+    {%- else -%}
+      {%- liquid
+        assign attributes = part | split: '>' | first
+        assign tag_end = attributes | append: '>'
+        assign rest = part | remove_first: tag_end
+        assign words = rest | split: '</h2>' | first | strip_html | replace: '&nbsp;', ' ' | strip
+
+        # The same heading twice: the second one gets its number too
+        assign heading_id = words | handleize | prepend: 'part-'
+        assign needle = heading_id | prepend: ' ' | append: ' '
+        if used contains needle
+          assign heading_id = heading_id | append: '-' | append: forloop.index0
+        endif
+        assign used = used | append: heading_id | append: ' '
+
+        unless words == blank or attributes contains ' id="'
+          assign attributes = attributes | append: ' id="' | append: heading_id | append: '"'
+        endunless
+      -%}
+      {{- '<h2' }}{{ attributes }}>{{ rest -}}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- endcapture -%}
+{%- endif -%}
+
+{%- assign text = text | replace: '[Product', '[product' | replace: '[product&nbsp;', '[product ' -%}
+{%- if text contains '[product ' -%}
+  {%- for number in (1..20) -%}
+    {%- liquid
+      assign code = '[product ' | append: number | append: ']'
+      unless text contains code
+        continue
+      endunless
+      # Shopify's lists of products can be looped through, but not read by number
+      assign product = blank
+      for item in products
+        if forloop.index == number
+          assign product = item
+          break
+        endif
+      endfor
+    -%}
+    {%- capture card -%}
+      {%- if product.url != blank -%}
+        {%- render 'pmd-product-mention', product: product -%}
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- liquid
+      # Alone in its paragraph, whatever tags the editor put around it: the card
+      # takes the paragraph's place. In the middle of a sentence: it splits it
+      assign pieces = text | append: ' ' | split: code
+      assign text = pieces | first
+      for piece in pieces offset: 1
+        assign opening = text | split: '<p' | last | prepend: '<p'
+        assign closing = piece | split: '</p>' | first | append: '</p>'
+        assign words = opening | append: closing | strip_html | replace: '&nbsp;', ' ' | strip
+        if words == blank and piece contains '</p>'
+          unless opening contains '</p>'
+            assign text = text | remove_last: opening | append: card
+            assign rest = piece | remove_first: closing
+            assign text = text | append: rest
+            continue
+          endunless
+        endif
+        if card != blank
+          assign text = text | append: '</p>' | append: card | append: '<p>'
+        endif
+        assign text = text | append: piece
+      endfor
+    -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{{- text -}}

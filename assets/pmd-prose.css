@@ -18,8 +18,13 @@
   margin-block: var(--space-3);
 }
 
-/* The first paragraph is larger. "First" at any depth: it and every wrapper
-   around it come first */
+/* The text starts at the top of its box. "First" at any depth: an element and
+   every wrapper around it come first */
+.pmd-prose :first-child:not(.pmd-prose :not(:first-child) *) {
+  margin-top: 0;
+}
+
+/* The first paragraph is larger */
 .pmd-prose p:first-child:not(.pmd-prose :not(:first-child) *) {
   font-size: var(--text-lead);
   line-height: var(--leading-lead);

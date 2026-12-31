@@ -24,6 +24,16 @@
     assign excerpt = 'sections.featured_blog.onboarding_content' | t
   endif
 
+  # Product codes, see snippets/pmd-rich-text.liquid, are not for reading
+  assign excerpt = excerpt | replace: '[Product ', '[product '
+  if excerpt contains '[product '
+    for number in (1..20)
+      assign code = '[product ' | append: number | append: ']'
+      assign excerpt = excerpt | remove: code
+    endfor
+    assign excerpt = excerpt | strip
+  endif
+
   assign heading_tag = heading_tag | default: 'h3'
   assign loading = loading | default: 'lazy'
   assign priority = 'auto'

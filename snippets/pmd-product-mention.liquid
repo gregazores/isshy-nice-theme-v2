@@ -1,0 +1,55 @@
+{% doc %}
+  One product inside a text: photo, name, one line about it and the price. The
+  name is the only link and covers the whole card. The line is the product's
+  "Tagline" metafield, or else the first line of its description.
+  In articles, [product 1] becomes one: see snippets/pmd-rich-text.liquid.
+  The page loads assets/component-price.css and assets/pmd-product-mention.css.
+
+  @param {product} product - The product to show.
+
+  @example
+  {% render 'pmd-product-mention', product: product %}
+{% enddoc %}
+
+{%- liquid
+  assign line = product.metafields.custom.tagline.value | strip_html | strip | escape_once
+  if line == blank
+    assign description = product.description | replace: '</h1>', '</p>' | replace: '</h2>', '</p>' | replace: '</h3>', '</p>' | replace: '</h4>', '</p>' | replace: '</h5>', '</p>' | replace: '</li>', '</p>' | replace: '<br>', '</p>' | split: '</p>'
+    for part in description
+      assign line = part | strip_html | replace: '&nbsp;', ' ' | strip | truncatewords: 20
+      if line != blank
+        break
+      endif
+    endfor
+  endif
+-%}
+<div class="pmd-product-mention">
+  <div class="pmd-product-mention__media">
+    {%- if product.featured_media != blank -%}
+      {{
+        product.featured_media
+        | image_url: width: 300
+        | image_tag:
+          class: 'pmd-product-mention__image',
+          widths: '100, 200, 300',
+          sizes: '89px',
+          loading: 'lazy',
+          alt: ''
+      }}
+    {%- endif -%}
+  </div>
+  <div class="pmd-product-mention__text">
+    <p class="pmd-product-mention__name">
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    </p>
+    {%- if line != blank -%}
+      <p class="pmd-product-mention__line">{{ line }}</p>
+    {%- endif -%}
+    <div class="pmd-product-mention__price">
+      {% render 'price', product: product, price_class: '', show_compare_at_price: true %}
+      {%- unless product.available -%}
+        <span>{{ 'products.product.sold_out' | t }}</span>
+      {%- endunless -%}
+    </div>
+  </div>
+</div>

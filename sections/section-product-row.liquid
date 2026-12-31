@@ -1,6 +1,10 @@
 {%- comment -%}
   Product row (brand guide §9; mockup index.html, "section-product-row"):
   "Trending now" on the home page, or any other collection as one row of cards.
+  Picked products replace the collection. That setting can also be connected to
+  a list of products: on an article, "Products mentioned" (mockup article.html,
+  "article-products") shows those of the metafield custom.products_mentioned,
+  and nothing if it is empty.
   The row is the shared card slider: assets/pmd-card-slider.css and .js, with
   its arrows from snippets/pmd-card-slider-controls.liquid. Cards are
   snippets/card-product.liquid. Heading, spacing and the button are shared
@@ -11,8 +15,22 @@
 
 {%- liquid
   assign collection = section.settings.collection
-  assign products = collection.products
-  assign default_label = 'sections.product_row.label' | t
+  assign products = section.settings.products
+  assign product_count = 0
+  for product in products limit: section.settings.products_to_show
+    # A connected list can hold a product that isn't in the store any more
+    if product.url != blank
+      assign product_count = product_count | plus: 1
+    endif
+  endfor
+
+  assign row_label = 'sections.product_row.label' | t
+  if product_count == 0
+    assign products = collection.products
+    assign product_count = products.size | at_most: section.settings.products_to_show
+    assign row_label = collection.title | default: row_label
+  endif
+
   assign quick_add = 'none'
   if section.settings.quick_add
     assign quick_add = 'standard'
@@ -20,10 +38,8 @@
 
   # Placeholders in the theme editor only; shoppers never see an empty row
   assign show_placeholders = false
-  if products.size == 0 or collection == blank
-    if request.design_mode
-      assign show_placeholders = true
-    endif
+  if product_count == 0 and request.design_mode
+    assign show_placeholders = true
   endif
 
   assign button_link = section.settings.button_link | default: collection.url
@@ -33,7 +49,7 @@
   endif
 -%}
 
-{%- if products.size > 0 or show_placeholders -%}
+{%- if product_count > 0 or show_placeholders -%}
   {{ 'component-card.css' | asset_url | stylesheet_tag }}
   {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
@@ -49,11 +65,11 @@
     {% if section.settings.heading != blank %}
       aria-labelledby="ProductRowTitle-{{ section.id }}"
     {% else %}
-      aria-label="{{ collection.title | default: default_label | escape }}"
+      aria-label="{{ row_label | escape }}"
     {% endif %}
   >
     <pmd-card-slider
-      class="pmd-card-slider page-width"
+      class="pmd-card-slider{% if product_count > 0 and product_count <= 3 %} pmd-card-slider--three{% endif %} page-width"
       data-move="{{ section.settings.move }}"
       data-loop="{{ section.settings.loop }}"
       data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
@@ -96,6 +112,7 @@
         {%- else -%}
           {%- assign skip_styles = false -%}
           {%- for product in products limit: section.settings.products_to_show -%}
+            {%- if product.url == blank -%}{%- continue -%}{%- endif -%}
             <li style="--order: {{ forloop.index0 | at_most: 4 }}">
               {% render 'card-product',
                 card_product: product,
@@ -166,6 +183,13 @@
       "type": "collection",
       "id": "collection",
       "label": "t:sections.section-product-row.settings.collection.label"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "t:sections.section-product-row.settings.products.label",
+      "info": "t:sections.section-product-row.settings.products.info",
+      "limit": 12
     },
     {
       "type": "range",

@@ -1,0 +1,25 @@
+{% doc %}
+  A tip: a light blue box with an info icon, a title and a text. CSS only, so
+  the tags can also be written by hand:
+
+    <pmd-tip role="note">
+      <pmd-tip-title>Esthetician tip</pmd-tip-title>
+      <pmd-tip-content><p>Massage in the morning.</p></pmd-tip-content>
+    </pmd-tip>
+
+  In articles, a quote that starts with "Tip:" becomes one: see
+  snippets/pmd-rich-text.liquid. The page loads assets/pmd-tip.css.
+
+  @param {string} content - The text, as HTML.
+  @param {string} [title] - The title. Defaults to "Tip".
+
+  @example
+  {% render 'pmd-tip', title: 'Esthetician tip', content: '<p>Massage in the morning.</p>' %}
+{% enddoc %}
+
+{%- assign default_title = 'general.tip' | t -%}
+<pmd-tip role="note">
+  {%- render 'pmd-icon', name: 'info' -%}
+  <pmd-tip-title>{{ title | default: default_title }}</pmd-tip-title>
+  <pmd-tip-content>{{ content }}</pmd-tip-content>
+</pmd-tip>

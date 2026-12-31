@@ -18,14 +18,35 @@
         "author_name": "the PMD Beauty team",
         "show_reading_time": true,
         "show_share": true,
+        "show_contents": true,
         "image_shape": "wide",
         "note_title": "Written by the PMD Beauty team",
         "note_text": "<p>This article is for general information and isn't medical advice.</p>",
         "note_image_alt": ""
       }
+    },
+    "products_mentioned": {
+      "type": "section-product-row",
+      "settings": {
+        "heading": "Products mentioned",
+        "text": "",
+        "color_scheme": "scheme-2",
+        "products": "{{ article.metafields.custom.products_mentioned.value }}",
+        "products_to_show": 12,
+        "show_secondary_image": true,
+        "show_rating": true,
+        "quick_add": true,
+        "move": "row",
+        "loop": false,
+        "button_label": "",
+        "button_link": "",
+        "space_above": "standard",
+        "space_below": "standard"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "products_mentioned"
   ]
 }

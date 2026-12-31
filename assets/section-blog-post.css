@@ -81,9 +81,34 @@
 
 /* ---------- 3. Text ----------
    The text itself is styled by assets/pmd-prose.css */
-.article-page__body {
-  max-width: var(--reading);
+.article-page__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
   margin-top: var(--space-5);
+}
+
+.article-page__body,
+.article-page__layout > .pmd-toc {
+  width: 100%;
+  max-width: var(--reading);
+}
+
+/* 720 : 445, the golden split. The list comes first in the page, for the
+   keyboard and screen readers, and is shown on the right */
+@media (min-width: 1200px) {
+  .article-page__layout {
+    grid-template-columns: minmax(0, var(--reading)) minmax(0, var(--sidebar));
+    justify-content: space-between;
+  }
+
+  .article-page__body {
+    grid-area: 1 / 1;
+  }
+
+  .article-page__layout > .pmd-toc {
+    grid-area: 1 / 2;
+  }
 }
 
 /* ---------- 4. Author note and link back ---------- */

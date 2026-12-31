@@ -4,7 +4,11 @@
   720px column. The photo is the largest thing on screen, so it loads first.
   Not revealed on scroll: it is the first thing on the page.
   The text goes through snippets/pmd-rich-text.liquid, with the styles of
-  assets/pmd-prose.css. An author note and a link back to the blog close it.
+  assets/pmd-prose.css. "In this article" (snippets/pmd-toc.liquid) lists its
+  headings: above the text, or beside it from 1200px. An author note and a link
+  back to the blog close it. [product 1] in the text stands for the first
+  product of the article's metafield "Products mentioned"
+  (custom.products_mentioned, a list of products).
   Styles: assets/section-blog-post.css.
 {%- endcomment -%}
 
@@ -86,43 +90,66 @@
     </div>
   {%- endif -%}
 
-  <div class="article-page__body">
-    <div class="rte pmd-prose">
-      {% render 'pmd-rich-text', content: article.content %}
-    </div>
+  {%- capture text -%}
+    {% render 'pmd-rich-text',
+      content: article.content,
+      heading_ids: section.settings.show_contents,
+      products: article.metafields.custom.products_mentioned.value
+    %}
+  {%- endcapture -%}
 
-    {%- if section.settings.note_title != blank or section.settings.note_text != blank -%}
-      <aside
-        class="article-page__note color-scheme-2"
-        aria-label="{{ 'blogs.article.author_note' | t }}"
-      >
-        {%- if section.settings.note_image -%}
-          {{
-            section.settings.note_image
-            | image_url: width: 267, height: 267, crop: 'center'
-            | image_tag:
-              class: 'article-page__note-image',
-              widths: '89, 178, 267',
-              sizes: '89px',
-              alt: section.settings.note_image_alt,
-              loading: 'lazy'
-          }}
-        {%- endif -%}
-        <div>
-          {%- if section.settings.note_title != blank -%}
-            <p class="article-page__note-title">{{ section.settings.note_title | escape }}</p>
-          {%- endif -%}
-          {%- if section.settings.note_text != blank -%}
-            <div class="article-page__note-text rte">{{ section.settings.note_text }}</div>
-          {%- endif -%}
-        </div>
-      </aside>
+  {%- if text contains '<pmd-tip' -%}
+    {{ 'pmd-tip.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
+  {%- if text contains 'pmd-product-mention' -%}
+    {{ 'component-price.css' | asset_url | stylesheet_tag }}
+    {{ 'pmd-product-mention.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
+
+  <div class="article-page__layout">
+    {%- if section.settings.show_contents -%}
+      {%- assign contents_title = 'blogs.article.contents' | t -%}
+      {% render 'pmd-toc', html: text, title: contents_title, id: section.id %}
     {%- endif -%}
 
-    <a class="article-page__back link" href="{{ blog.url }}">
-      <span class="svg-wrapper">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
-      {{ 'blogs.article.back_to_blog' | t }}
-    </a>
+    <div class="article-page__body">
+      <div class="rte pmd-prose">
+        {{ text }}
+      </div>
+
+      {%- if section.settings.note_title != blank or section.settings.note_text != blank -%}
+        <aside
+          class="article-page__note color-scheme-2"
+          aria-label="{{ 'blogs.article.author_note' | t }}"
+        >
+          {%- if section.settings.note_image -%}
+            {{
+              section.settings.note_image
+              | image_url: width: 267, height: 267, crop: 'center'
+              | image_tag:
+                class: 'article-page__note-image',
+                widths: '89, 178, 267',
+                sizes: '89px',
+                alt: section.settings.note_image_alt,
+                loading: 'lazy'
+            }}
+          {%- endif -%}
+          <div>
+            {%- if section.settings.note_title != blank -%}
+              <p class="article-page__note-title">{{ section.settings.note_title | escape }}</p>
+            {%- endif -%}
+            {%- if section.settings.note_text != blank -%}
+              <div class="article-page__note-text rte">{{ section.settings.note_text }}</div>
+            {%- endif -%}
+          </div>
+        </aside>
+      {%- endif -%}
+
+      <a class="article-page__back link" href="{{ blog.url }}">
+        <span class="svg-wrapper">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
+        {{ 'blogs.article.back_to_blog' | t }}
+      </a>
+    </div>
   </div>
 </article>
 
@@ -171,6 +198,13 @@
       "id": "show_share",
       "label": "t:sections.main-article.settings.show_share.label",
       "info": "t:sections.main-article.settings.show_share.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_contents",
+      "label": "t:sections.main-article.settings.show_contents.label",
+      "info": "t:sections.main-article.settings.show_contents.info",
       "default": true
     },
     {

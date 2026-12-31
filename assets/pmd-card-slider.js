@@ -29,7 +29,13 @@ if (!customElements.get('pmd-card-slider')) {
 
     connectedCallback() {
       this.track = this.querySelector('[data-cards]');
-      if (!this.track || this.track.children.length < 2) return;
+      if (!this.track) return;
+      if (this.track.children.length < 2) {
+        // One card: nothing to scroll, so no arrows and no Tab stop (as in update)
+        this.setAttribute('data-fits', '');
+        this.track.tabIndex = -1;
+        return;
+      }
       this.steps = [...this.querySelectorAll('[data-step]')];
       this.status = this.querySelector('[data-card-status]');
       // The order the section printed, for the status while looping

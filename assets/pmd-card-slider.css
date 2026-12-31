@@ -29,6 +29,13 @@
   }
 }
 
+/* Three cards or fewer: three across instead of a gap where the fourth would be */
+@media (min-width: 1200px) {
+  .pmd-card-slider--three {
+    --cards: 3;
+  }
+}
+
 /* Photo tiles and articles are bigger than product cards */
 .pmd-card-slider--tiles {
   --cards: 1.28;

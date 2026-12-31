@@ -750,6 +750,10 @@
         "collection": {
           "label": "Collection"
         },
+        "products": {
+          "label": "Picked products",
+          "info": "Shown instead of the collection. On an article, connect this to its \"Products mentioned\" list."
+        },
         "products_to_show": {
           "label": "Products to show"
         },
@@ -2365,6 +2369,10 @@
         "show_share": {
           "label": "Show share links",
           "info": "Copy link, Pinterest, Facebook and email."
+        },
+        "show_contents": {
+          "label": "Show \"In this article\"",
+          "info": "Built from the article's Heading 2 titles. Shows when there are at least two."
         },
         "image_shape": {
           "label": "Photo shape on larger screens",
