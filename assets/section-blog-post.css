@@ -89,9 +89,19 @@
 }
 
 .article-page__body,
-.article-page__layout > .pmd-toc {
+.article-page__side > .pmd-toc {
   width: 100%;
   max-width: var(--reading);
+}
+
+/* Below 1200px there is no column beside the text: the list is a row above it,
+   and "Products mentioned" under the article shows the products */
+.article-page__side {
+  display: contents;
+}
+
+.article-page__shop {
+  display: none;
 }
 
 /* 720 : 445, the golden split. The list comes first in the page, for the
@@ -106,9 +116,80 @@
     grid-area: 1 / 1;
   }
 
-  .article-page__layout > .pmd-toc {
+  /* Sticks under the header as one, never taller than the window: the list
+     gives way and scrolls by itself */
+  .article-page__side {
+    --side-top: calc(var(--header-h) + var(--space-3));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    position: sticky;
+    top: var(--side-top);
     grid-area: 1 / 2;
+    align-self: start;
+    max-height: calc(100vh - var(--side-top) - var(--space-3));
   }
+
+  .article-page__side > .pmd-toc {
+    position: static;
+    align-self: stretch;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .article-page__shop {
+    display: block;
+    flex: none;
+  }
+}
+
+/* ---------- 3b. "Shop this article" ---------- */
+.article-page__shop-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: rgb(var(--color-foreground));
+}
+
+.article-page__shop-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-page__shop .pmd-product-mention {
+  margin-block: 0;
+}
+
+/* Low windows, such as most laptops: one product, then none */
+@media (max-height: 899px) {
+  .article-page__shop-list > li + li {
+    display: none;
+  }
+}
+
+@media (max-height: 599px) {
+  .article-page__shop {
+    display: none;
+  }
+}
+
+/* ---------- 3c. Topics ---------- */
+.article-page__topics {
+  margin-top: var(--space-5);
+}
+
+.article-page__topics-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  font-weight: var(--weight-bold);
+  color: rgb(var(--color-foreground));
 }
 
 /* ---------- 4. Author note and link back ---------- */

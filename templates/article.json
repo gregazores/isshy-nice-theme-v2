@@ -43,10 +43,31 @@
         "space_above": "standard",
         "space_below": "standard"
       }
+    },
+    "more_posts": {
+      "type": "section-article-row",
+      "settings": {
+        "heading": "More posts like this",
+        "text": "",
+        "color_scheme": "scheme-3",
+        "posts_to_show": 3,
+        "show_date": true,
+        "show_topic": true,
+        "show_reading_time": true,
+        "show_excerpt": true,
+        "layout": "row",
+        "move": "row",
+        "loop": false,
+        "button_label": "All articles",
+        "button_link": "",
+        "space_above": "standard",
+        "space_below": "standard"
+      }
     }
   },
   "order": [
     "main",
-    "products_mentioned"
+    "products_mentioned",
+    "more_posts"
   ]
 }

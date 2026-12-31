@@ -2374,6 +2374,14 @@
           "label": "Show \"In this article\"",
           "info": "Built from the article's Heading 2 titles. Shows when there are at least two."
         },
+        "show_shop": {
+          "label": "Show \"Shop this article\"",
+          "info": "On large screens, up to two of the article's \"Products mentioned\" beside the text. Hidden when the text has product cards itself."
+        },
+        "show_topics": {
+          "label": "Show topics",
+          "info": "The article's first five tags, as links under the text."
+        },
         "image_shape": {
           "label": "Photo shape on larger screens",
           "info": "Phones always use a tall crop. Set the focal point on the article's photo to keep the subject in view.",

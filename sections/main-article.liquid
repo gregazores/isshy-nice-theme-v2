@@ -8,7 +8,10 @@
   headings: above the text, or beside it from 1200px. An author note and a link
   back to the blog close it. [product 1] in the text stands for the first
   product of the article's metafield "Products mentioned"
-  (custom.products_mentioned, a list of products).
+  (custom.products_mentioned, a list of products). From 1200px, "Shop this
+  article" shows up to two of them under the list of headings, unless the text
+  has product cards itself. The article's tags close the text as topics, the
+  buttons of the blog page.
   Styles: assets/section-blog-post.css.
 {%- endcomment -%}
 
@@ -98,24 +101,65 @@
     %}
   {%- endcapture -%}
 
+  {%- comment -%} One reminder while reading: cards in the text, or else this box {%- endcomment -%}
+  {%- capture shop -%}
+    {%- if section.settings.show_shop -%}
+      {%- unless text contains 'pmd-product-mention' -%}
+        {%- assign shop_count = 0 -%}
+        {%- for product in article.metafields.custom.products_mentioned.value -%}
+          {%- if product.url == blank -%}{%- continue -%}{%- endif -%}
+          <li>{% render 'pmd-product-mention', product: product %}</li>
+          {%- assign shop_count = shop_count | plus: 1 -%}
+          {%- if shop_count == 2 -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- assign shop = shop | strip -%}
+
   {%- if text contains '<pmd-tip' -%}
     {{ 'pmd-tip.css' | asset_url | stylesheet_tag }}
   {%- endif -%}
-  {%- if text contains 'pmd-product-mention' -%}
+  {%- if text contains 'pmd-product-mention' or shop != blank -%}
     {{ 'component-price.css' | asset_url | stylesheet_tag }}
     {{ 'pmd-product-mention.css' | asset_url | stylesheet_tag }}
   {%- endif -%}
 
   <div class="article-page__layout">
-    {%- if section.settings.show_contents -%}
-      {%- assign contents_title = 'blogs.article.contents' | t -%}
-      {% render 'pmd-toc', html: text, title: contents_title, id: section.id %}
-    {%- endif -%}
+    <div class="article-page__side">
+      {%- if section.settings.show_contents -%}
+        {%- assign contents_title = 'blogs.article.contents' | t -%}
+        {% render 'pmd-toc', html: text, title: contents_title, id: section.id %}
+      {%- endif -%}
+
+      {%- if shop != blank -%}
+        <aside class="article-page__shop" aria-label="{{ 'blogs.article.shop' | t }}">
+          <p class="article-page__shop-title" aria-hidden="true">{{ 'blogs.article.shop' | t }}</p>
+          <ul class="article-page__shop-list" role="list">
+            {{ shop }}
+          </ul>
+        </aside>
+      {%- endif -%}
+    </div>
 
     <div class="article-page__body">
       <div class="rte pmd-prose">
         {{ text }}
       </div>
+
+      {%- if section.settings.show_topics and article.tags.size > 0 -%}
+        {{ 'pmd-chips.css' | asset_url | stylesheet_tag }}
+        <nav class="article-page__topics" aria-labelledby="ArticleTopics-{{ section.id }}">
+          <p class="article-page__topics-title" id="ArticleTopics-{{ section.id }}">{{ 'blogs.blog.topics' | t }}</p>
+          <ul class="pmd-chips" role="list">
+            {%- for tag in article.tags limit: 5 -%}
+              <li>
+                <a class="pmd-chip" href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
 
       {%- if section.settings.note_title != blank or section.settings.note_text != blank -%}
         <aside
@@ -205,6 +249,20 @@
       "id": "show_contents",
       "label": "t:sections.main-article.settings.show_contents.label",
       "info": "t:sections.main-article.settings.show_contents.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shop",
+      "label": "t:sections.main-article.settings.show_shop.label",
+      "info": "t:sections.main-article.settings.show_shop.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_topics",
+      "label": "t:sections.main-article.settings.show_topics.label",
+      "info": "t:sections.main-article.settings.show_topics.info",
       "default": true
     },
     {
