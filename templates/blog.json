@@ -72,40 +72,47 @@
         "topic_1": {
           "type": "topic",
           "settings": {
-            "tag": "#BrilliantConfidence movements"
+            "tag": "#BrilliantConfidence Movements"
           }
         },
         "topic_2": {
           "type": "topic",
           "settings": {
-            "tag": "At-home spa treatments"
+            "tag": "At-Home Spa Treatments"
           }
         },
         "topic_3": {
           "type": "topic",
           "settings": {
-            "tag": "Beauty technology"
+            "tag": "Beauty Technology"
           }
         },
         "topic_4": {
           "type": "topic",
           "settings": {
-            "tag": "Customer stories"
+            "tag": "Customer Stories & Testimonials"
           }
         },
         "topic_5": {
           "type": "topic",
           "settings": {
-            "tag": "Skincare tips"
+            "tag": "Skincare Tips & Routines"
+          }
+        },
+        "topic_6": {
+          "type": "topic",
+          "settings": {
+            "tag": "Product Tutorials & Guides"
           }
         }
       },
       "block_order": [
-        "topic_1",
+        "topic_5",
         "topic_2",
         "topic_3",
         "topic_4",
-        "topic_5"
+        "topic_6",
+        "topic_1"
       ],
       "settings": {
         "heading": "Latest beauty news and tips",

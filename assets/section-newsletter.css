@@ -1,0 +1,27 @@
+/* ==========================================================================
+   PMD Beauty: newsletter band (mockup components.css ".newsletter")
+   Loaded by sections/section-newsletter.liquid. The form is
+   assets/pmd-email-form.css.
+   ========================================================================== */
+
+.section-newsletter__layout {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.section-newsletter__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-h3);
+}
+
+/* The golden split: text 1, form 1.618 */
+@media (min-width: 900px) {
+  .section-newsletter__layout {
+    grid-template-columns: minmax(0, var(--split-minor)) minmax(0, var(--split-major));
+    align-items: center;
+    gap: var(--space-6);
+  }
+}

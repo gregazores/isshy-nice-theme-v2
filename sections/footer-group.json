@@ -11,6 +11,18 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
+    "newsletter": {
+      "type": "section-newsletter",
+      "settings": {
+        "heading": "Skin tips, straight to your inbox",
+        "text": "<p>Advice from our estheticians, a first look at new devices and members-only offers.</p>",
+        "success": "Thanks for signing up. Look out for our next email.",
+        "consent": "By signing up you agree to receive marketing emails from PMD Beauty. Unsubscribe at any time.",
+        "color_scheme": "scheme-2",
+        "space_above": "standard",
+        "space_below": "standard"
+      }
+    },
     "footer": {
       "type": "footer",
       "blocks": {
@@ -49,6 +61,7 @@
     }
   },
   "order": [
+    "newsletter",
     "footer"
   ]
 }

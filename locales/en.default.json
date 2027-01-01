@@ -86,7 +86,11 @@
   "newsletter": {
     "label": "Email",
     "success": "Thanks for subscribing",
-    "button_label": "Subscribe"
+    "button_label": "Subscribe",
+    "region": "Newsletter",
+    "email": "Email address",
+    "sign_up": "Sign up",
+    "invalid": "Enter an email address like name@example.com."
   },
   "accessibility": {
     "skip_to_text": "Skip to content",

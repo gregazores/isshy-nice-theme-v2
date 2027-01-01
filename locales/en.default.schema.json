@@ -886,6 +886,33 @@
         "name": "Article row"
       }
     },
+    "section-newsletter": {
+      "name": "Newsletter",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "info": "Name an offer here only if new subscribers really get it.",
+          "default": "Skin tips, straight to your inbox"
+        },
+        "text": {
+          "label": "Text",
+          "default": "<p>Advice from our estheticians, a first look at new devices and members-only offers.</p>"
+        },
+        "success": {
+          "label": "Message after signing up",
+          "info": "The form only collects the email address. Mention a code only if an automatic email sends it.",
+          "default": "Thanks for signing up. Look out for our next email."
+        },
+        "consent": {
+          "label": "Consent text",
+          "info": "Under the field. A link to your privacy policy follows it.",
+          "default": "By signing up you agree to receive marketing emails from us. Unsubscribe at any time."
+        }
+      },
+      "presets": {
+        "name": "Newsletter"
+      }
+    },
     "section-device-row": {
       "name": "Device row",
       "settings": {

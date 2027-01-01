@@ -1,0 +1,123 @@
+{%- comment -%}
+  Newsletter band (mockup "newsletter"): heading and text beside an email form.
+  Made for the footer area, where it shows on every page above the footer; it
+  can also be added to a single page. The form is snippets/pmd-email-form.liquid.
+  An offer or a code in the texts must also exist in Shopify: this section only
+  collects the address.
+{%- endcomment -%}
+
+{{ 'section-newsletter.css' | asset_url | stylesheet_tag }}
+
+{%- assign form_id = 'Newsletter-' | append: section.id -%}
+<section
+  class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ form_id }}-title"
+  {% else %}
+    aria-label="{{ 'newsletter.region' | t }}"
+  {% endif %}
+>
+  <div class="page-width">
+    <div class="section-newsletter__layout">
+      {%- if section.settings.heading != blank or section.settings.text != blank -%}
+        <div>
+          {%- if section.settings.heading != blank -%}
+            <h2 class="section-newsletter__title" id="{{ form_id }}-title">
+              {{- section.settings.heading | escape -}}
+            </h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {% render 'pmd-email-form',
+        id: form_id,
+        success: section.settings.success,
+        consent: section.settings.consent
+      %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.section-newsletter.name",
+  "class": "section-newsletter",
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.section-newsletter.settings.heading.label",
+      "info": "t:sections.section-newsletter.settings.heading.info",
+      "default": "t:sections.section-newsletter.settings.heading.default"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.section-newsletter.settings.text.label",
+      "default": "t:sections.section-newsletter.settings.text.default"
+    },
+    {
+      "type": "textarea",
+      "id": "success",
+      "label": "t:sections.section-newsletter.settings.success.label",
+      "info": "t:sections.section-newsletter.settings.success.info",
+      "default": "t:sections.section-newsletter.settings.success.default"
+    },
+    {
+      "type": "textarea",
+      "id": "consent",
+      "label": "t:sections.section-newsletter.settings.consent.label",
+      "info": "t:sections.section-newsletter.settings.consent.info",
+      "default": "t:sections.section-newsletter.settings.consent.default"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.section_space.header"
+    },
+    {
+      "type": "select",
+      "id": "space_above",
+      "label": "t:sections.all.section_space.above.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "select",
+      "id": "space_below",
+      "label": "t:sections.all.section_space.below.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.section-newsletter.presets.name"
+    }
+  ]
+}
+{% endschema %}
