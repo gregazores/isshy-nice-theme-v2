@@ -1,8 +1,8 @@
 /* ==========================================================================
    PMD Beauty: featured articles. Sliding, fading and the nudge are in
    pmd-carousel.css, the large card in pmd-article-card.css, the arrows in
-   pmd-card-slider.css. Here: the row of tabs and the "Next" and "Previous article"
-   buttons.
+   pmd-card-slider.css. Here: the row of tabs, the "Next" and "Previous article"
+   buttons, and the bars between them.
    Loaded by sections/section-featured-articles.liquid.
    ========================================================================== */
 
@@ -42,6 +42,25 @@
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+}
+
+/* Arrow beside the label */
+.article-thumb__label:has(.svg-wrapper) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.article-thumb__label .svg-wrapper {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+/* In front of the label and pointing back (a static flip, not motion) */
+.article-thumb__label--back .svg-wrapper {
+  order: -1;
+  transform: scaleX(-1);
 }
 
 /* ---------- "Next article" and "Previous article" buttons ---------- */
@@ -92,12 +111,15 @@
   transform: scaleX(-1);
 }
 
-/* Below 900px: under the article. The other two layouts start at 900px */
+/* Below 900px: under the article. The other layouts start at 900px */
 .featured-articles__next {
   margin-top: var(--space-3);
 }
 
 .featured-articles__steps,
+.featured-articles__below,
+.featured-articles__cards,
+.featured-articles__progress--head,
 .featured-articles__tabs {
   display: none;
 }
@@ -130,6 +152,168 @@
   .featured-articles__steps--one {
     grid-template-columns: minmax(0, 1fr);
     flex-basis: calc(var(--hero-copy-w) / 2);
+  }
+}
+
+/* ---------- Navigation "Buttons below", from 900px ----------
+   Under a thin line: previous on the left, counter and bars in the middle,
+   next on the right. No boxes: the arrows line up with the page's edges */
+@media (min-width: 900px) {
+  :is(.featured-articles--buttons-below, .featured-articles--panel) .pmd-card-slider__controls {
+    display: none;
+  }
+
+  /* No heading: nothing is left above the article */
+  .featured-articles--buttons-below .pmd-section-head:not(:has(.pmd-section-title)) {
+    display: none;
+  }
+
+  .featured-articles--buttons-below .pmd-section-head:not(:has(.pmd-section-title)) + .featured-articles__slides {
+    margin-top: 0;
+  }
+
+  .featured-articles__below {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: var(--border-subtle);
+  }
+
+  .featured-articles__below .featured-articles__step {
+    max-width: var(--sidebar);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: rgb(var(--color-foreground));
+  }
+
+  .featured-articles__below .article-thumb__label {
+    color: rgb(var(--color-text-secondary));
+  }
+
+  /* Mirrors the previous one. Its column is named, as with two articles it is
+     the only button */
+  .featured-articles__below .featured-articles__step--next {
+    grid-column: 3;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .featured-articles__below .featured-articles__step--next .featured-articles__step-item {
+    flex-direction: row-reverse;
+  }
+
+  .featured-articles__progress {
+    position: relative;
+    display: flex;
+    grid-column: 2;
+  }
+
+  /* Over the top of the bars' buttons, which are taller than they look */
+  .featured-articles__progress .pmd-card-slider__status {
+    position: absolute;
+    inset: 0 0 auto;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* A thin bar inside a button big enough to press */
+  .featured-articles__bar {
+    display: grid;
+    place-items: end center;
+    width: var(--target-min);
+    height: var(--target-min);
+    padding: 0 0 var(--space-1);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--color-border-control);
+    cursor: pointer;
+  }
+
+  .featured-articles__bar::before {
+    content: '';
+    width: var(--space-4);
+    height: calc(var(--space-1) / 2);
+    border-radius: var(--radius-pill);
+    background: currentcolor;
+  }
+
+  /* On the pink band the control grey and brand pink are too faint */
+  .color-scheme-3 .featured-articles__bar {
+    color: rgb(var(--color-text-secondary));
+  }
+
+  .featured-articles__bar[aria-current='true'] {
+    color: var(--color-brand-pink);
+  }
+
+  .color-scheme-3 .featured-articles__bar[aria-current='true'] {
+    color: var(--color-accent-alt);
+  }
+}
+
+/* ---------- Navigation "Buttons below v2", from 900px ----------
+   Bars and counter beside the heading, the article on its panel
+   (pmd-article-card.css, layout "panel"), two cards below */
+@media (min-width: 900px) {
+  .featured-articles__progress--head {
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
+  .featured-articles__progress--head .featured-articles__bar {
+    place-items: center;
+    padding: 0;
+  }
+
+  .featured-articles__progress--head .pmd-card-slider__status {
+    position: static;
+    margin-inline-start: var(--space-1);
+  }
+
+  .featured-articles__cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  /* The photo fills the button's left side, edge to edge */
+  .featured-articles__cards .featured-articles__step {
+    align-items: stretch;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* With two articles it is the only button */
+  .featured-articles__cards .featured-articles__step--next {
+    grid-column: 2;
+  }
+
+  .featured-articles__cards .article-thumb__image {
+    align-self: stretch;
+    width: var(--space-6);
+    height: auto;
+    min-height: var(--space-6);
+    border-radius: 0;
+  }
+
+  .featured-articles__cards .article-thumb__text {
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-1);
+  }
+
+  /* An article without a photo */
+  .featured-articles__cards .article-thumb__text:first-child {
+    padding-inline-start: var(--space-3);
+  }
+
+  .featured-articles__cards .article-thumb__label {
+    color: var(--color-accent-text);
   }
 }
 
@@ -173,6 +357,10 @@
 }
 
 @media (hover: hover) {
+  .featured-articles__bar:not([aria-current='true']):hover {
+    color: rgb(var(--color-foreground));
+  }
+
   :is(.featured-articles__tab, .featured-articles__step):hover .article-thumb__title {
     text-decoration: underline;
   }

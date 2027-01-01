@@ -1,0 +1,63 @@
+/* PMD chip slider: one sideways row of chips at every width, with arrows from
+   750px. Script and markup: assets/pmd-chip-slider.js. Loaded after
+   pmd-chips.css and pmd-card-slider.css by each section that uses it.
+   Below 750px it is the plain row of pmd-chips.css, which swipes, and which a
+   mouse can drag. */
+
+/* The chips need no "1–4 of 8" */
+.pmd-chip-slider .pmd-card-slider__status {
+  display: none;
+}
+
+/* While a mouse drags the row */
+.pmd-chip-slider[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.pmd-chip-slider[data-dragging] .pmd-chip {
+  pointer-events: none;
+}
+
+@media (max-width: 749px) {
+  .pmd-chip-slider .pmd-card-slider__controls {
+    display: none;
+  }
+}
+
+@media (min-width: 750px) {
+  .pmd-chip-slider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* The padding is room for focus rings; the margin keeps the first chip in
+     line with the page. scroll-padding: a chip reached with Tab stops clear of
+     the faded edge */
+  .pmd-chip-slider > .pmd-chips {
+    --fade-before: 0px;
+    --fade-after: 0px;
+    flex-wrap: nowrap;
+    margin: calc(var(--space-1) * -1) 0 calc(var(--space-1) * -1) calc(var(--space-1) * -1);
+    padding: var(--space-1);
+    overflow-x: auto;
+    scroll-padding-inline: var(--space-5);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-before),
+      black calc(100% - var(--fade-after)),
+      transparent
+    );
+  }
+
+  .pmd-chip-slider[data-more-before] > .pmd-chips {
+    --fade-before: var(--space-5);
+  }
+
+  .pmd-chip-slider[data-more-after] > .pmd-chips {
+    --fade-after: var(--space-5);
+  }
+}

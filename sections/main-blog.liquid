@@ -4,7 +4,10 @@
   on phones. Cards are snippets/pmd-article-card.liquid. The page title is in
   "Page header".
   Topics are links to Shopify's own tag pages, and the search goes to the
-  search page, so neither needs a script.
+  search page, so neither needs a script. Setting "Title, topics and search":
+  Standard (topics wrap under the title, search on the right), Slider (search
+  beside the title, topics in one row with arrows, assets/pmd-chip-slider.*) or
+  Dropdown (topics in a dropdown beside the search, assets/pmd-dropdown.css).
 {%- endcomment -%}
 
 {{ 'pmd-article-card.css' | asset_url | stylesheet_tag }}
@@ -33,6 +36,12 @@
     assign used_topics = used_topics | append: handle | append: '|'
   endfor
 
+  assign tools_layout = section.settings.tools_layout
+  assign topic_class = 'pmd-chip'
+  if tools_layout == 'dropdown'
+    assign topic_class = 'pmd-dropdown__link'
+  endif
+
   assign show_search = false
   if section.settings.show_search
     if blog.articles_count > 0 or current_tags.size > 0 or request.design_mode
@@ -59,7 +68,7 @@
     -%}
     <li {{ block.shopify_attributes }}>
       <a
-        class="pmd-chip"
+        class="{{ topic_class }}"
         href="{{ blog.url }}/tagged/{{ handle }}"
         {% if handle == current_topic %}
           aria-current="true"
@@ -72,8 +81,74 @@
 {%- endcapture -%}
 {%- assign topics = topics | strip -%}
 {%- if topics != blank -%}
-  {{ 'pmd-chips.css' | asset_url | stylesheet_tag }}
+  {%- if tools_layout == 'dropdown' -%}
+    {{ 'pmd-dropdown.css' | asset_url | stylesheet_tag }}
+  {%- else -%}
+    {{ 'pmd-chips.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
+  {%- if tools_layout == 'slider' -%}
+    {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
+    {{ 'pmd-chip-slider.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'pmd-chip-slider.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
 {%- endif -%}
+
+{%- comment -%} The three parts, the same in every layout {%- endcomment -%}
+{%- capture tools_title -%}
+  {%- if heading != blank -%}
+    <h2 class="pmd-section-title" id="BlogGridTitle-{{ section.id }}">
+      {{- heading | escape -}}
+    </h2>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture tools_topics -%}
+  <ul
+    {% if tools_layout == 'dropdown' %}
+      class="pmd-dropdown__list"
+    {% else %}
+      class="pmd-chips" data-cards
+    {% endif %}
+    role="list"
+  >
+    <li>
+      <a
+        class="{{ topic_class }}"
+        href="{{ blog.url }}"
+        {% if current_topic == blank %}
+          aria-current="true"
+        {% endif %}
+      >
+        {{- 'blogs.blog.all_topics' | t -}}
+      </a>
+    </li>
+    {{ topics }}
+  </ul>
+{%- endcapture -%}
+{%- capture tools_search -%}
+  {%- if show_search -%}
+    <form action="{{ routes.search_url }}" method="get" role="search" class="blog-search">
+      <div class="field">
+        <input
+          class="field__input blog-search__input"
+          id="BlogSearch-{{ section.id }}"
+          type="search"
+          name="q"
+          placeholder="{{ 'blogs.blog.search' | t }}"
+          required
+        >
+        <label class="field__label" for="BlogSearch-{{ section.id }}">
+          {{- 'blogs.blog.search' | t -}}
+        </label>
+        <input type="hidden" name="type" value="article">
+        <input type="hidden" name="options[prefix]" value="last">
+        <button class="field__button" aria-label="{{ 'general.search.search' | t }}">
+          <span class="svg-wrapper">{{- 'icon-search.svg' | inline_asset_content -}}</span>
+        </button>
+      </div>
+    </form>
+  {%- endif -%}
+{%- endcapture -%}
 
 {%- paginate blog.articles by section.settings.posts_per_page -%}
   <section
@@ -86,56 +161,60 @@
   >
     <div class="page-width">
       {%- if heading != blank or topics != blank or show_search -%}
-        <div class="blog-tools {% render 'pmd-reveal', index: section.index %}">
-          {%- if heading != blank or topics != blank -%}
-            <div class="blog-tools__main">
-              {%- if heading != blank -%}
-                <h2 class="pmd-section-title" id="BlogGridTitle-{{ section.id }}">
-                  {{- heading | escape -}}
-                </h2>
-              {%- endif -%}
-              {%- if topics != blank -%}
-                <nav aria-label="{{ 'blogs.blog.topics' | t }}">
-                  <ul class="pmd-chips" role="list">
-                    <li>
-                      <a
-                        class="pmd-chip"
-                        href="{{ blog.url }}"
-                        {% if current_topic == blank %}
-                          aria-current="true"
-                        {% endif %}
-                      >
-                        {{- 'blogs.blog.all_topics' | t -}}
-                      </a>
-                    </li>
-                    {{ topics }}
-                  </ul>
-                </nav>
-              {%- endif -%}
-            </div>
-          {%- endif -%}
-
-          {%- if show_search -%}
-            <form action="{{ routes.search_url }}" method="get" role="search" class="blog-search">
-              <div class="field">
-                <input
-                  class="field__input blog-search__input"
-                  id="BlogSearch-{{ section.id }}"
-                  type="search"
-                  name="q"
-                  placeholder="{{ 'blogs.blog.search' | t }}"
-                  required
-                >
-                <label class="field__label" for="BlogSearch-{{ section.id }}">
-                  {{- 'blogs.blog.search' | t -}}
-                </label>
-                <input type="hidden" name="type" value="article">
-                <input type="hidden" name="options[prefix]" value="last">
-                <button class="field__button" aria-label="{{ 'general.search.search' | t }}">
-                  <span class="svg-wrapper">{{- 'icon-search.svg' | inline_asset_content -}}</span>
-                </button>
+        <div class="blog-tools{% if tools_layout == 'slider' %} blog-tools--slider{% elsif tools_layout == 'dropdown' %} blog-tools--dropdown{% endif %} {% render 'pmd-reveal', index: section.index %}">
+          {%- if tools_layout == 'dropdown' -%}
+            {{- tools_title -}}
+            {%- if topics != blank -%}
+              <nav class="blog-tools__topics" aria-label="{{ 'blogs.blog.topics' | t }}">
+                <details-disclosure class="pmd-dropdown">
+                  <span class="pmd-dropdown__label" id="BlogTopicLabel-{{ section.id }}">
+                    {{- 'blogs.blog.topic' | t -}}
+                  </span>
+                  <details id="Details-BlogTopic-{{ section.id }}">
+                    <summary
+                      class="pmd-dropdown__button"
+                      aria-labelledby="BlogTopicLabel-{{ section.id }} BlogTopicValue-{{ section.id }}"
+                    >
+                      <span class="pmd-dropdown__value" id="BlogTopicValue-{{ section.id }}">
+                        {%- if current_topic != blank -%}
+                          {{- current_tags.first | escape -}}
+                        {%- else -%}
+                          {{- 'blogs.blog.all_topics' | t -}}
+                        {%- endif -%}
+                      </span>
+                      <span class="svg-wrapper" aria-hidden="true">{{- 'icon-chevron.svg' | inline_asset_content -}}</span>
+                    </summary>
+                    {{- tools_topics -}}
+                  </details>
+                </details-disclosure>
+              </nav>
+            {%- endif -%}
+            {{- tools_search -}}
+          {%- elsif tools_layout == 'slider' -%}
+            {{- tools_title -}}
+            {{- tools_search -}}
+            {%- if topics != blank -%}
+              <nav class="blog-tools__topics" aria-label="{{ 'blogs.blog.topics' | t }}">
+                <pmd-chip-slider class="pmd-card-slider pmd-chip-slider">
+                  {{- tools_topics -}}
+                  {%- liquid
+                    assign previous_label = 'blogs.blog.previous_topics' | t
+                    assign next_label = 'blogs.blog.next_topics' | t
+                    render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
+                  -%}
+                </pmd-chip-slider>
+              </nav>
+            {%- endif -%}
+          {%- else -%}
+            {%- if heading != blank or topics != blank -%}
+              <div class="blog-tools__main">
+                {{- tools_title -}}
+                {%- if topics != blank -%}
+                  <nav aria-label="{{ 'blogs.blog.topics' | t }}">{{ tools_topics }}</nav>
+                {%- endif -%}
               </div>
-            </form>
+            {%- endif -%}
+            {{- tools_search -}}
           {%- endif -%}
         </div>
       {%- endif -%}
@@ -186,6 +265,18 @@
       "id": "heading",
       "label": "t:sections.section-article-row.settings.heading.label",
       "default": "t:sections.section-article-row.settings.heading.default"
+    },
+    {
+      "type": "select",
+      "id": "tools_layout",
+      "label": "t:sections.main-blog.settings.tools_layout.label",
+      "info": "t:sections.main-blog.settings.tools_layout.info",
+      "options": [
+        { "value": "standard", "label": "t:sections.main-blog.settings.tools_layout.options__standard.label" },
+        { "value": "slider", "label": "t:sections.main-blog.settings.tools_layout.options__slider.label" },
+        { "value": "dropdown", "label": "t:sections.main-blog.settings.tools_layout.options__dropdown.label" }
+      ],
+      "default": "standard"
     },
     {
       "type": "range",

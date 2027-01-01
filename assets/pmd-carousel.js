@@ -15,7 +15,7 @@
        <button type="button" data-step="-1">…</button>    previous
        <button type="button" data-step="1">…</button>     next
        <button type="button" data-slide-to="0">…</button> optional tabs
-       <p data-counter-text aria-hidden="true"></p>       optional counter
+       <p data-counter-text aria-hidden="true"></p>       optional counter, one or more
        <span data-next-up="1">…</span>                    optional, one per slide:
                                                           only the coming slide's shows
                                                           (data-prev-up: the one before)
@@ -51,7 +51,7 @@ if (!customElements.get('pmd-carousel')) {
       this.nextUps = [...this.querySelectorAll('[data-next-up]')];
       this.prevUps = [...this.querySelectorAll('[data-prev-up]')];
       this.status = this.querySelector('[data-slide-status]');
-      this.counter = this.querySelector('[data-counter-text]');
+      this.counters = [...this.querySelectorAll('[data-counter-text]')];
       this.index = Math.max(
         0,
         this.slides.findIndex((slide) => slide.classList.contains('is-active'))
@@ -368,7 +368,7 @@ if (!customElements.get('pmd-carousel')) {
       this.tabs.forEach((tab) =>
         tab.setAttribute('aria-current', Number(tab.dataset.slideTo) === this.index ? 'true' : 'false')
       );
-      if (this.counter) this.counter.textContent = this.fill(this.dataset.counter);
+      this.counters.forEach((counter) => (counter.textContent = this.fill(this.dataset.counter)));
       const count = this.slides.length;
       const coming = (this.index + 1) % count;
       const before = (this.index - 1 + count) % count;

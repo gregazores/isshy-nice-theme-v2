@@ -4,6 +4,8 @@
 
   @param {article} [article] - The article. Blank renders a placeholder for the theme editor.
   @param {string} [label] - Small text above the title, such as "Next article".
+  @param {string} [arrow] - `before` or `after`: an arrow beside the label, pointing back or forwards.
+  @param {number} [size] - The photo's width in px, as set in the CSS. Defaults to 55.
 
   @example
   {% render 'pmd-article-thumb', article: article %}
@@ -13,19 +15,30 @@
   if article == blank
     assign title = 'sections.featured_blog.onboarding_title' | t
   endif
+
+  assign size = size | default: 55
+  assign size_2x = size | times: 2
+  assign size_3x = size | times: 3
+  assign image_widths = size | append: ', ' | append: size_2x | append: ', ' | append: size_3x
+  assign image_sizes = size | append: 'px'
 -%}
 {%- if article.image -%}
   {{
     article.image
-    | image_url: width: 165, height: 165, crop: 'center'
-    | image_tag: class: 'article-thumb__image', widths: '55, 110, 165', sizes: '55px', alt: '', loading: 'lazy'
+    | image_url: width: size_3x, height: size_3x, crop: 'center'
+    | image_tag: class: 'article-thumb__image', widths: image_widths, sizes: image_sizes, alt: '', loading: 'lazy'
   }}
 {%- elsif article == blank -%}
   {{ 'blog-apparel-1' | placeholder_svg_tag: 'article-thumb__image placeholder-svg' }}
 {%- endif -%}
 <span class="article-thumb__text">
   {%- if label != blank -%}
-    <span class="article-thumb__label">{{ label | escape }}</span>
+    <span class="article-thumb__label{% if arrow == 'before' %} article-thumb__label--back{% endif %}">
+      {{- label | escape -}}
+      {%- if arrow != blank -%}
+        <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
+      {%- endif -%}
+    </span>
   {%- endif -%}
   <span class="article-thumb__title">{{ title | escape }}</span>
 </span>

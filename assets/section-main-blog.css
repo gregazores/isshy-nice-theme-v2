@@ -34,6 +34,83 @@
   }
 }
 
+/* ---------- Layout "Slider": search beside the title, topics in one row below ----------
+   In the code the search comes before the topics, as it is higher up on large
+   screens. Below 900px it goes under them, as in "Standard" */
+.blog-tools--slider > .blog-search {
+  order: 1;
+}
+
+@media (min-width: 900px) {
+  /* The same three columns as the articles, so the search is as wide as a card */
+  .blog-tools--slider {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-4) var(--grid-gap);
+  }
+
+  .blog-tools--slider > .pmd-section-title {
+    grid-column: 1 / 3;
+  }
+
+  .blog-tools--slider > .blog-search {
+    grid-column: 3;
+    order: 0;
+  }
+
+  .blog-tools--slider > .blog-tools__topics {
+    grid-column: 1 / -1;
+  }
+
+  /* Level with the title, so its name is inside the field. The label stays for
+     screen readers. Same greys as the other fields with their name inside */
+  .blog-tools--slider .blog-search .field__label {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .blog-tools--slider .blog-search__input::placeholder {
+    opacity: 1;
+    color: rgb(var(--rgb-text-medium));
+  }
+
+  [data-theme='dark'] .blog-tools--slider .blog-search__input::placeholder {
+    color: rgb(var(--rgb-border-subtle));
+  }
+
+  /* On the pink band fields stay white in dark mode */
+  [data-theme='dark'] .color-scheme-3 .blog-tools--slider .blog-search__input::placeholder {
+    color: rgb(var(--rgb-text-medium));
+  }
+}
+
+/* ---------- Layout "Dropdown": topics beside the search, both under the title ---------- */
+
+/* The open list lies over the articles, which come later and would cover it */
+.blog-tools--dropdown {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 900px) {
+  /* The articles' three columns: one for the topics, two for the search */
+  .blog-tools--dropdown {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4) var(--grid-gap);
+  }
+
+  .blog-tools--dropdown > :is(.pmd-section-title, .blog-search) {
+    grid-column: 1 / -1;
+  }
+
+  .blog-tools--dropdown > .blog-tools__topics + .blog-search {
+    grid-column: 2 / -1;
+  }
+}
+
 .blog-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

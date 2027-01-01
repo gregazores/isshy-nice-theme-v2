@@ -118,7 +118,10 @@
     "blog": {
       "empty": "There are no articles here yet.",
       "topics": "Topics",
+      "topic": "Topic",
       "all_topics": "All topics",
+      "previous_topics": "Previous topics",
+      "next_topics": "Next topics",
       "search": "Search articles"
     },
     "article": {

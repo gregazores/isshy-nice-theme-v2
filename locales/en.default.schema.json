@@ -816,9 +816,11 @@
         },
         "navigation": {
           "label": "Navigation on larger screens",
-          "info": "From 900 px wide. Tabs name every article; buttons name the previous and the next one, so they work best with three articles. Phones look the same with either.",
+          "info": "From 900 px wide. Tabs name every article; buttons name the previous and the next one. The two with buttons below also show a bar for each article, to go straight to it; v2 puts the text on a pink panel. Phones look the same with all four.",
           "options__tabs": { "label": "Tabs below" },
-          "options__buttons": { "label": "Buttons on top" }
+          "options__buttons": { "label": "Buttons on top" },
+          "options__buttons_below": { "label": "Buttons below" },
+          "options__buttons_below_v2": { "label": "Buttons below v2" }
         }
       },
       "blocks": {
@@ -2443,6 +2445,13 @@
     "main-blog": {
       "name": "Blog posts",
       "settings": {
+        "tools_layout": {
+          "label": "Title, topics and search",
+          "info": "Standard: search on the right, topics wrap under the title. Slider: search beside the title, topics in one row with arrows. Phones look the same with these two. Dropdown: topics in a dropdown beside the search, on phones above it.",
+          "options__standard": { "label": "Standard" },
+          "options__slider": { "label": "Slider" },
+          "options__dropdown": { "label": "Dropdown" }
+        },
         "posts_per_page": {
           "label": "Articles per page",
           "info": "Steps of three, so every row is full on large screens."
