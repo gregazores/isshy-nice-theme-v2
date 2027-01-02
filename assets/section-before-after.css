@@ -1,0 +1,45 @@
+/* Before and after: what the shared parts (pmd-compare.css,
+   pmd-feature-split.css, pmd-quote-card.css) don't cover. */
+
+.before-after .pmd-section-head + .pmd-split {
+  margin-top: var(--space-4);
+}
+
+/* Quotes can be taller than the photo: both start at the top */
+.before-after__split--quotes {
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .pmd-split--reverse > .before-after__media {
+    order: 1;
+  }
+}
+
+.before-after__quotes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.before-after__note {
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: rgb(var(--color-text-secondary));
+}
+
+/* Eyebrow, heading and text above the photos, when quotes take the side */
+.before-after .pmd-section-head__text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.before-after .pmd-section-intro {
+  margin-top: 0;
+}

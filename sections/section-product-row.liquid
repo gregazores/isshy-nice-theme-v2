@@ -5,6 +5,11 @@
   a list of products: on an article, "Products mentioned" (mockup article.html,
   "article-products") shows those of the metafield custom.products_mentioned,
   and nothing if it is empty.
+  "You may also love" (mockup product.html) shows Shopify's own suggestions for
+  the product on the page. They are fetched when the row comes near, by Dawn's
+  <product-recommendations> (assets/global.js): it asks for this section again,
+  now with `recommendations` filled in. Without suggestions the picked products
+  or the collection take their place.
   The row is the shared card slider: assets/pmd-card-slider.css and .js, with
   its arrows from snippets/pmd-card-slider-controls.liquid. Cards are
   snippets/card-product.liquid. Heading, spacing and the button are shared
@@ -15,19 +20,55 @@
 
 {%- liquid
   assign collection = section.settings.collection
-  assign products = section.settings.products
-  assign product_count = 0
-  for product in products limit: section.settings.products_to_show
-    # A connected list can hold a product that isn't in the store any more
-    if product.url != blank
-      assign product_count = product_count | plus: 1
-    endif
-  endfor
+  assign max_count = section.settings.products_to_show
+  assign current_id = product.id
+  assign view_context = 'collection'
 
+  # Suggestions: first without them (waiting), then once more with them
+  assign recommend = false
+  assign waiting = false
+  if section.settings.source == 'recommended'
+    if recommendations.performed
+      assign recommend = true
+    elsif product != blank
+      assign recommend = true
+      assign waiting = true
+    endif
+  endif
+
+  # The first list with something to show wins. Skipped: products that aren't
+  # in the store any more, and the one this page is about
+  assign product_count = 0
   assign row_label = 'sections.product_row.label' | t
-  if product_count == 0
+  if recommend and waiting == false
+    assign products = recommendations.products
+    for item in products
+      if item.url != blank and item.id != current_id and product_count < max_count
+        assign product_count = product_count | plus: 1
+      endif
+    endfor
+    if product_count > 0
+      assign view_context = 'recommendation'
+    endif
+  endif
+  if product_count == 0 and waiting == false
+    assign products = section.settings.products
+    for item in products
+      if item.url != blank and item.id != current_id and product_count < max_count
+        assign product_count = product_count | plus: 1
+      endif
+    endfor
+  endif
+  if product_count == 0 and waiting == false
     assign products = collection.products
-    assign product_count = products.size | at_most: section.settings.products_to_show
+    for item in products
+      if product_count == max_count
+        break
+      endif
+      if item.url != blank and item.id != current_id
+        assign product_count = product_count | plus: 1
+      endif
+    endfor
     assign row_label = collection.title | default: row_label
   endif
 
@@ -49,7 +90,7 @@
   endif
 -%}
 
-{%- if product_count > 0 or show_placeholders -%}
+{%- if product_count > 0 or show_placeholders or waiting -%}
   {{ 'component-card.css' | asset_url | stylesheet_tag }}
   {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
@@ -60,88 +101,108 @@
     <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
   {%- endif -%}
 
-  <section
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }}{% unless show_button %} pmd-section--ends-in-cards{% endunless %} color-{{ section.settings.color_scheme }} gradient"
-    {% if section.settings.heading != blank %}
-      aria-labelledby="ProductRowTitle-{{ section.id }}"
-    {% else %}
-      aria-label="{{ row_label | escape }}"
-    {% endif %}
-  >
-    <pmd-card-slider
-      class="pmd-card-slider{% if product_count > 0 and product_count <= 3 %} pmd-card-slider--three{% endif %} page-width"
-      data-move="{{ section.settings.move }}"
-      data-loop="{{ section.settings.loop }}"
-      data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
-      data-status-loop="{{ 'sections.card_slider.status_one' | t: first: '[first]', count: '[count]' }}"
-    >
-      <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
-        <div class="pmd-section-head__text">
-          {%- if section.settings.heading != blank -%}
-            <h2 class="pmd-section-title" id="ProductRowTitle-{{ section.id }}">
-              {{- section.settings.heading | escape -}}
-            </h2>
-          {%- endif -%}
-          {%- if section.settings.text != blank -%}
-            <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
-          {%- endif -%}
-        </div>
-        {%- liquid
-          assign previous_label = 'sections.product_row.previous' | t
-          assign next_label = 'sections.product_row.next' | t
-          render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
-        -%}
-      </div>
-
-      <ul
-        class="pmd-card-slider__track {% render 'pmd-reveal', index: section.index, part: 'children' %}"
-        role="list"
-        tabindex="0"
-        aria-label="{{ 'sections.product_row.list_label' | t }}"
-        data-cards
+  {%- capture row -%}
+    {%- if product_count > 0 or show_placeholders -%}
+      <section
+        class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }}{% unless show_button %} pmd-section--ends-in-cards{% endunless %} color-{{ section.settings.color_scheme }} gradient"
+        {% if section.settings.heading != blank %}
+          aria-labelledby="ProductRowTitle-{{ section.id }}"
+        {% else %}
+          aria-label="{{ row_label | escape }}"
+        {% endif %}
       >
-        {%- if show_placeholders -%}
-          {%- for i in (1..section.settings.products_to_show) -%}
-            {%- capture placeholder_image -%}
-              product-apparel-{% cycle '1', '2', '3', '4' %}
-            {%- endcapture -%}
-            <li style="--order: {{ forloop.index0 | at_most: 4 }}">
-              {% render 'card-product', placeholder_image: placeholder_image %}
-            </li>
-          {%- endfor -%}
-        {%- else -%}
-          {%- assign skip_styles = false -%}
-          {%- for product in products limit: section.settings.products_to_show -%}
-            {%- if product.url == blank -%}{%- continue -%}{%- endif -%}
-            <li style="--order: {{ forloop.index0 | at_most: 4 }}">
-              {% render 'card-product',
-                card_product: product,
-                media_aspect_ratio: 'square',
-                show_secondary_image: section.settings.show_secondary_image,
-                show_rating: section.settings.show_rating,
-                skip_styles: skip_styles,
-                section_id: section.id,
-                quick_add: quick_add,
-                product_view_context: 'collection'
-              %}
-            </li>
-            {%- assign skip_styles = true -%}
-          {%- endfor -%}
-        {%- endif -%}
-      </ul>
+        <pmd-card-slider
+          class="pmd-card-slider{% if product_count > 0 and product_count <= 3 %} pmd-card-slider--three{% endif %} page-width"
+          data-move="{{ section.settings.move }}"
+          data-loop="{{ section.settings.loop }}"
+          data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
+          data-status-loop="{{ 'sections.card_slider.status_one' | t: first: '[first]', count: '[count]' }}"
+        >
+          <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
+            <div class="pmd-section-head__text">
+              {%- if section.settings.heading != blank -%}
+                <h2 class="pmd-section-title" id="ProductRowTitle-{{ section.id }}">
+                  {{- section.settings.heading | escape -}}
+                </h2>
+              {%- endif -%}
+              {%- if section.settings.text != blank -%}
+                <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
+              {%- endif -%}
+            </div>
+            {%- liquid
+              assign previous_label = 'sections.product_row.previous' | t
+              assign next_label = 'sections.product_row.next' | t
+              render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
+            -%}
+          </div>
 
-      {%- if show_button -%}
-        <div class="pmd-section-more {% render 'pmd-reveal', index: section.index %}">
-          <a class="button button--secondary" href="{{ button_link }}">
-            {{- section.settings.button_label | escape -}}
-            {%- if section.settings.heading != blank -%}
-              <span class="visually-hidden">: {{ section.settings.heading | escape }}</span>
+          <ul
+            class="pmd-card-slider__track {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+            role="list"
+            tabindex="0"
+            aria-label="{{ 'sections.product_row.list_label' | t }}"
+            data-cards
+          >
+            {%- if show_placeholders -%}
+              {%- for i in (1..section.settings.products_to_show) -%}
+                {%- capture placeholder_image -%}
+                  product-apparel-{% cycle '1', '2', '3', '4' %}
+                {%- endcapture -%}
+                <li style="--order: {{ forloop.index0 | at_most: 4 }}">
+                  {% render 'card-product', placeholder_image: placeholder_image %}
+                </li>
+              {%- endfor -%}
+            {%- else -%}
+              {%- assign skip_styles = false -%}
+              {%- assign shown = 0 -%}
+              {%- for item in products -%}
+                {%- if shown == product_count -%}{%- break -%}{%- endif -%}
+                {%- if item.url == blank or item.id == current_id -%}{%- continue -%}{%- endif -%}
+                <li style="--order: {{ shown | at_most: 4 }}">
+                  {% render 'card-product',
+                    card_product: item,
+                    media_aspect_ratio: 'square',
+                    show_secondary_image: section.settings.show_secondary_image,
+                    show_rating: section.settings.show_rating,
+                    skip_styles: skip_styles,
+                    section_id: section.id,
+                    quick_add: quick_add,
+                    product_view_context: view_context
+                  %}
+                </li>
+                {%- assign skip_styles = true -%}
+                {%- assign shown = shown | plus: 1 -%}
+              {%- endfor -%}
             {%- endif -%}
-          </a>
-        </div>
-      {%- endif -%}
-    </pmd-card-slider>
-  </section>
+          </ul>
+
+          {%- if show_button -%}
+            <div class="pmd-section-more {% render 'pmd-reveal', index: section.index %}">
+              <a class="button button--secondary" href="{{ button_link }}">
+                {{- section.settings.button_label | escape -}}
+                {%- if section.settings.heading != blank -%}
+                  <span class="visually-hidden">: {{ section.settings.heading | escape }}</span>
+                {%- endif -%}
+              </a>
+            </div>
+          {%- endif -%}
+        </pmd-card-slider>
+      </section>
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- if recommend -%}
+    <product-recommendations
+      class="pmd-recommendations"
+      data-url="{{ routes.product_recommendations_url }}?limit={{ max_count | at_most: 10 }}&intent=related"
+      data-section-id="{{ section.id }}"
+      data-product-id="{{ current_id }}"
+    >
+      {{- row -}}
+    </product-recommendations>
+  {%- else -%}
+    {{ row }}
+  {%- endif -%}
 {%- endif -%}
 
 {% schema %}
@@ -180,6 +241,17 @@
       "content": "t:sections.section-product-row.settings.header_products.content"
     },
     {
+      "type": "select",
+      "id": "source",
+      "label": "t:sections.section-product-row.settings.source.label",
+      "info": "t:sections.section-product-row.settings.source.info",
+      "options": [
+        { "value": "products", "label": "t:sections.section-product-row.settings.source.options__products.label" },
+        { "value": "recommended", "label": "t:sections.section-product-row.settings.source.options__recommended.label" }
+      ],
+      "default": "products"
+    },
+    {
       "type": "collection",
       "id": "collection",
       "label": "t:sections.section-product-row.settings.collection.label"
@@ -198,7 +270,8 @@
       "max": 12,
       "step": 1,
       "default": 8,
-      "label": "t:sections.section-product-row.settings.products_to_show.label"
+      "label": "t:sections.section-product-row.settings.products_to_show.label",
+      "info": "t:sections.section-product-row.settings.products_to_show.info"
     },
     {
       "type": "checkbox",
@@ -292,6 +365,14 @@
   "presets": [
     {
       "name": "t:sections.section-product-row.presets.name"
+    },
+    {
+      "name": "t:sections.section-product-row.presets.name_recommended",
+      "settings": {
+        "heading": "t:sections.section-product-row.presets.name_recommended",
+        "source": "recommended",
+        "button_label": ""
+      }
     }
   ]
 }

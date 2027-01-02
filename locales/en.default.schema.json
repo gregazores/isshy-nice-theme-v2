@@ -478,6 +478,10 @@
           "info": "After the last card the row carries on with the first, in both directions."
         }
       },
+      "link_name": {
+        "label": "Link name",
+        "info": "One word, such as benefits. A link to #benefits then jumps to this section. Use each name once per page."
+      },
       "section_space": {
         "header": "Space",
         "above": { "label": "Space above" },
@@ -637,6 +641,204 @@
         "name": "Announcement messages"
       }
     },
+    "section-tab-bar": {
+      "name": "Tab bar",
+      "settings": {
+        "help": { "content": "Place it under the product information. Each tab goes to the section with the same \"Link name\". A tab without a section stays hidden from shoppers." }
+      },
+      "blocks": {
+        "tab": {
+          "name": "Tab",
+          "settings": {
+            "label": { "label": "Label" },
+            "target": {
+              "label": "Link name of the section",
+              "info": "Empty uses the label: \"How to use\" goes to how-to-use."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Tab bar",
+        "benefits": "Benefits",
+        "how_it_works": "How it works",
+        "how_to_use": "How to use",
+        "results": "Results",
+        "faqs": "FAQs"
+      }
+    },
+    "section-before-after": {
+      "name": "Before and after",
+      "settings": {
+        "header_photos": { "content": "Photos" },
+        "before": {
+          "label": "Before photo",
+          "info": "Use two photos of the same size, taken from the same angle and in the same light. The section needs both. 2000 x 1236 px works well; on phones the photos are cut to a square."
+        },
+        "before_alt": {
+          "label": "Before photo: description (alt text)",
+          "info": "Say what the photo shows. Empty uses the description saved with the photo."
+        },
+        "before_label": {
+          "label": "Before photo: label",
+          "default": "Before"
+        },
+        "after": {
+          "label": "After photo",
+          "info": "Follows the focal point of the before photo, so the two stay lined up."
+        },
+        "after_alt": {
+          "label": "After photo: description (alt text)",
+          "info": "Say what changed, such as smaller looking pores."
+        },
+        "after_label": {
+          "label": "After photo: label",
+          "default": "After"
+        },
+        "note": {
+          "label": "Note under the photos",
+          "info": "For a study, say how many people took part and for how long.",
+          "default": "<p>Individual results vary.</p>"
+        },
+        "header_text": { "content": "Text" },
+        "caption": { "label": "Small heading" },
+        "heading": { "label": "Heading" },
+        "text": { "label": "Text" },
+        "link_label": {
+          "label": "Link label",
+          "info": "The link shows only with both a label and a link."
+        },
+        "link": { "label": "Link" },
+        "header_layout": { "content": "Layout" },
+        "layout": {
+          "label": "Photo position",
+          "info": "On phones and tablets the photos always come first. With quotes, the heading moves above the photos and the quotes stand beside them.",
+          "options__photos_first": { "label": "Left" },
+          "options__text_first": { "label": "Right" }
+        }
+      },
+      "blocks": {
+        "quote": {
+          "name": "Customer quote",
+          "settings": {
+            "quote": {
+              "label": "Quote",
+              "info": "Use real customer words only. An empty quote is hidden."
+            },
+            "name": { "label": "Name" },
+            "about": {
+              "label": "About",
+              "info": "Such as: on PMD Clean"
+            },
+            "verified": {
+              "label": "Show \"Verified buyer\"",
+              "info": "Only for customers whose purchase you have checked."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Before and after",
+        "name_quotes": "Before and after with quotes",
+        "heading": "See the difference",
+        "text": "<p>Say in a sentence or two what the photos show.</p>",
+        "heading_quotes": "Real results from real people",
+        "text_quotes": "<p>Drag the handle, or use the arrow keys, to compare.</p>",
+        "quote": "<p>Add a real customer quote here.</p>",
+        "quote_name": "Customer name"
+      }
+    },
+    "section-feature-cards": {
+      "name": "Feature cards",
+      "settings": {
+        "heading": { "label": "Heading" },
+        "text": { "label": "Text" },
+        "heading_position": {
+          "label": "Heading position",
+          "info": "Center needs the Grid layout: in a row, the arrows are beside the heading.",
+          "options__left": { "label": "Left" },
+          "options__center": { "label": "Center" }
+        },
+        "header_cards": { "content": "Cards" },
+        "card_style": {
+          "label": "Card style",
+          "options__icon": { "label": "Icon" },
+          "options__text": { "label": "Text only" },
+          "options__photo": { "label": "Photo on top" },
+          "options__thumb": { "label": "Small photo beside the text" }
+        },
+        "show_numbers": {
+          "label": "Number the cards",
+          "info": "For steps that follow one another: 01, 02, 03."
+        },
+        "header_layout": { "content": "Layout" },
+        "layout": {
+          "info": "Grid shows every card, one under the other on phones. Row scrolls sideways when the cards don't fit."
+        },
+        "header_button": { "content": "Button" },
+        "button_label": {
+          "label": "Button label",
+          "info": "The button shows only with both a label and a link."
+        },
+        "button_link": { "label": "Button link" }
+      },
+      "blocks": {
+        "card": {
+          "name": "Card",
+          "settings": {
+            "title": { "label": "Title" },
+            "text": { "label": "Text" },
+            "icon": {
+              "label": "Icon",
+              "info": "Used by the card style Icon.",
+              "options__sparkle": { "label": "Sparkle" },
+              "options__user": { "label": "Person" },
+              "options__lift": { "label": "Lift" },
+              "options__droplet": { "label": "Droplet" },
+              "options__pores": { "label": "Pores" },
+              "options__shield": { "label": "Warranty shield" },
+              "options__check": { "label": "Check mark" },
+              "options__truck": { "label": "Delivery truck" },
+              "options__card": { "label": "Payment card" },
+              "options__refund": { "label": "Money back" },
+              "options__chat": { "label": "Advice" },
+              "options__gift": { "label": "Gift" },
+              "options__none": { "label": "None" }
+            },
+            "image": {
+              "label": "Photo",
+              "info": "Used by the two photo styles. Photo on top is cut to 4:5 (1200 x 1500 px works well), the small photo to a square."
+            },
+            "image_alt": {
+              "label": "Image description (alt text)",
+              "info": "Say what the photo shows. Empty uses the description saved with the photo."
+            }
+          }
+        }
+      },
+      "presets": {
+        "cards": "Feature cards",
+        "steps": "Numbered steps",
+        "photo_steps": "Steps with photos",
+        "tips": "Tips",
+        "cards_heading": "Why you'll love it",
+        "steps_heading": "How it works",
+        "photo_steps_heading": "How to use",
+        "tips_heading": "Tips and tricks",
+        "card": {
+          "title": "Feature title",
+          "text": "<p>Say in a sentence or two what this does for the customer.</p>"
+        },
+        "step": {
+          "title": "Step title",
+          "text": "<p>Describe this step in a sentence or two.</p>"
+        },
+        "tip": {
+          "title": "Tip title",
+          "text": "<p>Share one short, practical tip.</p>"
+        }
+      }
+    },
     "section-trust-strip": {
       "name": "Trust strip",
       "blocks": {
@@ -747,6 +949,12 @@
         "header_products": {
           "content": "Products"
         },
+        "source": {
+          "label": "Show",
+          "info": "Recommendations come from Shopify, for the product on the page. On other pages, or when Shopify has none, the row shows the products below.",
+          "options__products": { "label": "The products below" },
+          "options__recommended": { "label": "Recommendations" }
+        },
         "collection": {
           "label": "Collection"
         },
@@ -755,7 +963,8 @@
           "info": "Shown instead of the collection. On an article, connect this to its \"Products mentioned\" list."
         },
         "products_to_show": {
-          "label": "Products to show"
+          "label": "Products to show",
+          "info": "Shopify recommends 10 at most."
         },
         "show_secondary_image": {
           "label": "Show second image on hover"
@@ -784,7 +993,8 @@
         }
       },
       "presets": {
-        "name": "Product row"
+        "name": "Product row",
+        "name_recommended": "You may also love"
       }
     },
     "section-page-header": {
@@ -2057,95 +2267,23 @@
     "image-with-text": {
       "name": "Image with text",
       "settings": {
-      "header": {
-      "content": "Content"
-      },
-      "header_colors": {
-      "content": "Colors" 
-      },
         "image": {
-          "label": "Image"
+          "label": "Photo",
+          "info": "Cut to 1.618:1 (2000 x 1236 px works well). For a tall photo, set the focal point."
         },
-        "height": {
-          "options__1": {
-            "label": "Adapt to image"
-          },
-          "options__2": {
-            "label": "Small"
-          },
-          "options__3": {
-            "label": "Medium"
-          },
-          "options__4": {
-            "label": "Large"
-          },
-          "label": "Height"
-        },
-        "desktop_image_width": {
-          "options__1": {
-            "label": "Small"
-          },
-          "options__2": {
-            "label": "Medium"
-          },
-          "options__3": {
-            "label": "Large"
-          },
-          "label": "Width"
+        "image_alt": {
+          "label": "Image description (alt text)",
+          "info": "Say what the photo shows. Empty uses the description saved with the photo."
         },
         "layout": {
-          "options__1": {
-            "label": "Image first"
-          },
-          "options__2": {
-            "label": "Image second"
-          },
-          "label": "Placement"
+          "label": "Photo position",
+          "info": "On phones and tablets the photo is always on top.",
+          "options__1": { "label": "Left" },
+          "options__2": { "label": "Right" }
         },
-        "desktop_content_alignment": {
-          "options__1": {
-            "label": "Left"
-          },
-          "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Right"
-          },
-          "label": "Alignment"
-        },
-        "desktop_content_position": {
-          "options__1": {
-            "label": "Top"
-          },
-          "options__2": {
-            "label": "Middle"
-          },
-          "options__3": {
-            "label": "Bottom"
-          },
-          "label": "Position"
-        },
-        "content_layout": {
-          "options__1": {
-            "label": "No overlap"
-          },
-          "options__2": {
-            "label": "Overlap"
-          },
-          "label": "Layout"
-        },
-        "mobile_content_alignment": {
-          "options__1": {
-            "label": "Left"
-          },
-          "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Right"
-          },
-          "label": "Mobile alignment"
+        "stats_note": {
+          "label": "Note under the figures",
+          "info": "For a study, say how many people took part and for how long."
         }
       },
       "blocks": {
@@ -2159,32 +2297,11 @@
           }
         },
         "caption": {
-          "name": "Caption",
+          "name": "Small heading",
           "settings": {
             "text": {
               "label": "Text",
               "default": "Add a tagline"
-            },
-            "text_style": {
-              "label": "Style",
-              "options__1": {
-                "label": "Subtitle"
-              },
-              "options__2": {
-                "label": "Uppercase"
-              }
-            },
-            "caption_size": {
-              "label": "Size",
-              "options__1": {
-                "label": "Small"
-              },
-              "options__2": {
-                "label": "Medium"
-              },
-              "options__3": {
-                "label": "Large"
-              }
             }
           }
         },
@@ -2193,38 +2310,47 @@
           "settings": {
             "text": {
               "label": "Text",
-              "default": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>"
-            },
-            "text_style": {
-              "label": "Style",
-              "options__1": {
-                "label": "Body"
-              },
-              "options__2": {
-                "label": "Subtitle"
-              }
+              "default": "<p>Pair a photo with a short text about a person, a product or an idea.</p>"
             }
           }
         },
         "button": {
-          "name": "Button",
+          "name": "Link",
           "settings": {
             "button_label": {
               "label": "Label",
-              "info": "Leave blank to hide",
-              "default": "Button label"
+              "info": "The link shows only with both a label and a link.",
+              "default": "Read more about it"
             },
-            "button_link": {
-              "label": "Link"
+            "button_link": { "label": "Link" },
+            "button_style": {
+              "label": "Style",
+              "options__link": { "label": "Text link with arrow" },
+              "options__primary": { "label": "Dark button" },
+              "options__secondary": { "label": "Pink button" }
+            }
+          }
+        },
+        "stat": {
+          "name": "Figure",
+          "settings": {
+            "value": {
+              "label": "Figure",
+              "info": "Such as 87% or 12 weeks. A single number counts up when it comes into view."
             },
-            "outline_button": {
-              "label": "Outline style"
+            "label": {
+              "label": "What it means",
+              "info": "Use approved study results only."
             }
           }
         }
       },
       "presets": {
-        "name": "Image with text"
+        "name": "Image with text",
+        "name_stats": "Image with text and figures",
+        "stat_value": "X%",
+        "stat_label": "Say what was measured",
+        "stats_note": "<p>Add the study size and duration here.</p>"
       }
     },
     "multirow": {
@@ -3705,49 +3831,58 @@
     "video": {
       "name": "Video",
       "settings": {
-        "heading": {
-          "label": "Heading",
-          "default": "Video"
-        },
-        "cover_image": {
-          "label": "Cover image"
-        },
+        "header_video": { "content": "Video" },
         "video": {
-          "label": "Video"
+          "label": "Shopify-hosted video",
+          "info": "Upload it in Content > Files. Shoppers see the section once it has a video."
         },
-        "enable_video_looping": {
-          "label": "Loop video"
-        },
-        "header__1": {
-          "content": "Shopify-hosted video"
-        },
-        "header__2": {
-          "content": "Or embed video from URL"
-        },
-        "header__3": {
-          "content": "Layout"
-        },
-        "paragraph": {
-          "content": "Shows when no Shopify-hosted video is selected"
+        "captions": {
+          "label": "Captions file for the hosted video",
+          "info": "Needed for every video with speech. Upload a .vtt file in Content > Files, then paste its name or link here, such as wave-pro.vtt."
         },
         "video_url": {
-          "label": "URL",
-          "info": "Use a YouTube or Vimeo URL"
+          "label": "Or a YouTube or Vimeo link",
+          "info": "Used when there is no Shopify-hosted video. Add the captions on YouTube or Vimeo."
         },
         "description": {
-          "label": "Video alt text",
-          "info": "Describe the video for those using screen readers"
+          "label": "Video description",
+          "info": "For screen readers. Say what the video shows and how long it is, such as: PMD Wave Pro, 1 minute, captions available. Empty uses the heading."
         },
-        "image_padding": {
-          "label": "Add image padding",
-          "info": "Select image padding if you don't want your cover image to be cropped."
+        "enable_video_looping": { "label": "Start again at the end" },
+        "header_cover": { "content": "Cover" },
+        "cover_image": {
+          "label": "Cover photo",
+          "info": "2400 x 1484 px works well. Phones show an upright cut (4:5): set the focal point on the photo. Empty uses the first image of the hosted video."
         },
-        "full_width": {
-          "label": "Full width"
+        "cover_alt": {
+          "label": "Cover photo: description (alt text)",
+          "info": "Empty uses the description saved with the photo."
+        },
+        "heading": { "label": "Heading" },
+        "header_link": { "content": "Link under the video" },
+        "link_label": {
+          "label": "Link label",
+          "info": "For a written version of the video. The link shows only with both a label and a link."
+        },
+        "link": { "label": "Link" },
+        "header_layout": { "content": "Layout" }
+      },
+      "blocks": {
+        "label": {
+          "name": "Label",
+          "settings": {
+            "label": {
+              "label": "Text",
+              "info": "A skin concern or topic, in two or three words. An empty label is hidden."
+            }
+          }
         }
       },
       "presets": {
-        "name": "Video"
+        "name": "Video",
+        "heading": "Watch it in action",
+        "label": "Skin concern",
+        "link_label": "Read the video transcript"
       }
     },
     "slideshow": {
@@ -3914,233 +4049,50 @@
       }
     },
     "collapsible_content": {
-      "name": "Collapsible content",
+      "name": "FAQ",
       "settings": {
-        "caption": {
-          "label": "Caption"
+        "caption": { "label": "Small heading" },
+        "heading": { "label": "Heading" },
+        "text": { "label": "Text" },
+        "link_label": {
+          "label": "Link label",
+          "info": "Such as: Contact us. The link shows only with both a label and a link."
         },
-        "heading": {
-          "label": "Heading",
-          "default": "Collapsible content"
-        },
-        "heading_alignment": {
-          "label": "Heading alignment",
-          "options__1": {
-            "label": "Left"
-          },
-          "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Right"
-          }
-        },
-        "layout_header": {
-          "content": "Layout"
-        },
+        "link": { "label": "Link" },
+        "layout_header": { "content": "Layout" },
         "layout": {
-          "label": "Container",
-          "options__1": {
-            "label": "No container"
-          },
-          "options__2": {
-            "label": "Row container"
-          },
-          "options__3": {
-            "label": "Section container"
-          }
+          "label": "Heading position",
+          "info": "On phones and tablets the heading always comes first.",
+          "options__beside": { "label": "Beside the questions" },
+          "options__above": { "label": "Above the questions" }
         },
-        "container_color_scheme": {
-          "label": "Container color scheme"
-        },
-        "section_color_scheme": {
-        "label": "Section color scheme"
-        },        
-        "open_first_collapsible_row": {
-          "label": "Open first row"
-        },
-        "header": {
-          "content": "Image"
-        },
-        "image": {
-          "label": "Image"
-        },
-        "image_ratio": {
-          "label": "Image ratio",
-          "options__1": {
-            "label": "Adapt to image"
-          },
-          "options__2": {
-            "label": "Small"
-          },
-          "options__3": {
-            "label": "Large"
-          }
-        },
-        "desktop_layout": {
-          "label": "Placement",
-          "options__1": {
-            "label": "Image first"
-          },
-          "options__2": {
-            "label": "Image second"
-          }
-        }
+        "open_first_collapsible_row": { "label": "Start with the first question open" }
       },
       "blocks": {
         "collapsible_row": {
-          "name": "Collapsible row",
+          "name": "Question",
           "settings": {
             "heading": {
-              "default": "Collapsible row",
-              "label": "Heading"
+              "label": "Question",
+              "info": "Empty uses the title of the page below. Shoppers only see a question once it has an answer."
             },
-            "row_content": {
-              "label": "Row content"
-            },
+            "row_content": { "label": "Answer" },
             "page": {
-              "label": "Row content from page"
-            },
-            "icon": {
-              "label": "Icon",
-              "options__1": {
-                "label": "None"
-              },
-              "options__2": {
-                "label": "Apple"
-              },
-              "options__3": {
-                "label": "Banana"
-              },
-              "options__4": {
-                "label": "Bottle"
-              },
-              "options__5": {
-                "label": "Box"
-              },
-              "options__6": {
-                "label": "Carrot"
-              },
-              "options__7": {
-                "label": "Chat bubble"
-              },
-              "options__8": {
-                "label": "Check mark"
-              },
-              "options__9": {
-                "label": "Clipboard"
-              },
-              "options__10": {
-                "label": "Dairy"
-              },
-              "options__11": {
-                "label": "Dairy free"
-              },
-              "options__12": {
-                "label": "Dryer"
-              },
-              "options__13": {
-                "label": "Eye"
-              },
-              "options__14": {
-                "label": "Fire"
-              },
-              "options__15": {
-                "label": "Gluten free"
-              },
-              "options__16": {
-                "label": "Heart"
-              },
-              "options__17": {
-                "label": "Iron"
-              },
-              "options__18": {
-                "label": "Leaf"
-              },
-              "options__19": {
-                "label": "Leather"
-              },
-              "options__20": {
-                "label": "Lightning bolt"
-              },
-              "options__21": {
-                "label": "Lipstick"
-              },
-              "options__22": {
-                "label": "Lock"
-              },
-              "options__23": {
-                "label": "Map pin"
-              },
-              "options__24": {
-                "label": "Nut free"
-              },
-              "options__25": {
-                "label": "Pants"
-              },
-              "options__26": {
-                "label": "Paw print"
-              },
-              "options__27": {
-                "label": "Pepper"
-              },
-              "options__28": {
-                "label": "Perfume"
-              },
-              "options__29": {
-                "label": "Plane"
-              },
-              "options__30": {
-                "label": "Plant"
-              },
-              "options__31": {
-                "label": "Price tag"
-              },
-              "options__32": {
-                "label": "Question mark"
-              },
-              "options__33": {
-                "label": "Recycle"
-              },
-              "options__34": {
-                "label": "Return"
-              },
-              "options__35": {
-                "label": "Ruler"
-              },
-              "options__36": {
-                "label": "Serving dish"
-              },
-              "options__37": {
-                "label": "Shirt"
-              },
-              "options__38": {
-                "label": "Shoe"
-              },
-              "options__39": {
-                "label": "Silhouette"
-              },
-              "options__40": {
-                "label": "Snowflake"
-              },
-              "options__41": {
-                "label": "Star"
-              },
-              "options__42": {
-                "label": "Stopwatch"
-              },
-              "options__43": {
-                "label": "Truck"
-              },
-              "options__44": {
-                "label": "Washing"
-              }
+              "label": "Answer from a page",
+              "info": "Shown after the answer above. Handy for one text used in several places, such as shipping."
             }
           }
         }
       },
       "presets": {
-        "name": "Collapsible content"
+        "name": "FAQ",
+        "heading": "Frequently asked questions",
+        "text": "<p>Can't find your answer? Our team is happy to help.</p>",
+        "question_1": "How do I use it?",
+        "question_2": "How often should I use it?",
+        "question_3": "Is it right for my skin?",
+        "question_4": "What does the warranty cover?",
+        "answer": "<p>Write the answer here. Keep it short, and start with the answer itself.</p>"
       }
     },
     "disclosures": {

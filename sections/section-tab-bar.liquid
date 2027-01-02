@@ -1,0 +1,140 @@
+{%- comment -%}
+  Tab bar (brand guide §8 "Tabs" and §10; mockup "product-tab-bar"): links to
+  the sections of a page. It sticks under the header and marks the part in
+  view. A tab goes to the section whose setting "Link name" matches; the tab
+  of a section that isn't on the page is hidden by the script, except in the
+  theme editor.
+  The row that scrolls sideways on phones is the shared chip slider, without
+  arrows; marking is shared with "In this article" (assets/pmd-toc.js).
+  Styles: assets/pmd-tab-bar.css. Script: assets/pmd-tab-bar.js. Without
+  JavaScript the links and the sticking still work.
+{%- endcomment -%}
+
+{%- capture tabs -%}
+  {%- for block in section.blocks -%}
+    {%- if block.settings.label != blank -%}
+      {%- assign target = block.settings.target | handleize -%}
+      {%- if target == blank -%}
+        {%- assign target = block.settings.label | handleize -%}
+      {%- endif -%}
+      <li {{ block.shopify_attributes }}>
+        <a
+          class="pmd-tab-bar__link"
+          href="#{{ target }}"
+          data-label="{{ block.settings.label | escape }}"
+        >
+          {{- block.settings.label | escape -}}
+        </a>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if tabs != blank -%}
+  {{ 'pmd-tab-bar.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'pmd-chip-slider.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'pmd-toc.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'pmd-tab-bar.js' | asset_url }}" defer="defer"></script>
+
+  <pmd-tab-bar
+    class="pmd-tab-bar color-{{ section.settings.color_scheme }} gradient"
+    {% if request.design_mode %}
+      data-show-all
+    {% endif %}
+  >
+    <nav class="page-width" aria-label="{{ 'sections.tab_bar.label' | t }}">
+      <pmd-chip-slider class="pmd-tab-bar__row">
+        <ul class="pmd-tab-bar__list" role="list" data-cards>
+          {{ tabs }}
+        </ul>
+      </pmd-chip-slider>
+    </nav>
+  </pmd-tab-bar>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.section-tab-bar.name",
+  "class": "section-tab-bar",
+  "limit": 1,
+  "max_blocks": 8,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.section-tab-bar.settings.help.content"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "t:sections.section-tab-bar.blocks.tab.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.section-tab-bar.blocks.tab.settings.label.label"
+        },
+        {
+          "type": "text",
+          "id": "target",
+          "label": "t:sections.section-tab-bar.blocks.tab.settings.target.label",
+          "info": "t:sections.section-tab-bar.blocks.tab.settings.target.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.section-tab-bar.presets.name",
+      "blocks": [
+        {
+          "type": "tab",
+          "settings": {
+            "label": "t:sections.section-tab-bar.presets.benefits"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "label": "t:sections.section-tab-bar.presets.how_it_works"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "label": "t:sections.section-tab-bar.presets.how_to_use"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "label": "t:sections.section-tab-bar.presets.results"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "label": "t:sections.section-tab-bar.presets.faqs"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -49,6 +49,11 @@ html {
   opacity: 1;
 }
 
+/* Hidden above the window: no shadow over what is at the top now */
+.section-header.is-hidden:not(:has(:focus-visible)) .header-wrapper::after {
+  opacity: 0;
+}
+
 /* ---------- 2. Bar: 56px mobile, 64px desktop ---------- */
 .header__bar {
   display: flex;

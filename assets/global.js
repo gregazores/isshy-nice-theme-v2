@@ -1255,6 +1255,9 @@ class ProductRecommendations extends HTMLElement {
 
         if (recommendations?.innerHTML.trim().length) {
           this.innerHTML = recommendations.innerHTML;
+          // PMD: animations.js only watches what is on the page at load; cards
+          // that arrive later would wait for their reveal forever
+          window.initializeScrollAnimationTrigger?.(this, window.Shopify?.designMode);
         }
 
         if (!this.querySelector('slideshow-component') && this.classList.contains('complementary-products')) {

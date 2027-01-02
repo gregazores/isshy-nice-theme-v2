@@ -1,0 +1,364 @@
+{%- comment -%}
+  Before and after (brand guide §9; mockup "section-before-after"): two photos
+  with a handle to compare them, beside a heading and text. With customer
+  quotes, the quotes stand beside the photos and the heading moves above.
+  Built from shared parts: snippets/pmd-compare.liquid (photos),
+  snippets/pmd-quote-card.liquid (quotes), assets/pmd-feature-split.css (the
+  golden split). Shared section styles: assets/pmd-base.css §11.
+{%- endcomment -%}
+
+{%- liquid
+  # Shoppers only see the photos when both are there; the editor shows drawings
+  assign before = section.settings.before
+  assign after = section.settings.after
+  assign has_photos = false
+  if before != blank and after != blank
+    assign has_photos = true
+  elsif request.design_mode
+    assign has_photos = true
+  endif
+
+  assign quote_count = 0
+  for block in section.blocks
+    if block.settings.quote != blank
+      assign quote_count = quote_count | plus: 1
+    endif
+  endfor
+
+  assign show_link = false
+  if section.settings.link_label != blank and section.settings.link != blank
+    assign show_link = true
+  endif
+  assign link_name = section.settings.link_name | handleize
+
+  # The box is square on phones and --ratio-banner from 900px. A photo wider
+  # than its box is cropped at the sides, so it is drawn wider than the box
+  assign zoom_small = 1.0
+  assign zoom_large = 1.0
+  if before.aspect_ratio > 1
+    assign zoom_small = before.aspect_ratio | times: 1.0 | round: 2
+  endif
+  if before.aspect_ratio > 1.618
+    assign zoom_large = before.aspect_ratio | divided_by: 1.618 | round: 2
+  endif
+-%}
+
+{%- capture sizes -%}
+  (min-width: 1280px) calc(694px * {{ zoom_large }}), (min-width: 900px) calc(56vw * {{ zoom_large }}), calc(100vw * {{ zoom_small }})
+{%- endcapture -%}
+
+{%- capture text -%}
+  {%- if section.settings.caption != blank -%}
+    <p class="pmd-eyebrow">{{ section.settings.caption | escape }}</p>
+  {%- endif -%}
+  {%- if section.settings.heading != blank -%}
+    <h2 class="pmd-section-title" id="BeforeAfterTitle-{{ section.id }}">
+      {{- section.settings.heading | escape -}}
+    </h2>
+  {%- endif -%}
+  {%- if section.settings.text != blank -%}
+    <div class="{% if quote_count > 0 %}pmd-section-intro {% endif %}rte">{{ section.settings.text }}</div>
+  {%- endif -%}
+  {%- if show_link -%}
+    <a class="pmd-link" href="{{ section.settings.link }}">
+      {{- section.settings.link_label | escape -}}
+      <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
+    </a>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- liquid
+  assign has_side = false
+  if quote_count > 0 or text != blank
+    assign has_side = true
+  endif
+-%}
+
+{%- if has_photos or quote_count > 0 -%}
+  {{ 'pmd-feature-split.css' | asset_url | stylesheet_tag }}
+  {%- if has_photos -%}
+    {{ 'pmd-compare.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'pmd-compare.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+  {%- if quote_count > 0 -%}
+    {{ 'pmd-quote-card.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
+  {{ 'section-before-after.css' | asset_url | stylesheet_tag }}
+
+  <section
+    {% if link_name != blank %}
+      id="{{ link_name }}"
+    {% endif %}
+    class="before-after pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    {% if section.settings.heading != blank %}
+      aria-labelledby="BeforeAfterTitle-{{ section.id }}"
+    {% else %}
+      aria-label="{{ 'sections.before_after.label' | t }}"
+    {% endif %}
+  >
+    <div class="page-width">
+      {%- if quote_count > 0 and text != blank -%}
+        <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
+          <div class="pmd-section-head__text">{{ text }}</div>
+        </div>
+      {%- endif -%}
+
+      <div class="pmd-split{% if quote_count > 0 %} before-after__split--quotes{% endif %}{% if section.settings.layout == 'text_first' %} pmd-split--reverse{% endif %}{% unless has_photos and has_side %} pmd-split--single{% endunless %}">
+        {%- if has_photos -%}
+          <div class="before-after__media {% render 'pmd-reveal', index: section.index %}">
+            {% render 'pmd-compare',
+              before: before,
+              after: after,
+              before_alt: section.settings.before_alt,
+              after_alt: section.settings.after_alt,
+              before_label: section.settings.before_label,
+              after_label: section.settings.after_label,
+              sizes: sizes
+            %}
+            {%- if section.settings.note != blank -%}
+              <div class="before-after__note rte">{{ section.settings.note }}</div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if quote_count > 0 -%}
+          {%- assign order = 0 -%}
+          <ul
+            class="before-after__quotes {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+            role="list"
+          >
+            {%- for block in section.blocks -%}
+              {%- if block.settings.quote != blank -%}
+                <li style="--order: {{ order }}" {{ block.shopify_attributes }}>
+                  {% render 'pmd-quote-card',
+                    quote: block.settings.quote,
+                    name: block.settings.name,
+                    about: block.settings.about,
+                    verified: block.settings.verified
+                  %}
+                </li>
+                {%- assign order = order | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- elsif text != blank -%}
+          <div class="pmd-split__body {% render 'pmd-reveal', index: section.index %}">{{ text }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.section-before-after.name",
+  "class": "section-before-after",
+  "max_blocks": 3,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.section-before-after.settings.header_photos.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "before",
+      "label": "t:sections.section-before-after.settings.before.label",
+      "info": "t:sections.section-before-after.settings.before.info"
+    },
+    {
+      "type": "text",
+      "id": "before_alt",
+      "label": "t:sections.section-before-after.settings.before_alt.label",
+      "info": "t:sections.section-before-after.settings.before_alt.info"
+    },
+    {
+      "type": "text",
+      "id": "before_label",
+      "label": "t:sections.section-before-after.settings.before_label.label",
+      "default": "t:sections.section-before-after.settings.before_label.default"
+    },
+    {
+      "type": "image_picker",
+      "id": "after",
+      "label": "t:sections.section-before-after.settings.after.label",
+      "info": "t:sections.section-before-after.settings.after.info"
+    },
+    {
+      "type": "text",
+      "id": "after_alt",
+      "label": "t:sections.section-before-after.settings.after_alt.label",
+      "info": "t:sections.section-before-after.settings.after_alt.info"
+    },
+    {
+      "type": "text",
+      "id": "after_label",
+      "label": "t:sections.section-before-after.settings.after_label.label",
+      "default": "t:sections.section-before-after.settings.after_label.default"
+    },
+    {
+      "type": "richtext",
+      "id": "note",
+      "label": "t:sections.section-before-after.settings.note.label",
+      "info": "t:sections.section-before-after.settings.note.info",
+      "default": "t:sections.section-before-after.settings.note.default"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.section-before-after.settings.header_text.content"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:sections.section-before-after.settings.caption.label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.section-before-after.settings.heading.label"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.section-before-after.settings.text.label"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:sections.section-before-after.settings.link_label.label",
+      "info": "t:sections.section-before-after.settings.link_label.info"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.section-before-after.settings.link.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.section-before-after.settings.header_layout.content"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.section-before-after.settings.layout.label",
+      "info": "t:sections.section-before-after.settings.layout.info",
+      "options": [
+        { "value": "photos_first", "label": "t:sections.section-before-after.settings.layout.options__photos_first.label" },
+        { "value": "text_first", "label": "t:sections.section-before-after.settings.layout.options__text_first.label" }
+      ],
+      "default": "photos_first"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "options": [
+        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
+        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
+        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
+        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
+      ],
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "link_name",
+      "label": "t:sections.all.link_name.label",
+      "info": "t:sections.all.link_name.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.section_space.header"
+    },
+    {
+      "type": "select",
+      "id": "space_above",
+      "label": "t:sections.all.section_space.above.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "select",
+      "id": "space_below",
+      "label": "t:sections.all.section_space.below.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "t:sections.section-before-after.blocks.quote.name",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "quote",
+          "label": "t:sections.section-before-after.blocks.quote.settings.quote.label",
+          "info": "t:sections.section-before-after.blocks.quote.settings.quote.info"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.section-before-after.blocks.quote.settings.name.label"
+        },
+        {
+          "type": "text",
+          "id": "about",
+          "label": "t:sections.section-before-after.blocks.quote.settings.about.label",
+          "info": "t:sections.section-before-after.blocks.quote.settings.about.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "verified",
+          "label": "t:sections.section-before-after.blocks.quote.settings.verified.label",
+          "info": "t:sections.section-before-after.blocks.quote.settings.verified.info",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.section-before-after.presets.name",
+      "settings": {
+        "heading": "t:sections.section-before-after.presets.heading",
+        "text": "t:sections.section-before-after.presets.text"
+      }
+    },
+    {
+      "name": "t:sections.section-before-after.presets.name_quotes",
+      "settings": {
+        "heading": "t:sections.section-before-after.presets.heading_quotes",
+        "text": "t:sections.section-before-after.presets.text_quotes",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": [
+        {
+          "type": "quote",
+          "settings": {
+            "quote": "t:sections.section-before-after.presets.quote",
+            "name": "t:sections.section-before-after.presets.quote_name"
+          }
+        },
+        {
+          "type": "quote",
+          "settings": {
+            "quote": "t:sections.section-before-after.presets.quote",
+            "name": "t:sections.section-before-after.presets.quote_name"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

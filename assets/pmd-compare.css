@@ -1,0 +1,146 @@
+/* PMD compare: two photos with a handle between them (mockup ".ba"). Markup:
+   snippets/pmd-compare.liquid. --position is the handle's place in percent,
+   set by assets/pmd-compare.js. */
+
+.pmd-compare {
+  --position: 50;
+  display: block; /* custom elements are inline by default */
+  border-radius: var(--radius-l);
+}
+
+/* Cuts the corners here, not on the element itself, or the focus ring would
+   be cut too. pan-y: a finger moving up or down still scrolls the page */
+.pmd-compare__box {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: var(--radius-l);
+  background: var(--color-placeholder);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (min-width: 900px) {
+  .pmd-compare__box {
+    aspect-ratio: var(--ratio-banner);
+  }
+}
+
+.pmd-compare__layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The second photo lies on top, cut off at the handle. Its label is cut with
+   it, and covers the other one: a label never names the wrong photo */
+.pmd-compare__layer--after {
+  clip-path: inset(0 0 0 calc(var(--position) * 1%));
+}
+
+.pmd-compare__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focal-point, center);
+  background: var(--color-placeholder);
+}
+
+.pmd-compare__label {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  left: var(--space-2);
+  max-width: calc(50% - var(--space-4));
+  padding: calc(var(--space-1) / 2) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-base);
+  color: var(--color-text-strongest);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+}
+
+.pmd-compare__layer--after .pmd-compare__label {
+  right: var(--space-2);
+  left: auto;
+}
+
+.pmd-compare__handle {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 0;
+  transform: translateX(calc(var(--position) * 1cqw));
+  pointer-events: none;
+}
+
+.pmd-compare__handle::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--color-base);
+}
+
+.pmd-compare__knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--target-min) / -2);
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin-top: calc(var(--target-min) / -2);
+  border-radius: 50%;
+  background: var(--color-base);
+  box-shadow: var(--shadow-card-hover);
+  color: var(--color-text-strongest);
+}
+
+/* For the keyboard and screen readers; the script handles mouse and touch on
+   the whole box, as Safari on iPhone only follows the small thumb */
+.pmd-compare__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pmd-compare:has(.pmd-compare__range:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* No JavaScript: both photos, side by side */
+@media (scripting: none) {
+  .pmd-compare__box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+    cursor: auto;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  .pmd-compare__layer {
+    position: relative;
+    inset: auto;
+    clip-path: none;
+  }
+
+  .pmd-compare__label {
+    max-width: calc(100% - var(--space-3));
+  }
+
+  .pmd-compare__handle,
+  .pmd-compare__range {
+    display: none;
+  }
+}

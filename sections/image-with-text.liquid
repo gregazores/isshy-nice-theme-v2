@@ -1,121 +1,184 @@
-{%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
-  assign pmd_media_border_opacity = 0
-  assign pmd_media_border_thickness = 0
-  # = --container in pmd-tokens.css
-  assign pmd_page_width = 1280
-  assign pmd_text_boxes_border_opacity = 0
-  assign pmd_text_boxes_border_thickness = 0
-  assign pmd_text_boxes_shadow_opacity = 0
--%}
-{{ 'component-image-with-text.css' | asset_url | stylesheet_tag }}
-
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+{%- comment -%}
+  Image with text (brand guide §9, "feature split"; mockup
+  "section-feature-split"): a photo beside a small heading, heading, text and
+  link, with up to three figures below, such as study results.
+  Dawn's section, rebuilt: the content blocks are Dawn's, in any order; the
+  layout is the brand's golden split (1.618 : 1) instead of Dawn's width,
+  height, overlap and alignment settings. Styles: assets/pmd-feature-split.css;
+  heading, small heading, link and spacing are shared (assets/pmd-base.css §11).
+  Dawn's component-image-with-text.css stays for the Multirow section.
+{%- endcomment -%}
 
 {%- liquid
+  assign image = section.settings.image
+  assign has_text = false
+  assign stat_count = 0
+  assign heading_id = nil
+  for block in section.blocks
+    case block.type
+      when 'stat'
+        if block.settings.value != blank
+          assign stat_count = stat_count | plus: 1
+        endif
+      when 'heading'
+        if block.settings.heading != blank
+          assign has_text = true
+          assign heading_id = 'ImageWithText--' | append: section.id
+        endif
+      when 'caption'
+        if block.settings.caption != blank
+          assign has_text = true
+        endif
+      when 'text'
+        if block.settings.text != blank
+          assign has_text = true
+        endif
+    endcase
+  endfor
+
+  # Without a photo the text stands alone; the editor shows a drawing
+  assign has_media = false
+  if image != blank or request.design_mode
+    assign has_media = true
+  endif
+
+  # A photo wider than its box (--ratio-banner) is cropped at the sides, so it
+  # is drawn wider than the box: ask for a file that is sharp at that width
+  assign zoom = 1.0
+  if image and image.aspect_ratio > 1.618
+    assign zoom = image.aspect_ratio | divided_by: 1.618 | round: 2
+  endif
+  assign focal_point = image.presentation.focal_point | default: 'center'
+  assign alt = section.settings.image_alt | default: image.alt
+
+  # First on the page: load the photo at once
+  assign loading = 'lazy'
   assign fetch_priority = 'auto'
   if section.index == 1
+    assign loading = 'eager'
     assign fetch_priority = 'high'
   endif
-  if section.settings.color_scheme == section.settings.section_color_scheme and section.settings.content_layout == 'no-overlap'
-    assign remove_color_classes = true
-  endif
+  assign link_name = section.settings.link_name | handleize
 -%}
 
-<div class="section-{{ section.id }}-padding gradient color-{{ section.settings.section_color_scheme }}">
-  <div class="page-width">
-    <div class="image-with-text image-with-text--{{ section.settings.content_layout }} isolate{% if pmd_text_boxes_border_thickness > 0 and pmd_text_boxes_border_opacity > 0 and pmd_media_border_thickness > 0 and pmd_media_border_opacity > 0 %} collapse-borders{% endif %}{% unless section.settings.color_scheme == section.settings.section_color_scheme and pmd_media_border_thickness > 0 and pmd_text_boxes_shadow_opacity == 0 and pmd_text_boxes_border_thickness == 0 or pmd_text_boxes_border_opacity == 0 %} collapse-corners{% endunless %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-      <div class="image-with-text__grid grid grid--gapless grid--1-col grid--{% if section.settings.desktop_image_width == 'medium' %}2-col-tablet{% else %}3-col-tablet{% endif %}{% if section.settings.layout == 'text_first' %} image-with-text__grid--reverse{% endif %}">
-        <div class="image-with-text__media-item image-with-text__media-item--{{ section.settings.desktop_image_width }} image-with-text__media-item--{{ section.settings.desktop_content_position }} grid__item">
+{%- capture sizes -%}
+  (min-width: 1280px) calc(694px * {{ zoom }}), (min-width: 900px) calc(56vw * {{ zoom }}), calc(100vw * {{ zoom }})
+{%- endcapture -%}
+
+{%- if has_text or has_media or stat_count > 0 -%}
+  {{ 'pmd-feature-split.css' | asset_url | stylesheet_tag }}
+
+  <section
+    {% if link_name != blank %}
+      id="{{ link_name }}"
+    {% endif %}
+    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.section_color_scheme }} gradient"
+    {% if heading_id %}
+      aria-labelledby="{{ heading_id }}"
+    {% endif %}
+  >
+    <div class="page-width">
+      <div class="pmd-split{% if section.settings.layout == 'text_first' %} pmd-split--reverse{% endif %}{% unless has_media and has_text %} pmd-split--single{% endunless %}">
+        {%- if has_media -%}
           <div
-            class="image-with-text__media image-with-text__media--{{ section.settings.height }} global-media-settings{% unless remove_color_classes %} gradient color-{{ section.settings.color_scheme }}{% else %} background-transparent{% endunless %}{% if section.settings.image != blank %} media{% else %} image-with-text__media--placeholder placeholder{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}"
-            {% if section.settings.height == 'adapt' and section.settings.image != blank %}
-              style="padding-bottom: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;"
-            {% endif %}
+            class="pmd-split__media {% render 'pmd-reveal', index: section.index %}"
+            style="--focal-point: {{ focal_point }};"
           >
-            {%- if section.settings.image != blank -%}
-              {%- if section.settings.image_behavior == 'ambient' or section.settings.image_behavior == 'zoom-in' -%}
-                {%- assign widths = '198, 432, 642, 900, 1284, 1800' -%}
-                {%- capture sizes -%}
-              (min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 100 | divided_by: 1.6667 }}px,
-              (min-width: 750px) calc((100vw - 130px) / 1.667), calc((100vw - 50px) / 1.667)
-            {%- endcapture -%}
-              {%- else -%}
-                {%- assign widths = '165, 360, 535, 750, 1070, 1500' -%}
-                {%- capture sizes -%}
-              (min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 100 | divided_by: 2 }}px,
-              (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)
-            {%- endcapture -%}
-              {%- endif -%}
+            {%- if image != blank -%}
               {{
-                section.settings.image
-                | image_url: width: 1500
-                | image_tag: sizes: sizes, widths: widths, fetchpriority: fetch_priority
+                image
+                | image_url: width: 2000
+                | image_tag:
+                  class: 'pmd-split__image',
+                  widths: '350, 500, 700, 900, 1100, 1400, 1700, 2000',
+                  sizes: sizes,
+                  alt: alt,
+                  loading: loading,
+                  fetchpriority: fetch_priority
               }}
             {%- else -%}
-              {{ 'detailed-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'pmd-split__image placeholder-svg' }}
             {%- endif -%}
           </div>
-        </div>
-        <div class="image-with-text__text-item grid__item">
-          <div
-            id="ImageWithText--{{ section.id }}"
-            class="image-with-text__content image-with-text__content--{{ section.settings.desktop_content_position }} image-with-text__content--desktop-{{ section.settings.desktop_content_alignment }} image-with-text__content--mobile-{{ section.settings.mobile_content_alignment }} image-with-text__content--{{ section.settings.height }} content-container{% unless remove_color_classes %} gradient color-{{ section.settings.color_scheme }}{% else %} background-transparent{% endunless %}"
-          >
+        {%- endif -%}
+
+        {%- if has_text -%}
+          <div class="pmd-split__body {% render 'pmd-reveal', index: section.index %}">
             {%- for block in section.blocks -%}
-              {% case block.type %}
-                {%- when 'heading' -%}
-                  <h2
-                    class="image-with-text__heading inline-richtext {{ block.settings.heading_size }}"
-                    {{ block.shopify_attributes }}
-                  >
-                    {{ block.settings.heading }}
-                  </h2>
+              {%- case block.type -%}
                 {%- when 'caption' -%}
-                  <p
-                    class="image-with-text__text image-with-text__text--caption {{ block.settings.text_style }} {{ block.settings.text_style }}--{{ block.settings.text_size }} {{ block.settings.text_style }}"
-                    {{ block.shopify_attributes }}
-                  >
-                    {{ block.settings.caption | escape }}
-                  </p>
-                {%- when 'text' -%}
-                  <div class="image-with-text__text rte {{ block.settings.text_style }}" {{ block.shopify_attributes }}>
-                    {{ block.settings.text }}
-                  </div>
-                {%- when 'button' -%}
-                  {%- if block.settings.button_label != blank -%}
-                    <a
-                      {% if block.settings.button_link == blank %}
-                        role="link" aria-disabled="true"
-                      {% else %}
-                        href="{{ block.settings.button_link }}"
-                      {% endif %}
-                      class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
+                  {%- if block.settings.caption != blank -%}
+                    <p class="pmd-eyebrow" {{ block.shopify_attributes }}>{{ block.settings.caption | escape }}</p>
+                  {%- endif -%}
+                {%- when 'heading' -%}
+                  {%- if block.settings.heading != blank -%}
+                    <h2
+                      class="pmd-section-title inline-richtext"
+                      id="{{ heading_id }}"
                       {{ block.shopify_attributes }}
                     >
-                      {{ block.settings.button_label | escape }}
-                    </a>
+                      {{- block.settings.heading -}}
+                    </h2>
+                  {%- endif -%}
+                {%- when 'text' -%}
+                  {%- if block.settings.text != blank -%}
+                    <div class="rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+                  {%- endif -%}
+                {%- when 'button' -%}
+                  {%- if block.settings.button_label != blank and block.settings.button_link != blank -%}
+                    {%- if block.settings.button_style == 'link' -%}
+                      <a class="pmd-link" href="{{ block.settings.button_link }}" {{ block.shopify_attributes }}>
+                        {{- block.settings.button_label | escape -}}
+                        <span class="svg-wrapper" aria-hidden="true">
+                          {{- 'icon-arrow.svg' | inline_asset_content -}}
+                        </span>
+                      </a>
+                    {%- else -%}
+                      <a
+                        class="button button--{{ block.settings.button_style }}"
+                        href="{{ block.settings.button_link }}"
+                        {{ block.shopify_attributes }}
+                      >
+                        {{- block.settings.button_label | escape -}}
+                      </a>
+                    {%- endif -%}
                   {%- endif -%}
               {%- endcase -%}
             {%- endfor -%}
           </div>
-        </div>
+        {%- endif -%}
       </div>
+
+      {%- if stat_count > 0 -%}
+        <script src="{{ 'pmd-count-up.js' | asset_url }}" defer="defer"></script>
+        {%- assign order = 0 -%}
+        <div class="pmd-stats">
+          <ul
+            class="pmd-stats__list pmd-stats__list--{{ stat_count }} {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+            role="list"
+          >
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'stat' and block.settings.value != blank -%}
+                <li style="--order: {{ order }}" {{ block.shopify_attributes }}>
+                  <strong class="pmd-stats__value">
+                    <pmd-count-up>{{ block.settings.value | escape }}</pmd-count-up>
+                  </strong>
+                  {%- if block.settings.label != blank %}
+                    <span class="pmd-stats__label">{{ block.settings.label | escape }}</span>
+                  {%- endif -%}
+                </li>
+                {%- assign order = order | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+          {%- if section.settings.stats_note != blank -%}
+            <div class="pmd-stats__note rte">{{ section.settings.stats_note }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
     </div>
-  </div>
-</div>
+  </section>
+{%- endif -%}
 
 {% schema %}
 {
@@ -128,172 +191,26 @@
     {
       "type": "image_picker",
       "id": "image",
-      "label": "t:sections.image-with-text.settings.image.label"
+      "label": "t:sections.image-with-text.settings.image.label",
+      "info": "t:sections.image-with-text.settings.image.info"
     },
     {
-      "type": "select",
-      "id": "height",
-      "options": [
-        {
-          "value": "adapt",
-          "label": "t:sections.image-with-text.settings.height.options__1.label"
-        },
-        {
-          "value": "small",
-          "label": "t:sections.image-with-text.settings.height.options__2.label"
-        },
-        {
-          "value": "medium",
-          "label": "t:sections.image-with-text.settings.height.options__3.label"
-        },
-        {
-          "value": "large",
-          "label": "t:sections.image-with-text.settings.height.options__4.label"
-        }
-      ],
-      "default": "adapt",
-      "label": "t:sections.image-with-text.settings.height.label"
-    },
-    {
-      "type": "select",
-      "id": "desktop_image_width",
-      "options": [
-        {
-          "value": "small",
-          "label": "t:sections.image-with-text.settings.desktop_image_width.options__1.label"
-        },
-        {
-          "value": "medium",
-          "label": "t:sections.image-with-text.settings.desktop_image_width.options__2.label"
-        },
-        {
-          "value": "large",
-          "label": "t:sections.image-with-text.settings.desktop_image_width.options__3.label"
-        }
-      ],
-      "default": "medium",
-      "label": "t:sections.image-with-text.settings.desktop_image_width.label"
+      "type": "text",
+      "id": "image_alt",
+      "label": "t:sections.image-with-text.settings.image_alt.label",
+      "info": "t:sections.image-with-text.settings.image_alt.info"
     },
     {
       "type": "select",
       "id": "layout",
+      "label": "t:sections.image-with-text.settings.layout.label",
+      "info": "t:sections.image-with-text.settings.layout.info",
       "options": [
-        {
-          "value": "image_first",
-          "label": "t:sections.image-with-text.settings.layout.options__1.label"
-        },
-        {
-          "value": "text_first",
-          "label": "t:sections.image-with-text.settings.layout.options__2.label"
-        }
+        { "value": "image_first", "label": "t:sections.image-with-text.settings.layout.options__1.label" },
+        { "value": "text_first", "label": "t:sections.image-with-text.settings.layout.options__2.label" }
       ],
-      "default": "image_first",
-      "label": "t:sections.image-with-text.settings.layout.label"
+      "default": "image_first"
     },
-    {
-      "type": "select",
-      "id": "image_behavior",
-      "options": [
-        {
-          "value": "none",
-          "label": "t:sections.all.animation.image_behavior.options__1.label"
-        },
-        {
-          "value": "ambient",
-          "label": "t:sections.all.animation.image_behavior.options__2.label"
-        },
-        {
-          "value": "zoom-in",
-          "label": "t:sections.all.animation.image_behavior.options__4.label"
-        }
-      ],
-      "default": "none",
-      "label": "t:sections.all.animation.image_behavior.label"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.image-with-text.settings.header.content"
-    }, 
-    {
-      "type": "select",
-      "id": "content_layout",
-      "options": [
-        {
-          "value": "no-overlap",
-          "label": "t:sections.image-with-text.settings.content_layout.options__1.label"
-        },
-        {
-          "value": "overlap",
-          "label": "t:sections.image-with-text.settings.content_layout.options__2.label"
-        }
-      ],
-      "default": "no-overlap",
-      "label": "t:sections.image-with-text.settings.content_layout.label"
-    },       
-    {
-      "type": "select",
-      "id": "desktop_content_position",
-      "options": [
-        {
-          "value": "top",
-          "label": "t:sections.image-with-text.settings.desktop_content_position.options__1.label"
-        },
-        {
-          "value": "middle",
-          "label": "t:sections.image-with-text.settings.desktop_content_position.options__2.label"
-        },
-        {
-          "value": "bottom",
-          "label": "t:sections.image-with-text.settings.desktop_content_position.options__3.label"
-        }
-      ],
-      "default": "top",
-      "label": "t:sections.image-with-text.settings.desktop_content_position.label"
-    },
-    {
-      "type": "select",
-      "id": "desktop_content_alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.image-with-text.settings.desktop_content_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-with-text.settings.desktop_content_alignment.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.image-with-text.settings.desktop_content_alignment.options__3.label"
-        }
-      ],
-      "default": "left",
-      "label": "t:sections.image-with-text.settings.desktop_content_alignment.label"
-    },
-    {
-      "type": "select",
-      "id": "mobile_content_alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.image-with-text.settings.mobile_content_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-with-text.settings.mobile_content_alignment.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.image-with-text.settings.mobile_content_alignment.options__3.label"
-        }
-      ],
-      "default": "left",
-      "label": "t:sections.image-with-text.settings.mobile_content_alignment.label"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.image-with-text.settings.header_colors.content"
-    },        
     {
       "type": "select",
       "id": "section_color_scheme",
@@ -307,84 +224,45 @@
       "default": "scheme-1"
     },
     {
-      "type": "select",
-      "id": "color_scheme",
-      "label": "t:sections.multirow.settings.container_color_scheme.label",
-      "options": [
-        { "value": "scheme-1", "label": "t:sections.all.colors.options__1.label" },
-        { "value": "scheme-2", "label": "t:sections.all.colors.options__2.label" },
-        { "value": "scheme-3", "label": "t:sections.all.colors.options__3.label" },
-        { "value": "scheme-4", "label": "t:sections.all.colors.options__4.label" }
-      ],
-      "default": "scheme-1"
+      "type": "text",
+      "id": "link_name",
+      "label": "t:sections.all.link_name.label",
+      "info": "t:sections.all.link_name.info"
+    },
+    {
+      "type": "richtext",
+      "id": "stats_note",
+      "label": "t:sections.image-with-text.settings.stats_note.label",
+      "info": "t:sections.image-with-text.settings.stats_note.info"
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:sections.all.section_space.header"
     },
     {
-      "type": "range",
-      "id": "padding_top",
-      "min": 0,
-      "max": 100,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "type": "select",
+      "id": "space_above",
+      "label": "t:sections.all.section_space.above.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
     },
     {
-      "type": "range",
-      "id": "padding_bottom",
-      "min": 0,
-      "max": 100,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "type": "select",
+      "id": "space_below",
+      "label": "t:sections.all.section_space.below.label",
+      "options": [
+        { "value": "standard", "label": "t:sections.all.section_space.options__standard.label" },
+        { "value": "small", "label": "t:sections.all.section_space.options__small.label" },
+        { "value": "none", "label": "t:sections.all.section_space.options__none.label" }
+      ],
+      "default": "standard"
     }
   ],
   "blocks": [
-    {
-      "type": "heading",
-      "name": "t:sections.image-with-text.blocks.heading.name",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "inline_richtext",
-          "id": "heading",
-          "default": "t:sections.image-with-text.blocks.heading.settings.heading.default",
-          "label": "t:sections.image-with-text.blocks.heading.settings.heading.label"
-        },
-        {
-          "type": "select",
-          "id": "heading_size",
-          "options": [
-            {
-              "value": "h2",
-              "label": "t:sections.all.heading_size.options__1.label"
-            },
-            {
-              "value": "h1",
-              "label": "t:sections.all.heading_size.options__2.label"
-            },
-            {
-              "value": "h0",
-              "label": "t:sections.all.heading_size.options__3.label"
-            },
-            {
-              "value": "hxl",
-              "label": "t:sections.all.heading_size.options__4.label"
-            },
-            {
-              "value": "hxxl",
-              "label": "t:sections.all.heading_size.options__5.label"
-            }
-          ],
-          "default": "h1",
-          "label": "t:sections.all.heading_size.label"
-        }
-      ]
-    },
     {
       "type": "caption",
       "name": "t:sections.image-with-text.blocks.caption.name",
@@ -393,44 +271,21 @@
         {
           "type": "text",
           "id": "caption",
-          "default": "t:sections.image-with-text.blocks.caption.settings.text.default",
-          "label": "t:sections.image-with-text.blocks.caption.settings.text.label"
-        },
+          "label": "t:sections.image-with-text.blocks.caption.settings.text.label",
+          "default": "t:sections.image-with-text.blocks.caption.settings.text.default"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "t:sections.image-with-text.blocks.heading.name",
+      "limit": 1,
+      "settings": [
         {
-          "type": "select",
-          "id": "text_style",
-          "options": [
-            {
-              "value": "subtitle",
-              "label": "t:sections.image-with-text.blocks.caption.settings.text_style.options__1.label"
-            },
-            {
-              "value": "caption-with-letter-spacing",
-              "label": "t:sections.image-with-text.blocks.caption.settings.text_style.options__2.label"
-            }
-          ],
-          "default": "caption-with-letter-spacing",
-          "label": "t:sections.image-with-text.blocks.caption.settings.text_style.label"
-        },
-        {
-          "type": "select",
-          "id": "text_size",
-          "options": [
-            {
-              "value": "small",
-              "label": "t:sections.image-with-text.blocks.caption.settings.caption_size.options__1.label"
-            },
-            {
-              "value": "medium",
-              "label": "t:sections.image-with-text.blocks.caption.settings.caption_size.options__2.label"
-            },
-            {
-              "value": "large",
-              "label": "t:sections.image-with-text.blocks.caption.settings.caption_size.options__3.label"
-            }
-          ],
-          "default": "medium",
-          "label": "t:sections.image-with-text.blocks.caption.settings.caption_size.label"
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "t:sections.image-with-text.blocks.heading.settings.heading.label",
+          "default": "t:sections.image-with-text.blocks.heading.settings.heading.default"
         }
       ]
     },
@@ -442,24 +297,8 @@
         {
           "type": "richtext",
           "id": "text",
-          "default": "t:sections.image-with-text.blocks.text.settings.text.default",
-          "label": "t:sections.image-with-text.blocks.text.settings.text.label"
-        },
-        {
-          "type": "select",
-          "id": "text_style",
-          "options": [
-            {
-              "value": "body",
-              "label": "t:sections.image-with-text.blocks.text.settings.text_style.options__1.label"
-            },
-            {
-              "value": "subtitle",
-              "label": "t:sections.image-with-text.blocks.text.settings.text_style.options__2.label"
-            }
-          ],
-          "default": "body",
-          "label": "t:sections.image-with-text.blocks.text.settings.text_style.label"
+          "label": "t:sections.image-with-text.blocks.text.settings.text.label",
+          "default": "t:sections.image-with-text.blocks.text.settings.text.default"
         }
       ]
     },
@@ -471,9 +310,9 @@
         {
           "type": "text",
           "id": "button_label",
-          "default": "t:sections.image-with-text.blocks.button.settings.button_label.default",
           "label": "t:sections.image-with-text.blocks.button.settings.button_label.label",
-          "info": "t:sections.image-with-text.blocks.button.settings.button_label.info"
+          "info": "t:sections.image-with-text.blocks.button.settings.button_label.info",
+          "default": "t:sections.image-with-text.blocks.button.settings.button_label.default"
         },
         {
           "type": "url",
@@ -481,10 +320,34 @@
           "label": "t:sections.image-with-text.blocks.button.settings.button_link.label"
         },
         {
-          "type": "checkbox",
-          "id": "button_style_secondary",
-          "default": false,
-          "label": "t:sections.image-with-text.blocks.button.settings.outline_button.label"
+          "type": "select",
+          "id": "button_style",
+          "label": "t:sections.image-with-text.blocks.button.settings.button_style.label",
+          "options": [
+            { "value": "link", "label": "t:sections.image-with-text.blocks.button.settings.button_style.options__link.label" },
+            { "value": "primary", "label": "t:sections.image-with-text.blocks.button.settings.button_style.options__primary.label" },
+            { "value": "secondary", "label": "t:sections.image-with-text.blocks.button.settings.button_style.options__secondary.label" }
+          ],
+          "default": "link"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "name": "t:sections.image-with-text.blocks.stat.name",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "value",
+          "label": "t:sections.image-with-text.blocks.stat.settings.value.label",
+          "info": "t:sections.image-with-text.blocks.stat.settings.value.info"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.image-with-text.blocks.stat.settings.label.label",
+          "info": "t:sections.image-with-text.blocks.stat.settings.label.info"
         }
       ]
     }
@@ -494,6 +357,9 @@
       "name": "t:sections.image-with-text.presets.name",
       "blocks": [
         {
+          "type": "caption"
+        },
+        {
           "type": "heading"
         },
         {
@@ -501,6 +367,38 @@
         },
         {
           "type": "button"
+        }
+      ]
+    },
+    {
+      "name": "t:sections.image-with-text.presets.name_stats",
+      "settings": {
+        "stats_note": "t:sections.image-with-text.presets.stats_note"
+      },
+      "blocks": [
+        {
+          "type": "caption"
+        },
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "button"
+        },
+        {
+          "type": "stat",
+          "settings": { "value": "t:sections.image-with-text.presets.stat_value", "label": "t:sections.image-with-text.presets.stat_label" }
+        },
+        {
+          "type": "stat",
+          "settings": { "value": "t:sections.image-with-text.presets.stat_value", "label": "t:sections.image-with-text.presets.stat_label" }
+        },
+        {
+          "type": "stat",
+          "settings": { "value": "t:sections.image-with-text.presets.stat_value", "label": "t:sections.image-with-text.presets.stat_label" }
         }
       ]
     }

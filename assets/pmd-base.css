@@ -59,14 +59,29 @@
 .color-scheme-1,
 .color-scheme-2 {
   --color-text-secondary: var(--rgb-text-medium);
+  /* Large numbers: steps, study figures. Never brand pink on pink or dark */
+  --color-figure: var(--color-brand-pink);
+  /* A card's ground, which has to stand out from the section behind it */
+  --color-panel: var(--color-base-lighter);
+  --panel-border: 0;
+}
+
+.color-scheme-2,
+.color-scheme-3 {
+  --color-panel: var(--color-base);
+  --panel-border: 0;
 }
 
 .color-scheme-3 {
   --color-text-secondary: var(--rgb-text-strongest);
+  --color-figure: var(--color-accent-alt-deep);
 }
 
 .color-scheme-4 {
   --color-text-secondary: var(--rgb-base);
+  --color-figure: var(--color-base);
+  --color-panel: transparent;
+  --panel-border: var(--border-subtle);
   /* White ring with a charcoal gap on the dark scheme (brand guide §7) */
   --focus-ring: var(--focus-ring-inverse);
   --focus-halo: 0 0 0 var(--focus-offset) var(--color-text-strongest);
@@ -81,6 +96,12 @@
 [data-theme='dark'] .color-scheme-1,
 [data-theme='dark'] .color-scheme-2 {
   --color-text-secondary: var(--rgb-border-subtle);
+  --color-figure: var(--color-accent-text);
+  --color-panel: var(--color-night-raised);
+}
+
+[data-theme='dark'] .color-scheme-2 {
+  --color-panel: var(--color-night);
 }
 
 [data-theme='dark'] .color-scheme-3 {
@@ -770,6 +791,12 @@ button.shopify-payment-button__button--unbranded:active {
   --space-below: 0px;
 }
 
+/* Around a section that is fetched later. Inline by default, and empty until
+   then: as a block it has a place on the page, so the script sees it coming */
+.pmd-recommendations {
+  display: block;
+}
+
 /* Heading and intro on the left; controls, if any, on the right */
 .pmd-section-head {
   display: flex;
@@ -806,6 +833,80 @@ button.shopify-payment-button__button--unbranded:active {
   margin-top: var(--space-2);
   font-size: var(--text-lead);
   line-height: var(--leading-lead);
+}
+
+/* Without controls the heading can sit in the middle */
+.pmd-section-head--center {
+  justify-content: center;
+  text-align: center;
+}
+
+.pmd-section-head--center .pmd-section-title::after {
+  margin-inline: auto;
+}
+
+/* Small line above a heading (brand guide §4, eyebrow) */
+.pmd-eyebrow {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: rgb(var(--color-link));
+}
+
+/* Text link on a line of its own, with an arrow (mockup .link-draw): the
+   underline grows from a quarter to full width and the arrow nudges */
+.pmd-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  padding-block: var(--space-1);
+  border-radius: var(--radius-s);
+  color: rgb(var(--color-link));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+}
+
+.pmd-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--space-1) / 2);
+  border-bottom: var(--focus-offset) solid currentColor;
+  transform: scaleX(0.25);
+  transform-origin: left;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.pmd-link .svg-wrapper {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.pmd-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.pmd-link:focus-visible .svg-wrapper {
+  transform: translateX(var(--nudge));
+}
+
+@media (hover: hover) {
+  .pmd-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .pmd-link:hover .svg-wrapper {
+    transform: translateX(var(--nudge));
+  }
 }
 
 /* One button under the content */

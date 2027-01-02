@@ -1,0 +1,204 @@
+/* PMD video (mockup ".video-block"): a cover with a play button, and the
+   player that takes its place. Markup: sections/video.liquid. Dawn's
+   <deferred-media> sets [loaded] and adds the player when it is played. */
+
+.pmd-video {
+  position: relative;
+  display: block;
+}
+
+/* Grows when the text needs more room than the shape gives */
+.pmd-video__cover {
+  position: relative;
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr);
+  aspect-ratio: var(--ratio-banner-mobile);
+  overflow: hidden;
+  overflow: clip; /* hidden would stop the box from growing with its text */
+  border-radius: var(--radius-l);
+  background: var(--color-placeholder);
+}
+
+@media (min-width: 600px) {
+  .pmd-video__cover {
+    aspect-ratio: var(--ratio-banner);
+  }
+}
+
+.pmd-video__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focal-point, center);
+}
+
+/* The scrim fades out over the top padding, so no text is ever on the fade */
+.pmd-video__body {
+  z-index: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-3) var(--space-3);
+  background: linear-gradient(to bottom, transparent, var(--color-scrim-dark) var(--space-5));
+  color: var(--color-base);
+  text-align: center;
+}
+
+/* ---------- Play button ---------- */
+
+/* In the middle of the part of the photo that has no text. Not positioned, so
+   that ::after covers the whole cover and not just the button */
+.pmd-video__play {
+  z-index: 2;
+  grid-row: 1;
+  place-self: center;
+  display: grid;
+  margin-top: var(--space-3);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+/* A click anywhere on the cover plays the video */
+.pmd-video__play::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.pmd-video__play:disabled {
+  cursor: auto;
+}
+
+.pmd-video__circle {
+  display: grid;
+  place-items: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: 50%;
+  background: var(--color-base);
+  box-shadow: var(--shadow-card-hover);
+  color: var(--color-brand-pink);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.pmd-video__circle .icon {
+  width: auto;
+  height: var(--space-3);
+  transform: translateX(10%); /* a triangle looks off-centre when it isn't */
+}
+
+@media (min-width: 900px) {
+  .pmd-video__circle {
+    width: var(--space-6);
+    height: var(--space-6);
+  }
+
+  .pmd-video__circle .icon {
+    height: var(--space-4);
+  }
+}
+
+@media (hover: hover) {
+  .pmd-video__play:enabled:hover .pmd-video__circle {
+    transform: scale(var(--zoom));
+  }
+}
+
+/* White ring with a charcoal gap: shows on light and dark photos */
+.pmd-video__play:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.pmd-video__play:focus-visible .pmd-video__circle {
+  outline: var(--focus-ring-inverse);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-text-strongest);
+}
+
+/* ---------- Heading and labels ---------- */
+
+.pmd-video__title {
+  max-width: var(--reading);
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.pmd-video__labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pmd-video__label {
+  max-width: 100%;
+  padding: calc(var(--space-1) / 2) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-base);
+  color: var(--color-text-strongest);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  overflow-wrap: break-word;
+}
+
+.pmd-video__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2);
+}
+
+/* ---------- Player ---------- */
+
+/* Same place and size as the cover, so nothing on the page moves */
+.pmd-video > :is(video, iframe),
+.pmd-video > noscript > :is(video, iframe) {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--color-text-strongest);
+}
+
+.pmd-video > :is(video, iframe):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.color-scheme-4 .pmd-video > :is(video, iframe):focus-visible {
+  outline: var(--focus-ring-inverse);
+}
+
+/* Behind the player, but still there for screen readers */
+.pmd-video[loaded] .pmd-video__cover {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pmd-video[loaded] .pmd-video__play {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  .pmd-video__play {
+    display: none;
+  }
+}

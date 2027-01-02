@@ -119,6 +119,459 @@
         "padding_bottom": 12
       }
     },
+    "tab-bar": {
+      "type": "section-tab-bar",
+      "blocks": {
+        "tab_1": {
+          "type": "tab",
+          "settings": {
+            "label": "Benefits",
+            "target": "benefits"
+          }
+        },
+        "tab_2": {
+          "type": "tab",
+          "settings": {
+            "label": "How it works",
+            "target": "how-it-works"
+          }
+        },
+        "tab_3": {
+          "type": "tab",
+          "settings": {
+            "label": "Results",
+            "target": "results"
+          }
+        },
+        "tab_4": {
+          "type": "tab",
+          "settings": {
+            "label": "How to use",
+            "target": "how-to-use"
+          }
+        },
+        "tab_5": {
+          "type": "tab",
+          "settings": {
+            "label": "FAQs",
+            "target": "faqs"
+          }
+        }
+      },
+      "block_order": [
+        "tab_1",
+        "tab_2",
+        "tab_3",
+        "tab_4",
+        "tab_5"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1"
+      }
+    },
+    "benefits": {
+      "type": "section-feature-cards",
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "title": "Proven performance",
+            "text": "<p>Clinically tested, with the studies published in our Learn hub.</p>",
+            "icon": "sparkle",
+            "image_alt": ""
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "title": "Dermatologist developed",
+            "text": "<p>Created with Dr. Mark B. Taylor and our master estheticians.</p>",
+            "icon": "user",
+            "image_alt": ""
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "title": "Skin-first innovation",
+            "text": "<p>Three modes in one device, each with a clear job in your routine.</p>",
+            "icon": "shield",
+            "image_alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3"
+      ],
+      "settings": {
+        "heading_position": "center",
+        "card_style": "icon",
+        "show_numbers": false,
+        "layout": "grid",
+        "move": "row",
+        "loop": false,
+        "button_label": "",
+        "button_link": "",
+        "space_above": "standard",
+        "space_below": "standard",
+        "heading": "Why you'll love it",
+        "text": "<p>We understand how challenging it can be to feel confident when facing persistent skin issues. You deserve to feel brilliant!</p>",
+        "color_scheme": "scheme-2",
+        "link_name": "benefits"
+      }
+    },
+    "video": {
+      "type": "video",
+      "blocks": {
+        "label_1": {
+          "type": "label",
+          "settings": {
+            "label": "Sagging skin"
+          }
+        },
+        "label_2": {
+          "type": "label",
+          "settings": {
+            "label": "Enlarged pores"
+          }
+        },
+        "label_3": {
+          "type": "label",
+          "settings": {
+            "label": "Blackheads"
+          }
+        }
+      },
+      "block_order": [
+        "label_1",
+        "label_2",
+        "label_3"
+      ],
+      "settings": {
+        "captions": "",
+        "description": "",
+        "enable_video_looping": false,
+        "cover_alt": "",
+        "heading": "Watch your skin concerns disappear",
+        "link_label": "Read the video transcript",
+        "link": "",
+        "color_scheme": "scheme-1",
+        "link_name": "",
+        "space_above": "standard",
+        "space_below": "standard"
+      }
+    },
+    "how-it-works": {
+      "type": "section-feature-cards",
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "title": "Extract",
+            "text": "<p>Negative ion mode helps lift dirt, oil and debris from pores for a clearer, smoother look.</p>",
+            "icon": "pores",
+            "image_alt": ""
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "title": "Infuse",
+            "text": "<p>Positive ion mode helps serums and moisturizers absorb for better results from your skincare.</p>",
+            "icon": "droplet",
+            "image_alt": ""
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "title": "Lift",
+            "text": "<p>Gentle waves tone the skin for a firmer, more lifted appearance.</p>",
+            "icon": "lift",
+            "image_alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3"
+      ],
+      "settings": {
+        "heading_position": "left",
+        "card_style": "icon",
+        "show_numbers": true,
+        "layout": "grid",
+        "move": "row",
+        "loop": false,
+        "button_label": "",
+        "button_link": "",
+        "space_above": "standard",
+        "space_below": "standard",
+        "heading": "How it works",
+        "text": "<p>Three modes, one device.</p>",
+        "color_scheme": "scheme-2",
+        "link_name": "how-it-works"
+      }
+    },
+    "results": {
+      "type": "section-before-after",
+      "settings": {
+        "before_alt": "",
+        "before_label": "Before",
+        "after_alt": "",
+        "after_label": "After",
+        "note": "<p>Individual results vary.</p>",
+        "caption": "A peek into your future",
+        "heading": "Tight pores, smooth skin, a lifted look",
+        "text": "<p>Professional-inspired results at home, with three modes in one device.</p>",
+        "link_label": "",
+        "link": "",
+        "layout": "photos_first",
+        "color_scheme": "scheme-1",
+        "link_name": "results",
+        "space_above": "standard",
+        "space_below": "standard"
+      }
+    },
+    "doctor": {
+      "type": "image-with-text",
+      "blocks": {
+        "caption_1": {
+          "type": "caption",
+          "settings": {
+            "caption": "Meet Dr. Mark B. Taylor"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "Developed with a dermatologist"
+          }
+        },
+        "text_3": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Wave Pro was developed with dermatologist Dr. Mark B. Taylor and PMD's master estheticians.</p>"
+          }
+        },
+        "button_4": {
+          "type": "button",
+          "settings": {
+            "button_label": "Read the clinical studies",
+            "button_link": "",
+            "button_style": "link"
+          }
+        }
+      },
+      "block_order": [
+        "caption_1",
+        "heading_2",
+        "text_3",
+        "button_4"
+      ],
+      "settings": {
+        "image_alt": "",
+        "layout": "image_first",
+        "section_color_scheme": "scheme-2",
+        "link_name": "",
+        "stats_note": "",
+        "space_above": "standard",
+        "space_below": "standard"
+      }
+    },
+    "how-to-use": {
+      "type": "section-feature-cards",
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "title": "Prep the skin",
+            "text": "<p>Cleanse and dry your face. Extract mode works best on clean, dry skin.</p>",
+            "image_alt": ""
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "title": "Choose Extract mode",
+            "text": "<p>Press the power button until the Extract light shows.</p>",
+            "image_alt": ""
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "title": "Glide slowly",
+            "text": "<p>Move the head gently over the T-zone and other congested areas.</p>",
+            "image_alt": ""
+          }
+        },
+        "card_4": {
+          "type": "card",
+          "settings": {
+            "title": "Infuse and lift",
+            "text": "<p>Apply serum, switch to Infuse, then finish with Lift along the jaw and cheekbones.</p>",
+            "image_alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3",
+        "card_4"
+      ],
+      "settings": {
+        "heading_position": "left",
+        "card_style": "photo",
+        "show_numbers": true,
+        "layout": "row",
+        "move": "row",
+        "loop": false,
+        "button_label": "",
+        "button_link": "",
+        "space_above": "standard",
+        "space_below": "standard",
+        "heading": "How to use",
+        "text": "<p>Use 2 to 3 times a week.</p>",
+        "color_scheme": "scheme-1",
+        "link_name": "how-to-use"
+      }
+    },
+    "tips": {
+      "type": "section-feature-cards",
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "title": "Start with dry skin",
+            "text": "<p>Extract mode works best on clean, dry skin, so pat your face dry first.</p>",
+            "image_alt": ""
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "title": "Pair Infuse with a serum",
+            "text": "<p>Apply a thin layer of your favorite serum before switching to Infuse.</p>",
+            "image_alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2"
+      ],
+      "settings": {
+        "heading_position": "left",
+        "card_style": "thumb",
+        "show_numbers": false,
+        "layout": "grid",
+        "move": "row",
+        "loop": false,
+        "button_label": "",
+        "button_link": "",
+        "space_above": "standard",
+        "space_below": "standard",
+        "heading": "Tips and tricks",
+        "text": "",
+        "color_scheme": "scheme-2",
+        "link_name": ""
+      }
+    },
+    "faqs": {
+      "type": "collapsible-content",
+      "blocks": {
+        "collapsible_row_1": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Which is better for me, Personal Microderm or Wave Pro?",
+            "row_content": "<p>Personal Microderm exfoliates with a spinning disc and vacuum, for texture and fine lines. Wave Pro uses three modes for pores, absorption and lift. If pores and blackheads are your main concern, start with Wave Pro.</p>"
+          }
+        },
+        "collapsible_row_2": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How do I use Wave Pro for extraction?",
+            "row_content": "<p>On clean, dry skin, select Extract mode and glide the head slowly over congested areas. See How to use for each step.</p>"
+          }
+        },
+        "collapsible_row_3": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How do I use it for infusing?",
+            "row_content": "<p>Apply serum, select Infuse and glide upward and outward over your face.</p>"
+          }
+        },
+        "collapsible_row_4": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How do I use it for lifting?",
+            "row_content": "<p>Select Lift and move along your jawline and cheekbones in upward strokes.</p>"
+          }
+        },
+        "collapsible_row_5": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Is Wave Pro HSA/FSA eligible?",
+            "row_content": ""
+          }
+        }
+      },
+      "block_order": [
+        "collapsible_row_1",
+        "collapsible_row_2",
+        "collapsible_row_3",
+        "collapsible_row_4",
+        "collapsible_row_5"
+      ],
+      "settings": {
+        "caption": "",
+        "heading": "Frequently asked questions",
+        "text": "<p>Can't find your answer? Our master estheticians can help.</p>",
+        "link_label": "",
+        "link": "",
+        "layout": "beside",
+        "open_first_collapsible_row": false,
+        "color_scheme": "scheme-1",
+        "link_name": "faqs",
+        "space_above": "standard",
+        "space_below": "standard"
+      }
+    },
+    "consultation": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Talk to a master esthetician",
+            "heading_size": "h2"
+          }
+        },
+        "text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Free one-to-one advice on choosing and using your device.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "text_2"
+      ],
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "scheme-3",
+        "full_width": true,
+        "padding_top": 40,
+        "padding_bottom": 52
+      }
+    },
     "disclosures": {
       "type": "disclosures",
       "settings": {
@@ -127,27 +580,60 @@
       }
     },
     "related-products": {
-      "type": "related-products",
+      "type": "section-product-row",
       "settings": {
-        "heading": "You may also like",
-        "heading_size": "h2",
-        "products_to_show": 4,
-        "columns_desktop": 4,
-        "columns_mobile": "2",
+        "heading": "You may also love",
+        "text": "",
         "color_scheme": "scheme-1",
-        "image_ratio": "square",
-        "image_shape": "default",
+        "source": "recommended",
+        "collection": "",
+        "products_to_show": 8,
         "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "padding_top": 36,
-        "padding_bottom": 28
+        "show_rating": true,
+        "quick_add": true,
+        "move": "row",
+        "loop": false,
+        "button_label": "",
+        "button_link": "",
+        "space_above": "standard",
+        "space_below": "standard"
+      }
+    },
+    "ritual": {
+      "type": "section-product-row",
+      "settings": {
+        "heading": "Complete your skincare ritual",
+        "text": "",
+        "color_scheme": "scheme-2",
+        "source": "products",
+        "collection": "",
+        "products_to_show": 8,
+        "show_secondary_image": true,
+        "show_rating": true,
+        "quick_add": true,
+        "move": "row",
+        "loop": false,
+        "button_label": "",
+        "button_link": "",
+        "space_above": "standard",
+        "space_below": "standard"
       }
     }
   },
   "order": [
     "main",
+    "tab-bar",
+    "benefits",
+    "video",
+    "how-it-works",
+    "results",
+    "doctor",
+    "how-to-use",
+    "tips",
+    "faqs",
+    "consultation",
     "disclosures",
-    "related-products"
+    "related-products",
+    "ritual"
   ]
 }

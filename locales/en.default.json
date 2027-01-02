@@ -380,6 +380,25 @@
     "device_row": {
       "label": "Shop by device"
     },
+    "tab_bar": {
+      "label": "On this page"
+    },
+    "compare": {
+      "label": "Compare the photos: {{ before }} on the left, {{ after }} on the right",
+      "value": "{{ before }} {{ first }}%, {{ after }} {{ second }}%"
+    },
+    "before_after": {
+      "label": "Before and after"
+    },
+    "quote_card": {
+      "verified": "Verified buyer"
+    },
+    "feature_cards": {
+      "label": "Highlights",
+      "placeholder": "Card title",
+      "previous": "Previous cards",
+      "next": "Next cards"
+    },
     "collection_tiles": {
       "label": "Collections",
       "previous": "Previous collections",
@@ -507,7 +526,9 @@
       "use_fewer_filters_html": "Use fewer filters or <a class=\"{{ class }}\" href=\"{{ link }}\">remove all</a>"
     },
     "video": {
-      "load_video": "Load video: {{ description }}"
+      "label": "Video",
+      "load_video": "Play video: {{ description }}",
+      "captions": "Captions"
     },
     "slideshow": {
       "load_slide": "Load slide",

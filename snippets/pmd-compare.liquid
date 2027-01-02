@@ -1,0 +1,82 @@
+{% doc %}
+  Two photos on top of each other with a handle between them: the first on the
+  left, the second on the right. Drag, tap, or use the arrow keys.
+  Styles: assets/pmd-compare.css. Script: assets/pmd-compare.js. Without
+  JavaScript the two photos stand side by side.
+  Use two photos of the same size, taken from the same angle.
+
+  @param {image} [before] - The first photo. Blank shows a drawing.
+  @param {image} [after] - The second photo. Blank shows a drawing.
+  @param {string} [before_alt] - Alt text; blank uses the photo's own.
+  @param {string} [after_alt] - Alt text; blank uses the photo's own.
+  @param {string} before_label - Text on the first photo, such as "Before".
+  @param {string} after_label - Text on the second photo, such as "After".
+  @param {string} [sizes] - How wide the box is at each screen size, as in the sizes attribute of an image.
+
+  @example
+  {% render 'pmd-compare', before: section.settings.before, after: section.settings.after, before_label: 'Before', after_label: 'After' %}
+{% enddoc %}
+
+{%- liquid
+  # One focal point for both, or the two photos would no longer line up
+  assign focal_point = before.presentation.focal_point | default: 'center'
+  assign sizes = sizes | default: '100vw'
+  assign names = 'before,after' | split: ','
+-%}
+
+<pmd-compare
+  class="pmd-compare"
+  style="--focal-point: {{ focal_point }};"
+  data-value-text="{{ 'sections.compare.value' | t: before: before_label, after: after_label, first: '[first]', second: '[second]' | escape }}"
+>
+  <div class="pmd-compare__box">
+    {%- for name in names -%}
+      {%- liquid
+        if name == 'before'
+          assign photo = before
+          assign alt = before_alt | default: before.alt
+          assign label = before_label
+        else
+          assign photo = after
+          assign alt = after_alt | default: after.alt
+          assign label = after_label
+        endif
+      -%}
+      <div class="pmd-compare__layer pmd-compare__layer--{{ name }}">
+        {%- if photo != blank -%}
+          {{
+            photo
+            | image_url: width: 2000
+            | image_tag:
+              class: 'pmd-compare__image',
+              widths: '350, 500, 700, 900, 1100, 1400, 1700, 2000',
+              sizes: sizes,
+              alt: alt,
+              loading: 'lazy',
+              draggable: 'false'
+          }}
+        {%- elsif name == 'before' -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'pmd-compare__image placeholder-svg' }}
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'pmd-compare__image placeholder-svg' }}
+        {%- endif -%}
+        {%- if label != blank -%}
+          <span class="pmd-compare__label">{{ label | escape }}</span>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+    <div class="pmd-compare__handle" aria-hidden="true">
+      <span class="pmd-compare__knob">{% render 'pmd-icon', name: 'drag' %}</span>
+    </div>
+    <input
+      class="pmd-compare__range"
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      value="50"
+      autocomplete="off"
+      aria-label="{{ 'sections.compare.label' | t: before: before_label, after: after_label | escape }}"
+    >
+  </div>
+</pmd-compare>
