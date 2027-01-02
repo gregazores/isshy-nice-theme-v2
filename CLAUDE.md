@@ -1,4 +1,4 @@
-# PMD Beauty Shopify theme
+# IsshyNice Shopify theme (for PMD Beauty)
 
 Custom theme for PMD Beauty built on a fresh Dawn 16.2.0 base. App-free, single market (US, USD), market-ready.
 
@@ -28,6 +28,7 @@ Also read:
 - Performance: hero image eager with fetchpriority high, everything else lazy with width/height; section CSS/JS loads only where the section renders; JS deferred.
 - Motion: transform and opacity only; tokens only; disabled under `prefers-reduced-motion` and the site's reduce-motion setting.
 - Tokens only: no new hex values, font sizes or spacing values outside the token file.
+- Names: the theme is called IsshyNice. New files, classes, custom elements and Liquid variables start with `isshynice-` (`isshynice_`), JavaScript classes with `IsshyNice`, never with `pmd`. "PMD Beauty" stays only in text that shoppers read and in `brief/`.
 
 ## Decisions
 - 2026-12-11: Brand guide has final say over the design brief and project brief (see precedence above). This means the slower mockup motion values apply, and the brief's 150–400 ms and "under 300 ms" limits do not.

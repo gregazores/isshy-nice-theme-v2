@@ -3,7 +3,7 @@
   Up to 5 slides as blocks, never autoplay. With one slide it is a plain hero:
   no tabs or pager, no carousel roles, no script.
   Changing slides (Fade / Slide, Loop, keys, swipe) is the shared carousel:
-  assets/pmd-carousel.css and .js. This section's own look and extras:
+  assets/isshynice-carousel.css and .js. This section's own look and extras:
   assets/section-hero-slider.css and .js, loaded after them.
   Heading level is a setting. Automatic: the first slide's heading is the H1
   when this is the first section of the home page (the header leaves the logo
@@ -51,11 +51,11 @@
   endcase
 -%}
 
-{{ 'pmd-carousel.css' | asset_url | stylesheet_tag }}
+{{ 'isshynice-carousel.css' | asset_url | stylesheet_tag }}
 {{ 'section-hero-slider.css' | asset_url | stylesheet_tag }}
 
 {%- if is_carousel -%}
-  <script src="{{ 'pmd-carousel.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'isshynice-carousel.js' | asset_url }}" defer="defer"></script>
   <script src="{{ 'section-hero-slider.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
@@ -70,7 +70,7 @@
 {%- endunless -%}
 
 <hero-slider
-  class="hero hero--{{ section.settings.height | default: 'standard' }} pmd-carousel color-{{ section.settings.color_scheme }}{% if waits_for_scroll %} scroll-trigger scroll-trigger--offscreen{% endif %}"
+  class="hero hero--{{ section.settings.height | default: 'standard' }} isshynice-carousel color-{{ section.settings.color_scheme }}{% if waits_for_scroll %} scroll-trigger scroll-trigger--offscreen{% endif %}"
   data-transition="{{ section.settings.transition }}"
   data-loop="{{ section.settings.loop }}"
   data-nudge="hero"
@@ -82,7 +82,7 @@
     data-counter="{{ 'sections.hero_slider.counter' | t: index: '[index]', count: slide_count }}"
   {% endif %}
 >
-  <div class="pmd-carousel__slides" data-slides>
+  <div class="isshynice-carousel__slides" data-slides>
     {%- for block in section.blocks -%}
       {%- liquid
         # Either image can stand in for the other
@@ -130,7 +130,7 @@
       -%}
 
       <div
-        class="hero__slide pmd-carousel__slide{% if forloop.first %} is-active{% endif %}"
+        class="hero__slide isshynice-carousel__slide{% if forloop.first %} is-active{% endif %}"
         id="HeroSlide-{{ section.id }}-{{ forloop.index }}"
         {% if is_carousel %}
           role="group"

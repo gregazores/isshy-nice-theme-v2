@@ -41,13 +41,13 @@
   color: rgb(var(--color-foreground));
 }
 
-.trust-strip__item .pmd-icon {
+.trust-strip__item .isshynice-icon {
   flex: none;
   color: var(--color-brand-pink);
 }
 
 /* Brand pink is never used on the pink band */
-.color-scheme-3 .trust-strip__item .pmd-icon {
+.color-scheme-3 .trust-strip__item .isshynice-icon {
   color: var(--color-accent-alt-deep);
 }
 

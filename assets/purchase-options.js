@@ -1,5 +1,5 @@
 /**
- * PMD Beauty: one-time purchase or subscription on the product page.
+ * IsshyNice: one-time purchase or subscription on the product page.
  *
  * Puts the chosen selling plan in the product form (empty for a one-time purchase,
  * as Shopify asks) and its price in the Add to cart button. When the variant

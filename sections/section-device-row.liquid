@@ -3,7 +3,7 @@
   round photos that link to collections, such as "Shop the devices we write
   about" on the blog. One block per collection, up to 8. On a collection's own
   page its link is marked as the current one.
-  The row is the shared .pmd-chips (assets/pmd-chips.css), so no script.
+  The row is the shared .isshynice-chips (assets/isshynice-chips.css), so no script.
 {%- endcomment -%}
 
 {%- capture links -%}
@@ -72,11 +72,11 @@
 {%- assign links = links | strip -%}
 
 {%- if links != blank -%}
-  {{ 'pmd-chips.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-chips.css' | asset_url | stylesheet_tag }}
   {{ 'section-device-row.css' | asset_url | stylesheet_tag }}
 
   <nav
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
     {% if section.settings.heading != blank %}
       aria-labelledby="DeviceRowTitle-{{ section.id }}"
     {% else %}
@@ -86,14 +86,14 @@
     <div class="page-width">
       {%- if section.settings.heading != blank -%}
         <h2
-          class="device-row__title h4 {% render 'pmd-reveal', index: section.index %}"
+          class="device-row__title h4 {% render 'isshynice-reveal', index: section.index %}"
           id="DeviceRowTitle-{{ section.id }}"
         >
           {{- section.settings.heading | escape -}}
         </h2>
       {%- endif -%}
       <ul
-        class="pmd-chips device-row__list {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+        class="isshynice-chips device-row__list {% render 'isshynice-reveal', index: section.index, part: 'children' %}"
         role="list"
       >
         {{ links }}

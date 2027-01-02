@@ -3,10 +3,10 @@
   a blog. On the home page or any other page choose the blog; on an article or
   blog page an empty Blog setting means the blog being read, and the article
   being read is left out, so it also serves as "More posts like this".
-  Cards are snippets/pmd-article-card.liquid. The row is the shared card slider
-  (assets/pmd-card-slider.css and .js); Layout "Grid" turns it into a grid of
+  Cards are snippets/isshynice-article-card.liquid. The row is the shared card slider
+  (assets/isshynice-card-slider.css and .js); Layout "Grid" turns it into a grid of
   three across from 900px. Heading, spacing and the button are shared section
-  styles in assets/pmd-base.css §11, so this section has no CSS of its own.
+  styles in assets/isshynice-base.css §11, so this section has no CSS of its own.
 {%- endcomment -%}
 
 {%- liquid
@@ -38,45 +38,45 @@
 -%}
 
 {%- if post_count > 0 or show_placeholders -%}
-  {{ 'pmd-article-card.css' | asset_url | stylesheet_tag }}
-  {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
+  {{ 'isshynice-article-card.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-card-slider.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'isshynice-card-slider.js' | asset_url }}" defer="defer"></script>
 
   <section
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }}{% unless show_button %} pmd-section--ends-in-cards{% endunless %} color-{{ section.settings.color_scheme }} gradient"
+    class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }}{% unless show_button %} isshynice-section--ends-in-cards{% endunless %} color-{{ section.settings.color_scheme }} gradient"
     {% if section.settings.heading != blank %}
       aria-labelledby="ArticleRowTitle-{{ section.id }}"
     {% else %}
       aria-label="{{ 'sections.article_row.label' | t }}"
     {% endif %}
   >
-    <pmd-card-slider
-      class="pmd-card-slider pmd-card-slider--tiles{% if section.settings.layout == 'grid' %} pmd-card-slider--grid{% endif %} page-width"
+    <isshynice-card-slider
+      class="isshynice-card-slider isshynice-card-slider--tiles{% if section.settings.layout == 'grid' %} isshynice-card-slider--grid{% endif %} page-width"
       data-move="{{ section.settings.move }}"
       data-loop="{{ section.settings.loop }}"
       data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
       data-status-loop="{{ 'sections.card_slider.status_one' | t: first: '[first]', count: '[count]' }}"
     >
-      <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
-        <div class="pmd-section-head__text">
+      <div class="isshynice-section-head {% render 'isshynice-reveal', index: section.index %}">
+        <div class="isshynice-section-head__text">
           {%- if section.settings.heading != blank -%}
-            <h2 class="pmd-section-title" id="ArticleRowTitle-{{ section.id }}">
+            <h2 class="isshynice-section-title" id="ArticleRowTitle-{{ section.id }}">
               {{- section.settings.heading | escape -}}
             </h2>
           {%- endif -%}
           {%- if section.settings.text != blank -%}
-            <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
+            <div class="isshynice-section-intro rte">{{ section.settings.text }}</div>
           {%- endif -%}
         </div>
         {%- liquid
           assign previous_label = 'sections.article_row.previous' | t
           assign next_label = 'sections.article_row.next' | t
-          render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
+          render 'isshynice-card-slider-controls', previous_label: previous_label, next_label: next_label
         -%}
       </div>
 
       <ul
-        class="pmd-card-slider__track {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+        class="isshynice-card-slider__track {% render 'isshynice-reveal', index: section.index, part: 'children' %}"
         role="list"
         tabindex="0"
         aria-label="{{ 'sections.article_row.label' | t }}"
@@ -93,10 +93,10 @@
               assign placeholder_image = 'blog-apparel-' | append: placeholder_index
             -%}
             <li
-              class="{% if section.settings.layout == 'grid' %}{% render 'pmd-reveal', index: section.index, part: 'child' %}{% endif %}"
+              class="{% if section.settings.layout == 'grid' %}{% render 'isshynice-reveal', index: section.index, part: 'child' %}{% endif %}"
               style="--order: {{ order }}"
             >
-              {% render 'pmd-article-card',
+              {% render 'isshynice-article-card',
                 show_excerpt: section.settings.show_excerpt,
                 placeholder_image: placeholder_image
               %}
@@ -119,10 +119,10 @@
               assign shown = shown | plus: 1
             -%}
             <li
-              class="{% if section.settings.layout == 'grid' %}{% render 'pmd-reveal', index: section.index, part: 'child' %}{% endif %}"
+              class="{% if section.settings.layout == 'grid' %}{% render 'isshynice-reveal', index: section.index, part: 'child' %}{% endif %}"
               style="--order: {{ order }}"
             >
-              {% render 'pmd-article-card',
+              {% render 'isshynice-article-card',
                 article: post,
                 show_date: section.settings.show_date,
                 show_topic: section.settings.show_topic,
@@ -135,13 +135,13 @@
       </ul>
 
       {%- if show_button -%}
-        <div class="pmd-section-more {% render 'pmd-reveal', index: section.index %}">
+        <div class="isshynice-section-more {% render 'isshynice-reveal', index: section.index %}">
           <a class="button button--secondary" href="{{ button_link }}">
             {{- section.settings.button_label | escape -}}
           </a>
         </div>
       {%- endif -%}
-    </pmd-card-slider>
+    </isshynice-card-slider>
   </section>
 {%- endif -%}
 

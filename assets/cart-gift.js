@@ -1,5 +1,5 @@
 /**
- * PMD Beauty: free gift (GWP) in the cart drawer.
+ * IsshyNice: free gift (GWP) in the cart drawer.
  *
  * Adds the gift when the cart reaches the threshold, removes it when the cart
  * drops below, keeps one gift at quantity 1, and removes gifts from an ended
@@ -205,7 +205,7 @@ class CartGift extends HTMLElement {
   }
 
   // Each redraw prints the bar at its new value. Start it from the last value instead,
-  // so the fill grows or shrinks (transition in pmd-cart-drawer.css; instant under
+  // so the fill grows or shrinks (transition in isshynice-cart-drawer.css; instant under
   // reduced motion).
   animateFill() {
     const fill = this.querySelector('.cart-gift__fill');

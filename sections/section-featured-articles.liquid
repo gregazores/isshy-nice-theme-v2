@@ -1,6 +1,6 @@
 {%- comment -%}
   Featured articles (mockup blog.html, "blog-featured-post"): up to 4 articles
-  picked by hand, one at a time, on the shared carousel (assets/pmd-carousel.*).
+  picked by hand, one at a time, on the shared carousel (assets/isshynice-carousel.*).
   Never autoplays. Other articles are named on screen. From 900px that depends
   on the Navigation setting: a row of tabs under the article, or "Previous
   article" and "Next article" buttons, above it or under it. Under it, the
@@ -10,8 +10,8 @@
   and a "Next article" button below.
   With one article it is a plain feature: no controls, no script.
   On a blog it shows on the first page only, not on page 2 or topic pages.
-  The card is snippets/pmd-article-card.liquid (layout: 'lead'); the arrows are
-  the card slider's (assets/pmd-card-slider.css).
+  The card is snippets/isshynice-article-card.liquid (layout: 'lead'); the arrows are
+  the card slider's (assets/isshynice-card-slider.css).
 {%- endcomment -%}
 
 {%- liquid
@@ -56,16 +56,16 @@
 -%}
 
 {%- if count > 0 -%}
-  {{ 'pmd-article-card.css' | asset_url | stylesheet_tag }}
-  {{ 'pmd-carousel.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-article-card.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-carousel.css' | asset_url | stylesheet_tag }}
   {{ 'section-featured-articles.css' | asset_url | stylesheet_tag }}
   {%- if is_carousel -%}
-    {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
-    <script src="{{ 'pmd-carousel.js' | asset_url }}" defer="defer"></script>
+    {{ 'isshynice-card-slider.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'isshynice-carousel.js' | asset_url }}" defer="defer"></script>
   {%- endif -%}
 
   <section
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
     {% if section.settings.heading != blank %}
       aria-labelledby="FeaturedArticlesTitle-{{ section.id }}"
     {% else %}
@@ -73,8 +73,8 @@
     {% endif %}
   >
     <div class="page-width">
-      <pmd-carousel
-        class="pmd-carousel featured-articles{% if navigation == 'buttons' %} featured-articles--buttons{% elsif navigation == 'buttons_below' %} featured-articles--buttons-below{% elsif is_panel %} featured-articles--panel{% endif %}{% unless near_top %} {% render 'pmd-reveal', index: section.index %}{% endunless %}"
+      <isshynice-carousel
+        class="isshynice-carousel featured-articles{% if navigation == 'buttons' %} featured-articles--buttons{% elsif navigation == 'buttons_below' %} featured-articles--buttons-below{% elsif is_panel %} featured-articles--panel{% endif %}{% unless near_top %} {% render 'isshynice-reveal', index: section.index %}{% endunless %}"
         data-transition="{{ section.settings.transition }}"
         data-nudge="featured-articles"
         {% if is_carousel %}
@@ -114,7 +114,7 @@
                   hidden
                 {% endif %}
               >
-                {% render 'pmd-article-thumb', article: post, label: next_label %}
+                {% render 'isshynice-article-thumb', article: post, label: next_label %}
               </span>
             {%- endcapture -%}
             {%- assign next_items = next_items | append: item -%}
@@ -127,7 +127,7 @@
                     hidden
                   {% endif %}
                 >
-                  {% render 'pmd-article-thumb', article: post, label: next_label, size: 89, arrow: 'after' %}
+                  {% render 'isshynice-article-thumb', article: post, label: next_label, size: 89, arrow: 'after' %}
                 </span>
               {%- endcapture -%}
               {%- assign next_card_items = next_card_items | append: item -%}
@@ -139,7 +139,7 @@
                     hidden
                   {% endif %}
                 >
-                  {% render 'pmd-article-thumb', article: post, label: previous_label, size: 89, arrow: 'before' %}
+                  {% render 'isshynice-article-thumb', article: post, label: previous_label, size: 89, arrow: 'before' %}
                 </span>
               {%- endcapture -%}
               {%- assign previous_items = previous_items | append: item -%}
@@ -152,7 +152,7 @@
                     hidden
                   {% endif %}
                 >
-                  {% render 'pmd-article-thumb', article: post, label: previous_label %}
+                  {% render 'isshynice-article-thumb', article: post, label: previous_label %}
                 </span>
               {%- endcapture -%}
               {%- assign previous_items = previous_items | append: item -%}
@@ -208,20 +208,20 @@
         {%- endif -%}
 
         {%- if section.settings.heading != blank or is_carousel -%}
-          <div class="pmd-section-head">
+          <div class="isshynice-section-head">
             {%- if section.settings.heading != blank -%}
-              <h2 class="pmd-section-title" id="FeaturedArticlesTitle-{{ section.id }}">
+              <h2 class="isshynice-section-title" id="FeaturedArticlesTitle-{{ section.id }}">
                 {{- section.settings.heading | escape -}}
               </h2>
             {%- endif -%}
             {%- if is_carousel -%}
-              <div class="pmd-card-slider__controls">
-                <p class="pmd-card-slider__status" aria-hidden="true" data-counter-text>
+              <div class="isshynice-card-slider__controls">
+                <p class="isshynice-card-slider__status" aria-hidden="true" data-counter-text>
                   {{- 'sections.hero_slider.counter' | t: index: 1, count: count -}}
                 </p>
                 <button
                   type="button"
-                  class="pmd-card-slider__arrow pmd-card-slider__arrow--previous"
+                  class="isshynice-card-slider__arrow isshynice-card-slider__arrow--previous"
                   aria-label="{{ 'sections.featured_articles.previous' | t }}"
                   data-step="-1"
                 >
@@ -229,7 +229,7 @@
                 </button>
                 <button
                   type="button"
-                  class="pmd-card-slider__arrow"
+                  class="isshynice-card-slider__arrow"
                   aria-label="{{ 'sections.featured_articles.next' | t }}"
                   data-step="1"
                 >
@@ -240,7 +240,7 @@
               {%- if is_panel -%}
                 <div class="featured-articles__progress featured-articles__progress--head">
                   {{- bars }}
-                  <p class="pmd-card-slider__status" aria-hidden="true" data-counter-text>
+                  <p class="isshynice-card-slider__status" aria-hidden="true" data-counter-text>
                     {{- 'sections.hero_slider.counter' | t: index: 1, count: count -}}
                   </p>
                 </div>
@@ -256,7 +256,7 @@
           </div>
         {%- endif -%}
 
-        <div class="pmd-carousel__slides featured-articles__slides" data-slides>
+        <div class="isshynice-carousel__slides featured-articles__slides" data-slides>
           {%- assign position = 0 -%}
           {%- for block in section.blocks -%}
             {%- liquid
@@ -277,7 +277,7 @@
               assign placeholder_image = 'blog-apparel-' | append: placeholder_index
             -%}
             <div
-              class="pmd-carousel__slide{% if position == 1 %} is-active{% endif %}"
+              class="isshynice-carousel__slide{% if position == 1 %} is-active{% endif %}"
               id="FeaturedArticle-{{ section.id }}-{{ position }}"
               {% if is_carousel %}
                 role="group"
@@ -290,7 +290,7 @@
               data-slide
               {{ block.shopify_attributes }}
             >
-              {% render 'pmd-article-card',
+              {% render 'isshynice-article-card',
                 article: post,
                 layout: card_layout,
                 heading_tag: article_heading,
@@ -321,7 +321,7 @@
             <div class="featured-articles__below">
               {{- previous_button -}}
               <div class="featured-articles__progress">
-                <p class="pmd-card-slider__status" aria-hidden="true" data-counter-text>
+                <p class="isshynice-card-slider__status" aria-hidden="true" data-counter-text>
                   {{- 'sections.hero_slider.counter' | t: index: 1, count: count -}}
                 </p>
                 {{- bars }}
@@ -346,7 +346,7 @@
                   aria-current="{% if position == 1 %}true{% else %}false{% endif %}"
                   data-slide-to="{{ position | minus: 1 }}"
                 >
-                  {% render 'pmd-article-thumb', article: post %}
+                  {% render 'isshynice-article-thumb', article: post %}
                 </button>
               {%- endfor -%}
             </div>
@@ -360,7 +360,7 @@
 
           <p class="visually-hidden" aria-live="polite" data-slide-status></p>
         {%- endif -%}
-      </pmd-carousel>
+      </isshynice-carousel>
     </div>
   </section>
 {%- endif -%}

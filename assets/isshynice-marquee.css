@@ -1,0 +1,132 @@
+/* IsshyNice marquee: a row that drifts by itself in an endless loop (brand guide
+   Â§10, Press strip). Script and markup: assets/isshynice-marquee.js. Loaded by each
+   section that uses it, before the section's own CSS; how the items look is
+   the section's.
+   Standing still is the default: every item, on as many lines as it takes.
+   That is what shoppers get without JavaScript, with reduced motion, or when
+   the section leaves out .isshynice-marquee--drift. */
+
+.isshynice-marquee {
+  display: block; /* custom elements are inline by default */
+}
+
+.isshynice-marquee__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.isshynice-marquee__group[aria-hidden='true'],
+.isshynice-marquee__toggle {
+  display: none;
+}
+
+/* ---------- Drifting ----------
+   One line from the first paint, so nothing jumps when the script arrives */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* overflow would cut off a focus ring, hence the padding. The edges fade
+     out; in a mask only the opacity counts, not the colour */
+  :where(:root:not([data-motion='reduce'])) .isshynice-marquee--drift .isshynice-marquee__window {
+    padding-block: var(--space-1);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--space-5),
+      black calc(100% - var(--space-5)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--space-5),
+      black calc(100% - var(--space-5)),
+      transparent
+    );
+  }
+
+  :where(:root:not([data-motion='reduce'])) .isshynice-marquee--drift .isshynice-marquee__track {
+    display: flex;
+    width: max-content;
+  }
+
+  /* The gap after the last item is part of the group, so every copy is
+     equally far from the next */
+  :where(:root:not([data-motion='reduce'])) .isshynice-marquee--drift .isshynice-marquee__group {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    gap: var(--space-6);
+    padding-inline-end: var(--space-6);
+  }
+
+  :where(:root:not([data-motion='reduce'])) .isshynice-marquee--drift .isshynice-marquee__toggle {
+    display: inline-flex;
+  }
+
+  /* Not before the script has made the copies: there would be a gap */
+  :where(:root:not([data-motion='reduce'])) .isshynice-marquee--drift[data-ready] .isshynice-marquee__track {
+    animation: isshynice-marquee var(--marquee-duration) linear infinite;
+  }
+
+  /* Pause button, theme editor, off the screen, keyboard focus in the row */
+  :where(:root:not([data-motion='reduce'])) .isshynice-marquee--drift:is([data-paused], [data-held], [data-away]) .isshynice-marquee__track,
+  :where(:root:not([data-motion='reduce'])) .isshynice-marquee--drift .isshynice-marquee__window:focus-within .isshynice-marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+/* Only a real pointer: after a tap the row would stay stopped */
+@media (hover: hover) {
+  .isshynice-marquee__window:hover .isshynice-marquee__track.isshynice-marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+/* The two halves are equal, so half-way looks exactly like the start */
+@keyframes isshynice-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Button: snippets/isshynice-marquee-toggle.liquid ---------- */
+/* Only a small icon to look at, but 44px to tap */
+.isshynice-marquee__toggle {
+  position: relative; /* holds the hidden name */
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: rgb(var(--color-text-secondary));
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .isshynice-marquee__toggle:hover {
+    color: rgb(var(--color-foreground));
+  }
+}
+
+.isshynice-marquee:not(:defined) .isshynice-marquee__toggle {
+  visibility: hidden; /* keeps its space, so nothing moves */
+}
+
+.isshynice-marquee:not([data-paused]) [data-when='paused'],
+.isshynice-marquee[data-paused] [data-when='playing'] {
+  display: none;
+}
+
+.isshynice-marquee__toggle .svg-wrapper {
+  width: var(--space-2);
+  height: var(--space-2);
+}

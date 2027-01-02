@@ -1,12 +1,12 @@
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
-  assign pmd_media_border_opacity = 0
-  assign pmd_media_border_thickness = 0
-  # = --container in pmd-tokens.css
-  assign pmd_page_width = 1280
-  assign pmd_text_boxes_border_opacity = 0
-  assign pmd_text_boxes_border_thickness = 0
-  assign pmd_text_boxes_shadow_opacity = 0
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  assign isshynice_media_border_opacity = 0
+  assign isshynice_media_border_thickness = 0
+  # = --container in isshynice-tokens.css
+  assign isshynice_page_width = 1280
+  assign isshynice_text_boxes_border_opacity = 0
+  assign isshynice_text_boxes_border_thickness = 0
+  assign isshynice_text_boxes_shadow_opacity = 0
 -%}
 {{ 'component-image-with-text.css' | asset_url | stylesheet_tag }}
 
@@ -35,11 +35,11 @@
     assign no_content_background = true
   endif
 
-  if pmd_text_boxes_shadow_opacity == 0 and pmd_text_boxes_border_thickness == 0 or pmd_text_boxes_border_opacity == 0
+  if isshynice_text_boxes_shadow_opacity == 0 and isshynice_text_boxes_border_thickness == 0 or isshynice_text_boxes_border_opacity == 0
     assign no_content_styles = true
   endif
 
-  if pmd_text_boxes_border_thickness > 0 and pmd_text_boxes_border_opacity > 0 and pmd_media_border_thickness > 0 and pmd_media_border_opacity > 0
+  if isshynice_text_boxes_border_thickness > 0 and isshynice_text_boxes_border_opacity > 0 and isshynice_media_border_thickness > 0 and isshynice_media_border_opacity > 0
     assign borders_class = ' collapse-borders'
   endif
 
@@ -69,7 +69,7 @@
             >
               {%- if block.settings.image != blank -%}
                 {%- capture sizes -%}
-                  (min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 100 | divided_by: 2 }}px,
+                  (min-width: {{ isshynice_page_width }}px) {{ isshynice_page_width | minus: 100 | divided_by: 2 }}px,
                   (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)
                 {%- endcapture -%}
                 {{

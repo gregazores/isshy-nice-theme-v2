@@ -1,9 +1,9 @@
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
   # brand guide: cart is always the drawer
-  assign pmd_cart_type = 'drawer'
-  # PMD is the only brand
-  assign pmd_show_vendor = false
+  assign isshynice_cart_type = 'drawer'
+  # the store sells one brand
+  assign isshynice_show_vendor = false
 -%}
 {{ 'component-cart.css' | asset_url | stylesheet_tag }}
 {{ 'component-cart-items.css' | asset_url | stylesheet_tag }}
@@ -26,7 +26,7 @@
   }
 {%- endstyle -%}
 
-{%- unless pmd_cart_type == 'drawer' -%}
+{%- unless isshynice_cart_type == 'drawer' -%}
   <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
 {%- endunless -%}
 
@@ -114,7 +114,7 @@
                     </td>
 
                     <td class="cart-item__details">
-                      {%- if pmd_show_vendor -%}
+                      {%- if isshynice_show_vendor -%}
                         <p class="caption-with-letter-spacing">{{ item.product.vendor }}</p>
                       {%- endif -%}
 

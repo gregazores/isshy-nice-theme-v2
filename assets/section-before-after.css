@@ -1,7 +1,7 @@
-/* Before and after: what the shared parts (pmd-compare.css,
-   pmd-feature-split.css, pmd-quote-card.css) don't cover. */
+/* Before and after: what the shared parts (isshynice-compare.css,
+   isshynice-feature-split.css, isshynice-quote-card.css) don't cover. */
 
-.before-after .pmd-section-head + .pmd-split {
+.before-after .isshynice-section-head + .isshynice-split {
   margin-top: var(--space-4);
 }
 
@@ -11,7 +11,7 @@
 }
 
 @media (min-width: 900px) {
-  .pmd-split--reverse > .before-after__media {
+  .isshynice-split--reverse > .before-after__media {
     order: 1;
   }
 }
@@ -33,13 +33,13 @@
 }
 
 /* Eyebrow, heading and text above the photos, when quotes take the side */
-.before-after .pmd-section-head__text {
+.before-after .isshynice-section-head__text {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: var(--space-2);
 }
 
-.before-after .pmd-section-intro {
+.before-after .isshynice-section-intro {
   margin-top: 0;
 }

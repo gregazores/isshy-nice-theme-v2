@@ -83,16 +83,16 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   // one wait, also after a re-render replaces the drawer, so a second tap does not post the form twice.
   static pendingQuantitySaves = new Set();
   static waitingForQuantitySave = false;
-  static drawerRefreshId = 0; // PMD: see onCartUpdate
+  static drawerRefreshId = 0; // IsshyNice: see onCartUpdate
 
-  // PMD: a free gift at $0 has no row in the drawer (snippets/cart-drawer.liquid).
+  // IsshyNice: a free gift at $0 has no row in the drawer (snippets/cart-drawer.liquid).
   // Same names as snippets/cart-gift-progress.liquid, assets/cart-gift.js and the
   // store owner's discount function; change them together.
   static isHiddenGift(item) {
     return item.properties?.['Free gift'] === 'Added by promotion' && item.final_line_price === 0;
   }
 
-  // PMD: a redraw (onCartUpdate) replaces the focused control, and focus would drop to the
+  // IsshyNice: a redraw (onCartUpdate) replaces the focused control, and focus would drop to the
   // page. Remember it by the part it sits in (its cart line by line key, its upsell by
   // variant ID, or its nearest id) and its place among that part's controls, then focus
   // the same control in the new markup.
@@ -169,7 +169,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   }
 
   resetQuantityInput(id) {
-    // PMD: drawer inputs are #Drawer-quantity-N (Dawn only looked for #Quantity-N and threw)
+    // IsshyNice: drawer inputs are #Drawer-quantity-N (Dawn only looked for #Quantity-N and threw)
     const input = this.querySelector(`#Quantity-${id}`) || this.querySelector(`#Drawer-quantity-${id}`);
     input.value = input.getAttribute('value');
     this.isEnterPressed = false;
@@ -219,9 +219,9 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
 
   onCartUpdate() {
     if (this.tagName === 'CART-DRAWER-ITEMS') {
-      // PMD: number each refresh; only the newest is applied (late responses are ignored)
+      // IsshyNice: number each refresh; only the newest is applied (late responses are ignored)
       const requestId = ++CartItems.drawerRefreshId;
-      // PMD: one request for the drawer and the header cart count
+      // IsshyNice: one request for the drawer and the header cart count
       return fetch(`${routes.cart_url}?sections=cart-drawer,cart-icon-bubble`)
         .then((response) => response.json())
         .then((sections) => {
@@ -231,7 +231,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
           const sourceDrawer = html.querySelector('cart-drawer');
           const drawerInner = drawerWrapper?.querySelector('.drawer__inner');
           const wasEmpty = drawerWrapper?.classList.contains('is-empty');
-          const focusKey = CartItems.focusKey(drawerInner); // PMD: see restoreFocus
+          const focusKey = CartItems.focusKey(drawerInner); // IsshyNice: see restoreFocus
           const selectors = ['cart-drawer-items', '.cart-drawer__footer'];
           for (const selector of selectors) {
             const targetElement = document.querySelector(selector);
@@ -255,7 +255,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
             }
           }
 
-          // PMD: the top of the drawer (title with count, gift progress) sits outside Dawn's
+          // IsshyNice: the top of the drawer (title with count, gift progress) sits outside Dawn's
           // refreshed regions. Replace it, add it (empty to not empty) or remove it.
           if (drawerInner && sourceDrawer) {
             const sourceTop = sourceDrawer.querySelector('.drawer__inner > .cart-drawer__top');
@@ -265,14 +265,14 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
             else if (liveTop) liveTop.remove();
           }
 
-          // PMD: header cart count (Dawn didn't refresh it here)
+          // IsshyNice: header cart count (Dawn didn't refresh it here)
           const bubble = document.getElementById('cart-icon-bubble');
           const bubbleSource = new DOMParser()
             .parseFromString(sections['cart-icon-bubble'], 'text/html')
             .querySelector('.shopify-section');
           if (bubble && bubbleSource) bubble.innerHTML = bubbleSource.innerHTML;
 
-          CartItems.restoreFocus(focusKey, drawerInner); // PMD: put focus back after the swap
+          CartItems.restoreFocus(focusKey, drawerInner); // IsshyNice: put focus back after the swap
         })
         .catch((e) => {
           console.error(e);
@@ -332,7 +332,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
     // Cache sections before the fetch so we read dataset.id while elements still exist in the DOM
     const sectionsToRender = this.getSectionsToRender();
 
-    // PMD: identify the line by its key, not its position (a hidden gift row shifts positions)
+    // IsshyNice: identify the line by its key, not its position (a hidden gift row shifts positions)
     const body = JSON.stringify({
       ...(lineKey ? { id: lineKey } : { line }),
       quantity,
@@ -386,13 +386,13 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
               section.selector
             );
           });
-          // PMD: find the updated line by key
+          // IsshyNice: find the updated line by key
           const updatedItem = lineKey
             ? parsedState.items.find((item) => item.key === lineKey)
             : parsedState.items[line - 1];
           const updatedValue = updatedItem ? updatedItem.quantity : undefined;
           let message = '';
-          // PMD: compare rows on screen with the lines that get a row; a $0 free gift
+          // IsshyNice: compare rows on screen with the lines that get a row; a $0 free gift
           // has none in the drawer (package rule 7). The cart page shows every line.
           const rowLines =
             this.tagName === 'CART-DRAWER-ITEMS'

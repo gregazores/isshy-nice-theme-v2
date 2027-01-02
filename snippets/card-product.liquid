@@ -23,16 +23,16 @@
   {% render 'card-product', card_product: product, media_aspect_ratio: 'adapt', show_secondary_image: true, section_id: section.id, quick_add: 'standard', product_view_context: 'collection' %}
 {% enddoc %}
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
   # mockup: badges top left
-  assign pmd_badge_position = 'top left'
+  assign isshynice_badge_position = 'top left'
   # White
-  assign pmd_card_color_scheme = 'scheme-1'
+  assign isshynice_card_color_scheme = 'scheme-1'
   # mockup: white card, radius 13, shadow
-  assign pmd_card_style = 'card'
-  assign pmd_card_text_alignment = 'left'
-  # = --container in pmd-tokens.css
-  assign pmd_page_width = 1280
+  assign isshynice_card_style = 'card'
+  assign isshynice_card_text_alignment = 'left'
+  # = --container in isshynice-tokens.css
+  assign isshynice_page_width = 1280
 -%}
 {%- unless skip_styles -%}
   {{ 'component-rating.css' | asset_url | stylesheet_tag }}
@@ -57,29 +57,29 @@
     assign badge_id = 'Badge-' | append: section_id | append: '-' | append: card_product.id
   -%}
   {%- capture badges -%}
-    {%- render 'pmd-badges', product: card_product, id: badge_id, class: pmd_badge_position -%}
+    {%- render 'isshynice-badges', product: card_product, id: badge_id, class: isshynice_badge_position -%}
   {%- endcapture -%}
 
   <product-component view-event-payload="{{ card_product | standard_event_data: 'view', context: product_view_context | escape }}">
     <div class="card-wrapper product-card-wrapper underline-links-hover">
       <div
         class="
-          card card--{{ pmd_card_style }}
+          card card--{{ isshynice_card_style }}
           {% if card_product.featured_media %} card--media{% else %} card--text{% endif %}
-          {% if pmd_card_style == 'card' %} color-{{ pmd_card_color_scheme }} gradient{% endif %}
+          {% if isshynice_card_style == 'card' %} color-{{ isshynice_card_color_scheme }} gradient{% endif %}
           {% if image_shape and image_shape != 'default' %} card--shape{% endif %}
           {% if extend_height %} card--extend-height{% endif %}
-          {% if card_product.featured_media == nil and pmd_card_style == 'card' %} ratio{% endif %}
+          {% if card_product.featured_media == nil and isshynice_card_style == 'card' %} ratio{% endif %}
           {% if horizontal_class %} card--horizontal{% endif %}
         "
         style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
       >
         <div
-          class="card__inner {% if pmd_card_style == 'standard' %}color-{{ pmd_card_color_scheme }} gradient{% endif %}{% if card_product.featured_media or pmd_card_style == 'standard' %} ratio{% endif %}"
+          class="card__inner {% if isshynice_card_style == 'standard' %}color-{{ isshynice_card_color_scheme }} gradient{% endif %}{% if card_product.featured_media or isshynice_card_style == 'standard' %} ratio{% endif %}"
           style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
         >
           {%- if card_product.featured_media -%}
-            <div class="card__media{% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ pmd_card_color_scheme }} gradient{% endif %}">
+            <div class="card__media{% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ isshynice_card_color_scheme }} gradient{% endif %}">
               <div class="media media--transparent media--hover-effect">
                 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
                 <img
@@ -93,7 +93,7 @@
                     {{ card_product.featured_media | image_url }} {{ card_product.featured_media.width }}w
                   "
                   src="{{ card_product.featured_media | image_url: width: 533 }}"
-                  sizes="(min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
+                  sizes="(min-width: {{ isshynice_page_width }}px) {{ isshynice_page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
                   alt="{{ card_product.featured_media.alt | escape }}"
                   class="motion-reduce"
                   {% unless lazy_load == false %}
@@ -116,7 +116,7 @@
                       {{ card_product.media[1] | image_url }} {{ card_product.media[1].width }}w
                     "
                     src="{{ card_product.media[1] | image_url: width: 533 }}"
-                    sizes="(min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
+                    sizes="(min-width: {{ isshynice_page_width }}px) {{ isshynice_page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
                     alt="{{ card_product.media[1].alt | escape }}"
                     class="motion-reduce"
                     loading="lazy"
@@ -134,8 +134,8 @@
         <div class="card__content">
           <div class="card__information">
             <h3
-              class="card__heading{% if card_product.featured_media or pmd_card_style == 'standard' %} h5{% endif %}"
-              {% if card_product.featured_media or pmd_card_style == 'card' %}
+              class="card__heading{% if card_product.featured_media or isshynice_card_style == 'standard' %} h5{% endif %}"
+              {% if card_product.featured_media or isshynice_card_style == 'card' %}
                 id="title-{{ section_id }}-{{ card_product.id }}"
               {% endif %}
             >
@@ -159,7 +159,7 @@
               {%- endif -%}
 
               {%- if show_rating and card_product.metafields.reviews.rating.value != blank -%}
-                {%- render 'pmd-rating', product: card_product -%}
+                {%- render 'isshynice-rating', product: card_product -%}
               {%- endif -%}
 
               <div class="card__meta">
@@ -171,7 +171,7 @@
                   {%- assign saving = card_product.compare_at_price | minus: card_product.price | money -%}
                   <span class="visually-hidden">{{ 'products.product.price.save_html' | t: amount: saving }}</span>
                 {%- endif -%}
-                {%- render 'pmd-swatches', product: card_product -%}
+                {%- render 'isshynice-swatches', product: card_product -%}
               </div>
               {%- if card_product.quantity_price_breaks_configured? -%}
                 {% if card_product.variants_count == 1 and quick_add == 'bulk' %}
@@ -183,10 +183,10 @@
                     endif
                   %}
                   <quantity-popover>
-                    <button class="card__information-volume-pricing-note card__information-volume-pricing-note--button card__information-volume-pricing-note--button-{{ pmd_card_text_alignment }} quantity-popover__info-button--icon-only button button button--tertiary medium-hide small-hide">
+                    <button class="card__information-volume-pricing-note card__information-volume-pricing-note--button card__information-volume-pricing-note--button-{{ isshynice_card_text_alignment }} quantity-popover__info-button--icon-only button button button--tertiary medium-hide small-hide">
                       <span class="caption">{{ 'products.product.volume_pricing.note' | t }}</span>
                     </button>
-                    <button class="card__information-volume-pricing-note card__information-volume-pricing-note--button card__information-volume-pricing-note--button-{{ pmd_card_text_alignment }} quantity-popover__info-button--icon-with-label button button--tertiary large-up-hide">
+                    <button class="card__information-volume-pricing-note card__information-volume-pricing-note--button card__information-volume-pricing-note--button-{{ isshynice_card_text_alignment }} quantity-popover__info-button--icon-with-label button button--tertiary large-up-hide">
                       <span class="caption">{{ 'products.product.volume_pricing.note' | t }}</span>
                     </button>
                 {% else %}
@@ -451,7 +451,7 @@
                                     {{ card_product.featured_media | image_url }} {{ card_product.featured_media.width }}w
                                   "
                                   src="{{ card_product.featured_media | image_url: width: 533 }}"
-                                  sizes="(min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
+                                  sizes="(min-width: {{ isshynice_page_width }}px) {{ isshynice_page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
                                   alt="{{ card_product.featured_media.alt | escape }}"
                                   class="motion-reduce"
                                   {% unless lazy_load == false %}
@@ -532,18 +532,18 @@
   <div class="card-wrapper product-card-wrapper underline-links-hover">
     <div
       class="
-        card card--{{ pmd_card_style }}
+        card card--{{ isshynice_card_style }}
         {% if extend_height %} card--extend-height{% endif %}
         {% if image_shape and image_shape != 'default' %} card--shape{% endif %}
-        {% if pmd_card_style == 'card' %} color-{{ pmd_card_color_scheme }} gradient{% endif %}
+        {% if isshynice_card_style == 'card' %} color-{{ isshynice_card_color_scheme }} gradient{% endif %}
       "
       style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
     >
       <div
-        class="card__inner{% if pmd_card_style == 'standard' %} color-{{ pmd_card_color_scheme }} gradient{% endif %} ratio"
+        class="card__inner{% if isshynice_card_style == 'standard' %} color-{{ isshynice_card_color_scheme }} gradient{% endif %} ratio"
       >
         <div
-          class="card__media {% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ pmd_card_color_scheme }} gradient{% endif %}"
+          class="card__media {% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ isshynice_card_color_scheme }} gradient{% endif %}"
         >
           <div
             class="media media--transparent"
@@ -558,7 +558,7 @@
       </div>
       <div class="card__content">
         <div class="card__information">
-          <h3 class="card__heading card__heading--placeholder{% if pmd_card_style == 'standard' %} h5{% endif %}">
+          <h3 class="card__heading card__heading--placeholder{% if isshynice_card_style == 'standard' %} h5{% endif %}">
             <a role="link" aria-disabled="true" class="full-unstyled-link">
               {{ 'onboarding.product_title' | t }}
             </a>

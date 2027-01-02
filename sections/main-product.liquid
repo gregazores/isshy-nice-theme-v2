@@ -1,8 +1,8 @@
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
   # mockup: white card, radius 13, shadow
-  assign pmd_card_style = 'card'
-  assign pmd_inputs_shadow_vertical_offset = 0
+  assign isshynice_card_style = 'card'
+  assign isshynice_inputs_shadow_vertical_offset = 0
 -%}
 <product-info
   id="MainProduct-{{ section.id }}"
@@ -16,7 +16,7 @@
   {% endif %}
 >
   {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
-  {{ 'pmd-product.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-product.css' | asset_url | stylesheet_tag }}
   {{ 'component-accordion.css' | asset_url | stylesheet_tag }}
   {{ 'component-price.css' | asset_url | stylesheet_tag }}
   {{ 'component-slider.css' | asset_url | stylesheet_tag }}
@@ -87,7 +87,7 @@
       {%- if section.settings.show_breadcrumb -%}
         {%- render 'breadcrumb' -%}
       {%- endif -%}
-      <div class="product pmd-product product--large product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
+      <div class="product isshynice-product product--large product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
           {% render 'product-media-gallery', media_order: media_order %}
         </div>
@@ -104,7 +104,7 @@
                   {% render block %}
                 {%- when 'text' -%}
                   {%- liquid
-                    # PMD: a text block left empty (e.g. a product without a tagline) shows only in the theme editor
+                    # IsshyNice: a text block left empty (e.g. a product without a tagline) shows only in the theme editor
                     if block.settings.text == blank and request.design_mode == false
                       continue
                     endif
@@ -119,7 +119,7 @@
                   <div class="product__title" {{ block.shopify_attributes }}>
                     <h1>{{ product.title | escape }}</h1>
                     {%- assign badges_id = 'Badges-' | append: section.id -%}
-                    {%- render 'pmd-badges', product: product, id: badges_id, class: 'product__badges', tags_only: true -%}
+                    {%- render 'isshynice-badges', product: product, id: badges_id, class: 'product__badges', tags_only: true -%}
                     <a href="{{ product.url }}" class="product__title">
                       <h2 class="h1">
                         {{ product.title | escape }}
@@ -237,7 +237,7 @@
                   {{ block.settings.custom_liquid }}
                 {%- when 'collapsible_tab' -%}
                   {%- liquid
-                    # PMD: a row without text (e.g. this product's metafield is empty) shows only in the theme editor
+                    # IsshyNice: a row without text (e.g. this product's metafield is empty) shows only in the theme editor
                     assign row_text = block.settings.content | append: block.settings.page.content
                     assign row_words = row_text | strip_html | strip
                     if row_words == blank and request.design_mode == false
@@ -267,7 +267,7 @@
                   {%- capture quantity_html -%}
                   <div
                     id="Quantity-Form-{{ section.id }}"
-                    class="product-form__input product-form__quantity{% if pmd_inputs_shadow_vertical_offset != 0 and pmd_inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
+                    class="product-form__input product-form__quantity{% if isshynice_inputs_shadow_vertical_offset != 0 and isshynice_inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
                     {{ block.shopify_attributes }}
                   >
                     {%- assign cart_qty = cart
@@ -489,7 +489,7 @@
                     {%- endif -%}
                   </div>
                   {%- endcapture -%}
-                  {%- comment -%} PMD: followed by the buy buttons, it goes in one row with them (below) {%- endcomment -%}
+                  {%- comment -%} IsshyNice: followed by the buy buttons, it goes in one row with them (below) {%- endcomment -%}
                   {%- assign next_block = section.blocks[forloop.index] -%}
                   {%- if next_block.type != 'buy_buttons' -%}
                     {{ quantity_html }}
@@ -548,7 +548,7 @@
                 {%- when 'rating' -%}
                   {%- if product.metafields.reviews.rating.value != blank -%}
                     <div {{ block.shopify_attributes }}>
-                      {%- render 'pmd-rating', product: product -%}
+                      {%- render 'isshynice-rating', product: product -%}
                     </div>
                   {%- endif -%}
                 {%- when 'complementary' -%}
@@ -601,7 +601,7 @@
                               {%- for i in (1..number_of_slides) -%}
                                 <div
                                   id="Slide-{{ block.id }}-{{ forloop.index }}"
-                                  class="complementary-slide complementary-slide--{{ pmd_card_style }} grid__item slider__slide slideshow__slide"
+                                  class="complementary-slide complementary-slide--{{ isshynice_card_style }} grid__item slider__slide slideshow__slide"
                                   tabindex="-1"
                                   role="group"
                                   {% if number_of_slides > 1 %}

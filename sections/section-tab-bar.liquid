@@ -5,8 +5,8 @@
   of a section that isn't on the page is hidden by the script, except in the
   theme editor.
   The row that scrolls sideways on phones is the shared chip slider, without
-  arrows; marking is shared with "In this article" (assets/pmd-toc.js).
-  Styles: assets/pmd-tab-bar.css. Script: assets/pmd-tab-bar.js. Without
+  arrows; marking is shared with "In this article" (assets/isshynice-toc.js).
+  Styles: assets/isshynice-tab-bar.css. Script: assets/isshynice-tab-bar.js. Without
   JavaScript the links and the sticking still work.
 {%- endcomment -%}
 
@@ -19,7 +19,7 @@
       {%- endif -%}
       <li {{ block.shopify_attributes }}>
         <a
-          class="pmd-tab-bar__link"
+          class="isshynice-tab-bar__link"
           href="#{{ target }}"
           data-label="{{ block.settings.label | escape }}"
         >
@@ -31,26 +31,26 @@
 {%- endcapture -%}
 
 {%- if tabs != blank -%}
-  {{ 'pmd-tab-bar.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
-  <script src="{{ 'pmd-chip-slider.js' | asset_url }}" defer="defer"></script>
-  <script src="{{ 'pmd-toc.js' | asset_url }}" defer="defer"></script>
-  <script src="{{ 'pmd-tab-bar.js' | asset_url }}" defer="defer"></script>
+  {{ 'isshynice-tab-bar.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'isshynice-card-slider.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'isshynice-chip-slider.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'isshynice-toc.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'isshynice-tab-bar.js' | asset_url }}" defer="defer"></script>
 
-  <pmd-tab-bar
-    class="pmd-tab-bar color-{{ section.settings.color_scheme }} gradient"
+  <isshynice-tab-bar
+    class="isshynice-tab-bar color-{{ section.settings.color_scheme }} gradient"
     {% if request.design_mode %}
       data-show-all
     {% endif %}
   >
     <nav class="page-width" aria-label="{{ 'sections.tab_bar.label' | t }}">
-      <pmd-chip-slider class="pmd-tab-bar__row">
-        <ul class="pmd-tab-bar__list" role="list" data-cards>
+      <isshynice-chip-slider class="isshynice-tab-bar__row">
+        <ul class="isshynice-tab-bar__list" role="list" data-cards>
           {{ tabs }}
         </ul>
-      </pmd-chip-slider>
+      </isshynice-chip-slider>
     </nav>
-  </pmd-tab-bar>
+  </isshynice-tab-bar>
 {%- endif -%}
 
 {% schema %}

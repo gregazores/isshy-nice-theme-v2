@@ -4,8 +4,8 @@
   link, with up to three figures below, such as study results.
   Dawn's section, rebuilt: the content blocks are Dawn's, in any order; the
   layout is the brand's golden split (1.618 : 1) instead of Dawn's width,
-  height, overlap and alignment settings. Styles: assets/pmd-feature-split.css;
-  heading, small heading, link and spacing are shared (assets/pmd-base.css §11).
+  height, overlap and alignment settings. Styles: assets/isshynice-feature-split.css;
+  heading, small heading, link and spacing are shared (assets/isshynice-base.css §11).
   Dawn's component-image-with-text.css stays for the Multirow section.
 {%- endcomment -%}
 
@@ -66,22 +66,22 @@
 {%- endcapture -%}
 
 {%- if has_text or has_media or stat_count > 0 -%}
-  {{ 'pmd-feature-split.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-feature-split.css' | asset_url | stylesheet_tag }}
 
   <section
     {% if link_name != blank %}
       id="{{ link_name }}"
     {% endif %}
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.section_color_scheme }} gradient"
+    class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.section_color_scheme }} gradient"
     {% if heading_id %}
       aria-labelledby="{{ heading_id }}"
     {% endif %}
   >
     <div class="page-width">
-      <div class="pmd-split{% if section.settings.layout == 'text_first' %} pmd-split--reverse{% endif %}{% unless has_media and has_text %} pmd-split--single{% endunless %}">
+      <div class="isshynice-split{% if section.settings.layout == 'text_first' %} isshynice-split--reverse{% endif %}{% unless has_media and has_text %} isshynice-split--single{% endunless %}">
         {%- if has_media -%}
           <div
-            class="pmd-split__media {% render 'pmd-reveal', index: section.index %}"
+            class="isshynice-split__media {% render 'isshynice-reveal', index: section.index %}"
             style="--focal-point: {{ focal_point }};"
           >
             {%- if image != blank -%}
@@ -89,7 +89,7 @@
                 image
                 | image_url: width: 2000
                 | image_tag:
-                  class: 'pmd-split__image',
+                  class: 'isshynice-split__image',
                   widths: '350, 500, 700, 900, 1100, 1400, 1700, 2000',
                   sizes: sizes,
                   alt: alt,
@@ -97,23 +97,23 @@
                   fetchpriority: fetch_priority
               }}
             {%- else -%}
-              {{ 'lifestyle-1' | placeholder_svg_tag: 'pmd-split__image placeholder-svg' }}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'isshynice-split__image placeholder-svg' }}
             {%- endif -%}
           </div>
         {%- endif -%}
 
         {%- if has_text -%}
-          <div class="pmd-split__body {% render 'pmd-reveal', index: section.index %}">
+          <div class="isshynice-split__body {% render 'isshynice-reveal', index: section.index %}">
             {%- for block in section.blocks -%}
               {%- case block.type -%}
                 {%- when 'caption' -%}
                   {%- if block.settings.caption != blank -%}
-                    <p class="pmd-eyebrow" {{ block.shopify_attributes }}>{{ block.settings.caption | escape }}</p>
+                    <p class="isshynice-eyebrow" {{ block.shopify_attributes }}>{{ block.settings.caption | escape }}</p>
                   {%- endif -%}
                 {%- when 'heading' -%}
                   {%- if block.settings.heading != blank -%}
                     <h2
-                      class="pmd-section-title inline-richtext"
+                      class="isshynice-section-title inline-richtext"
                       id="{{ heading_id }}"
                       {{ block.shopify_attributes }}
                     >
@@ -127,7 +127,7 @@
                 {%- when 'button' -%}
                   {%- if block.settings.button_label != blank and block.settings.button_link != blank -%}
                     {%- if block.settings.button_style == 'link' -%}
-                      <a class="pmd-link" href="{{ block.settings.button_link }}" {{ block.shopify_attributes }}>
+                      <a class="isshynice-link" href="{{ block.settings.button_link }}" {{ block.shopify_attributes }}>
                         {{- block.settings.button_label | escape -}}
                         <span class="svg-wrapper" aria-hidden="true">
                           {{- 'icon-arrow.svg' | inline_asset_content -}}
@@ -150,21 +150,21 @@
       </div>
 
       {%- if stat_count > 0 -%}
-        <script src="{{ 'pmd-count-up.js' | asset_url }}" defer="defer"></script>
+        <script src="{{ 'isshynice-count-up.js' | asset_url }}" defer="defer"></script>
         {%- assign order = 0 -%}
-        <div class="pmd-stats">
+        <div class="isshynice-stats">
           <ul
-            class="pmd-stats__list pmd-stats__list--{{ stat_count }} {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+            class="isshynice-stats__list isshynice-stats__list--{{ stat_count }} {% render 'isshynice-reveal', index: section.index, part: 'children' %}"
             role="list"
           >
             {%- for block in section.blocks -%}
               {%- if block.type == 'stat' and block.settings.value != blank -%}
                 <li style="--order: {{ order }}" {{ block.shopify_attributes }}>
-                  <strong class="pmd-stats__value">
-                    <pmd-count-up>{{ block.settings.value | escape }}</pmd-count-up>
+                  <strong class="isshynice-stats__value">
+                    <isshynice-count-up>{{ block.settings.value | escape }}</isshynice-count-up>
                   </strong>
                   {%- if block.settings.label != blank %}
-                    <span class="pmd-stats__label">{{ block.settings.label | escape }}</span>
+                    <span class="isshynice-stats__label">{{ block.settings.label | escape }}</span>
                   {%- endif -%}
                 </li>
                 {%- assign order = order | plus: 1 -%}
@@ -172,7 +172,7 @@
             {%- endfor -%}
           </ul>
           {%- if section.settings.stats_note != blank -%}
-            <div class="pmd-stats__note rte">{{ section.settings.stats_note }}</div>
+            <div class="isshynice-stats__note rte">{{ section.settings.stats_note }}</div>
           {%- endif -%}
         </div>
       {%- endif -%}

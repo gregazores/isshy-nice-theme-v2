@@ -3,8 +3,8 @@
   author, reading time and share links, then a wide photo and the text in a
   720px column. The photo is the largest thing on screen, so it loads first.
   Not revealed on scroll: it is the first thing on the page.
-  The text goes through snippets/pmd-rich-text.liquid, with the styles of
-  assets/pmd-prose.css. "In this article" (snippets/pmd-toc.liquid) lists its
+  The text goes through snippets/isshynice-rich-text.liquid, with the styles of
+  assets/isshynice-prose.css. "In this article" (snippets/isshynice-toc.liquid) lists its
   headings: above the text, or beside it from 1200px. An author note and a link
   back to the blog close it. [product 1] in the text stands for the first
   product of the article's metafield "Products mentioned"
@@ -30,7 +30,7 @@
 -%}
 
 {{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
-{{ 'pmd-prose.css' | asset_url | stylesheet_tag }}
+{{ 'isshynice-prose.css' | asset_url | stylesheet_tag }}
 
 {%- unless settings.type_header_font.system? -%}
   {% comment %}theme-check-disable AssetPreload{% endcomment %}
@@ -67,7 +67,7 @@
 
     {%- if section.settings.show_share -%}
       {%- assign share_url = request.origin | append: article.url -%}
-      {% render 'pmd-share-links', url: share_url, title: article.title, image: image %}
+      {% render 'isshynice-share-links', url: share_url, title: article.title, image: image %}
     {%- endif -%}
   </header>
 
@@ -94,7 +94,7 @@
   {%- endif -%}
 
   {%- capture text -%}
-    {% render 'pmd-rich-text',
+    {% render 'isshynice-rich-text',
       content: article.content,
       heading_ids: section.settings.show_contents,
       products: article.metafields.custom.products_mentioned.value
@@ -104,11 +104,11 @@
   {%- comment -%} One reminder while reading: cards in the text, or else this box {%- endcomment -%}
   {%- capture shop -%}
     {%- if section.settings.show_shop -%}
-      {%- unless text contains 'pmd-product-mention' -%}
+      {%- unless text contains 'isshynice-product-mention' -%}
         {%- assign shop_count = 0 -%}
         {%- for product in article.metafields.custom.products_mentioned.value -%}
           {%- if product.url == blank -%}{%- continue -%}{%- endif -%}
-          <li>{% render 'pmd-product-mention', product: product %}</li>
+          <li>{% render 'isshynice-product-mention', product: product %}</li>
           {%- assign shop_count = shop_count | plus: 1 -%}
           {%- if shop_count == 2 -%}{%- break -%}{%- endif -%}
         {%- endfor -%}
@@ -117,19 +117,19 @@
   {%- endcapture -%}
   {%- assign shop = shop | strip -%}
 
-  {%- if text contains '<pmd-tip' -%}
-    {{ 'pmd-tip.css' | asset_url | stylesheet_tag }}
+  {%- if text contains '<isshynice-tip' -%}
+    {{ 'isshynice-tip.css' | asset_url | stylesheet_tag }}
   {%- endif -%}
-  {%- if text contains 'pmd-product-mention' or shop != blank -%}
+  {%- if text contains 'isshynice-product-mention' or shop != blank -%}
     {{ 'component-price.css' | asset_url | stylesheet_tag }}
-    {{ 'pmd-product-mention.css' | asset_url | stylesheet_tag }}
+    {{ 'isshynice-product-mention.css' | asset_url | stylesheet_tag }}
   {%- endif -%}
 
   <div class="article-page__layout">
     <div class="article-page__side">
       {%- if section.settings.show_contents -%}
         {%- assign contents_title = 'blogs.article.contents' | t -%}
-        {% render 'pmd-toc', html: text, title: contents_title, id: section.id %}
+        {% render 'isshynice-toc', html: text, title: contents_title, id: section.id %}
       {%- endif -%}
 
       {%- if shop != blank -%}
@@ -143,18 +143,18 @@
     </div>
 
     <div class="article-page__body">
-      <div class="rte pmd-prose">
+      <div class="rte isshynice-prose">
         {{ text }}
       </div>
 
       {%- if section.settings.show_topics and article.tags.size > 0 -%}
-        {{ 'pmd-chips.css' | asset_url | stylesheet_tag }}
+        {{ 'isshynice-chips.css' | asset_url | stylesheet_tag }}
         <nav class="article-page__topics" aria-labelledby="ArticleTopics-{{ section.id }}">
           <p class="article-page__topics-title" id="ArticleTopics-{{ section.id }}">{{ 'blogs.blog.topics' | t }}</p>
-          <ul class="pmd-chips" role="list">
+          <ul class="isshynice-chips" role="list">
             {%- for tag in article.tags limit: 5 -%}
               <li>
-                <a class="pmd-chip" href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag | escape }}</a>
+                <a class="isshynice-chip" href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag | escape }}</a>
               </li>
             {%- endfor -%}
           </ul>

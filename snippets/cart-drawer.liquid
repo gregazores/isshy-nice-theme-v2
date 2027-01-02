@@ -1,5 +1,5 @@
 {% doc %}
-  Renders the cart drawer (PMD layout on Dawn's cart contract).
+  Renders the cart drawer (IsshyNice layout on Dawn's cart contract).
   Order, top to bottom: header, free-gift progress (Stage 3), items, upsells
   (Stage 4), footer with discount code, total and checkout.
   Kept for Dawn's scripts (cart.js, cart-drawer.js, product-form.js, quick add,
@@ -7,7 +7,7 @@
   .drawer__inner, .drawer__inner-empty, .drawer__close, <cart-drawer-items>,
   #CartDrawer-Form, #CartDrawer-CartItems, .cart-item, #CartDrawer-Item-N,
   #Drawer-quantity-N, .cart-drawer__footer, #CartDrawer-Checkout and the
-  live regions. Styles: assets/pmd-cart-drawer.css.
+  live regions. Styles: assets/isshynice-cart-drawer.css.
   Free gift: snippets/cart-gift-progress.liquid (bar, message, gift row) and
   assets/cart-gift.js. A free gift line at $0 is left out of the list (it shows
   in the gift row); a gift line with a price stays visible. Either way its
@@ -21,11 +21,11 @@
   {% render 'cart-drawer' %}
 {% enddoc %}
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
   # White
-  assign pmd_cart_color_scheme = 'scheme-1'
-  # PMD is the only brand
-  assign pmd_show_vendor = false
+  assign isshynice_cart_color_scheme = 'scheme-1'
+  # the store sells one brand
+  assign isshynice_show_vendor = false
 
   # "Continue shopping": the collection in Theme settings > Cart, else all products
   assign continue_url = routes.all_products_collection_url
@@ -38,7 +38,7 @@
 
 <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'quantity-popover.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'pmd-cart-discount.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'isshynice-cart-discount.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'cart-gift.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'cart-upsell.js' | asset_url }}" defer="defer"></script>
 
@@ -96,7 +96,7 @@
   <div id="CartDrawer" class="cart-drawer">
     <div id="CartDrawer-Overlay" class="cart-drawer__overlay"></div>
     <div
-      class="drawer__inner gradient color-{{ pmd_cart_color_scheme }}"
+      class="drawer__inner gradient color-{{ isshynice_cart_color_scheme }}"
       role="dialog"
       aria-modal="true"
       aria-label="{{ 'sections.cart.title' | t }}"
@@ -207,7 +207,7 @@
                     </div>
 
                     <div class="cart-item__details">
-                      {%- if pmd_show_vendor -%}
+                      {%- if isshynice_show_vendor -%}
                         <p class="caption-with-letter-spacing light">{{ item.product.vendor }}</p>
                       {%- endif -%}
 

@@ -96,7 +96,7 @@
               {%- endif -%}
             </span>
             {%- if show_price -%}
-              {%- comment -%} PMD: outside the label, which product-form.js rewrites; product-info.js updates it {%- endcomment -%}
+              {%- comment -%} IsshyNice: outside the label, which product-form.js rewrites; product-info.js updates it {%- endcomment -%}
               {%- liquid
                 assign button_variant = product.selected_or_first_available_variant
                 assign button_price = button_variant.price | money

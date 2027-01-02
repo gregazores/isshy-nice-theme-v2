@@ -1,0 +1,25 @@
+{% doc %}
+  A tip: a light blue box with an info icon, a title and a text. CSS only, so
+  the tags can also be written by hand:
+
+    <isshynice-tip role="note">
+      <isshynice-tip-title>Esthetician tip</isshynice-tip-title>
+      <isshynice-tip-content><p>Massage in the morning.</p></isshynice-tip-content>
+    </isshynice-tip>
+
+  In articles, a quote that starts with "Tip:" becomes one: see
+  snippets/isshynice-rich-text.liquid. The page loads assets/isshynice-tip.css.
+
+  @param {string} content - The text, as HTML.
+  @param {string} [title] - The title. Defaults to "Tip".
+
+  @example
+  {% render 'isshynice-tip', title: 'Esthetician tip', content: '<p>Massage in the morning.</p>' %}
+{% enddoc %}
+
+{%- assign default_title = 'general.tip' | t -%}
+<isshynice-tip role="note">
+  {%- render 'isshynice-icon', name: 'info' -%}
+  <isshynice-tip-title>{{ title | default: default_title }}</isshynice-tip-title>
+  <isshynice-tip-content>{{ content }}</isshynice-tip-content>
+</isshynice-tip>

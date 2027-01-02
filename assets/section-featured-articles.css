@@ -1,7 +1,7 @@
 /* ==========================================================================
-   PMD Beauty: featured articles. Sliding, fading and the nudge are in
-   pmd-carousel.css, the large card in pmd-article-card.css, the arrows in
-   pmd-card-slider.css. Here: the row of tabs, the "Next" and "Previous article"
+   IsshyNice: featured articles. Sliding, fading and the nudge are in
+   isshynice-carousel.css, the large card in isshynice-article-card.css, the arrows in
+   isshynice-card-slider.css. Here: the row of tabs, the "Next" and "Previous article"
    buttons, and the bars between them.
    Loaded by sections/section-featured-articles.liquid.
    ========================================================================== */
@@ -13,11 +13,11 @@
   padding-inline: var(--space-1);
 }
 
-.pmd-section-head + .featured-articles__slides {
+.isshynice-section-head + .featured-articles__slides {
   margin-top: var(--space-4);
 }
 
-/* ---------- Small photo and title: snippets/pmd-article-thumb.liquid ---------- */
+/* ---------- Small photo and title: snippets/isshynice-article-thumb.liquid ---------- */
 .article-thumb__image {
   flex: none;
   width: var(--space-5);
@@ -127,7 +127,7 @@
 /* ---------- Navigation "Buttons on top", from 900px ----------
    On their own line under the heading; beside it from 1280px */
 @media (min-width: 900px) {
-  .featured-articles--buttons .pmd-card-slider__arrow {
+  .featured-articles--buttons .isshynice-card-slider__arrow {
     display: none;
   }
 
@@ -159,16 +159,16 @@
    Under a thin line: previous on the left, counter and bars in the middle,
    next on the right. No boxes: the arrows line up with the page's edges */
 @media (min-width: 900px) {
-  :is(.featured-articles--buttons-below, .featured-articles--panel) .pmd-card-slider__controls {
+  :is(.featured-articles--buttons-below, .featured-articles--panel) .isshynice-card-slider__controls {
     display: none;
   }
 
   /* No heading: nothing is left above the article */
-  .featured-articles--buttons-below .pmd-section-head:not(:has(.pmd-section-title)) {
+  .featured-articles--buttons-below .isshynice-section-head:not(:has(.isshynice-section-title)) {
     display: none;
   }
 
-  .featured-articles--buttons-below .pmd-section-head:not(:has(.pmd-section-title)) + .featured-articles__slides {
+  .featured-articles--buttons-below .isshynice-section-head:not(:has(.isshynice-section-title)) + .featured-articles__slides {
     margin-top: 0;
   }
 
@@ -214,7 +214,7 @@
   }
 
   /* Over the top of the bars' buttons, which are taller than they look */
-  .featured-articles__progress .pmd-card-slider__status {
+  .featured-articles__progress .isshynice-card-slider__status {
     position: absolute;
     inset: 0 0 auto;
     text-align: center;
@@ -259,7 +259,7 @@
 
 /* ---------- Navigation "Buttons below v2", from 900px ----------
    Bars and counter beside the heading, the article on its panel
-   (pmd-article-card.css, layout "panel"), two cards below */
+   (isshynice-article-card.css, layout "panel"), two cards below */
 @media (min-width: 900px) {
   .featured-articles__progress--head {
     align-items: center;
@@ -271,7 +271,7 @@
     padding: 0;
   }
 
-  .featured-articles__progress--head .pmd-card-slider__status {
+  .featured-articles__progress--head .isshynice-card-slider__status {
     position: static;
     margin-inline-start: var(--space-1);
   }

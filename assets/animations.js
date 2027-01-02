@@ -40,7 +40,7 @@ function initializeScrollAnimationTrigger(rootEl = document, isDesignModeEvent =
 
 // Zoom in animation logic
 function initializeScrollZoomAnimationTrigger() {
-  if (pmdPrefersReducedMotion()) return; // PMD: OS/browser setting or the footer "Reduce motion" switch (helper in global.js).
+  if (isshynicePrefersReducedMotion()) return; // IsshyNice: OS/browser setting or the footer "Reduce motion" switch (helper in global.js).
 
   const animationTriggerElements = Array.from(document.getElementsByClassName(SCROLL_ZOOM_IN_TRIGGER_CLASSNAME));
 

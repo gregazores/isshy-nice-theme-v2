@@ -10,10 +10,10 @@
   <product-recommendations> (assets/global.js): it asks for this section again,
   now with `recommendations` filled in. Without suggestions the picked products
   or the collection take their place.
-  The row is the shared card slider: assets/pmd-card-slider.css and .js, with
-  its arrows from snippets/pmd-card-slider-controls.liquid. Cards are
+  The row is the shared card slider: assets/isshynice-card-slider.css and .js, with
+  its arrows from snippets/isshynice-card-slider-controls.liquid. Cards are
   snippets/card-product.liquid. Heading, spacing and the button are shared
-  section styles in assets/pmd-base.css §11, so this section has no CSS of
+  section styles in assets/isshynice-base.css §11, so this section has no CSS of
   its own.
   The heading is an H2: product names in the cards are H3.
 {%- endcomment -%}
@@ -92,8 +92,8 @@
 
 {%- if product_count > 0 or show_placeholders or waiting -%}
   {{ 'component-card.css' | asset_url | stylesheet_tag }}
-  {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
+  {{ 'isshynice-card-slider.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'isshynice-card-slider.js' | asset_url }}" defer="defer"></script>
 
   {%- if section.settings.quick_add -%}
     {{ 'quick-add.css' | asset_url | stylesheet_tag }}
@@ -104,40 +104,40 @@
   {%- capture row -%}
     {%- if product_count > 0 or show_placeholders -%}
       <section
-        class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }}{% unless show_button %} pmd-section--ends-in-cards{% endunless %} color-{{ section.settings.color_scheme }} gradient"
+        class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }}{% unless show_button %} isshynice-section--ends-in-cards{% endunless %} color-{{ section.settings.color_scheme }} gradient"
         {% if section.settings.heading != blank %}
           aria-labelledby="ProductRowTitle-{{ section.id }}"
         {% else %}
           aria-label="{{ row_label | escape }}"
         {% endif %}
       >
-        <pmd-card-slider
-          class="pmd-card-slider{% if product_count > 0 and product_count <= 3 %} pmd-card-slider--three{% endif %} page-width"
+        <isshynice-card-slider
+          class="isshynice-card-slider{% if product_count > 0 and product_count <= 3 %} isshynice-card-slider--three{% endif %} page-width"
           data-move="{{ section.settings.move }}"
           data-loop="{{ section.settings.loop }}"
           data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
           data-status-loop="{{ 'sections.card_slider.status_one' | t: first: '[first]', count: '[count]' }}"
         >
-          <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
-            <div class="pmd-section-head__text">
+          <div class="isshynice-section-head {% render 'isshynice-reveal', index: section.index %}">
+            <div class="isshynice-section-head__text">
               {%- if section.settings.heading != blank -%}
-                <h2 class="pmd-section-title" id="ProductRowTitle-{{ section.id }}">
+                <h2 class="isshynice-section-title" id="ProductRowTitle-{{ section.id }}">
                   {{- section.settings.heading | escape -}}
                 </h2>
               {%- endif -%}
               {%- if section.settings.text != blank -%}
-                <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
+                <div class="isshynice-section-intro rte">{{ section.settings.text }}</div>
               {%- endif -%}
             </div>
             {%- liquid
               assign previous_label = 'sections.product_row.previous' | t
               assign next_label = 'sections.product_row.next' | t
-              render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
+              render 'isshynice-card-slider-controls', previous_label: previous_label, next_label: next_label
             -%}
           </div>
 
           <ul
-            class="pmd-card-slider__track {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+            class="isshynice-card-slider__track {% render 'isshynice-reveal', index: section.index, part: 'children' %}"
             role="list"
             tabindex="0"
             aria-label="{{ 'sections.product_row.list_label' | t }}"
@@ -177,7 +177,7 @@
           </ul>
 
           {%- if show_button -%}
-            <div class="pmd-section-more {% render 'pmd-reveal', index: section.index %}">
+            <div class="isshynice-section-more {% render 'isshynice-reveal', index: section.index %}">
               <a class="button button--secondary" href="{{ button_link }}">
                 {{- section.settings.button_label | escape -}}
                 {%- if section.settings.heading != blank -%}
@@ -186,14 +186,14 @@
               </a>
             </div>
           {%- endif -%}
-        </pmd-card-slider>
+        </isshynice-card-slider>
       </section>
     {%- endif -%}
   {%- endcapture -%}
 
   {%- if recommend -%}
     <product-recommendations
-      class="pmd-recommendations"
+      class="isshynice-recommendations"
       data-url="{{ routes.product_recommendations_url }}?limit={{ max_count | at_most: 10 }}&intent=related"
       data-section-id="{{ section.id }}"
       data-product-id="{{ current_id }}"

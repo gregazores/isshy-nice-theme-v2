@@ -11,9 +11,9 @@
   {% render 'product-media-gallery', product: product, media_order: media_order, first_3d_model: first_3d_model, limit: 1 %}
 {%- enddoc -%}
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
-  # = --container in pmd-tokens.css
-  assign pmd_page_width = 1280
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # = --container in isshynice-tokens.css
+  assign isshynice_page_width = 1280
 -%}
 
 {%- liquid
@@ -45,7 +45,7 @@
   elsif section.settings.media_size == 'small'
     assign media_width = 0.45
   elsif section.settings.gallery_layout == 'thumbnail'
-    # PMD product page (no size setting): 1.618 : 1 columns, less the thumbnails beside the photo
+    # IsshyNice product page (no size setting): 1.618 : 1 columns, less the thumbnails beside the photo
     assign media_width = 0.55
   else
     assign media_width = 0.65
@@ -192,7 +192,7 @@
         class="thumbnail-list list-unstyled slider slider--mobile{% if section.settings.gallery_layout == 'thumbnail_slider' %} slider--tablet-up{% endif %}"
       >
         {%- capture sizes -%}
-          (min-width: {{ pmd_page_width }}px) calc(({{ pmd_page_width | minus: 100 | times: media_width | round }} - 4rem) / 4),
+          (min-width: {{ isshynice_page_width }}px) calc(({{ isshynice_page_width | minus: 100 | times: media_width | round }} - 4rem) / 4),
           (min-width: 990px) calc(({{ media_width | times: 100 }}vw - 4rem) / 4),
           (min-width: 750px) calc((100vw - 15rem) / 8),
           calc((100vw - 8rem) / 3)

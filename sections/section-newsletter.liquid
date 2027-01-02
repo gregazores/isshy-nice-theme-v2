@@ -1,7 +1,7 @@
 {%- comment -%}
   Newsletter band (mockup "newsletter"): heading and text beside an email form.
   Made for the footer area, where it shows on every page above the footer; it
-  can also be added to a single page. The form is snippets/pmd-email-form.liquid.
+  can also be added to a single page. The form is snippets/isshynice-email-form.liquid.
   An offer or a code in the texts must also exist in Shopify: this section only
   collects the address.
 {%- endcomment -%}
@@ -10,7 +10,7 @@
 
 {%- assign form_id = 'Newsletter-' | append: section.id -%}
 <section
-  class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+  class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
   {% if section.settings.heading != blank %}
     aria-labelledby="{{ form_id }}-title"
   {% else %}
@@ -27,11 +27,11 @@
             </h2>
           {%- endif -%}
           {%- if section.settings.text != blank -%}
-            <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
+            <div class="isshynice-section-intro rte">{{ section.settings.text }}</div>
           {%- endif -%}
         </div>
       {%- endif -%}
-      {% render 'pmd-email-form',
+      {% render 'isshynice-email-form',
         id: form_id,
         success: section.settings.success,
         consent: section.settings.consent

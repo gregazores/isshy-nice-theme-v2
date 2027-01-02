@@ -1,9 +1,9 @@
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
   # mockup: badges top left
-  assign pmd_badge_position = 'top left'
+  assign isshynice_badge_position = 'top left'
   # White
-  assign pmd_blog_card_color_scheme = 'scheme-1'
+  assign isshynice_blog_card_color_scheme = 'scheme-1'
 -%}
 {{ 'template-collection.css' | asset_url | stylesheet_tag }}
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
@@ -303,7 +303,7 @@
                       {%- when 'page' -%}
                         <div class="article-card-wrapper card-wrapper underline-links-hover">
                           <div
-                            class="card card--card card--text ratio color-{{ pmd_blog_card_color_scheme }}"
+                            class="card card--card card--text ratio color-{{ isshynice_blog_card_color_scheme }}"
                             style="--ratio-percent: 100%;"
                           >
                             <div class="card__content">
@@ -314,7 +314,7 @@
                                   </a>
                                 </h3>
                               </div>
-                              <div class="card__badge {{ pmd_badge_position }}">
+                              <div class="card__badge {{ isshynice_badge_position }}">
                                 <span class="badge color-scheme-1">
                                   {{- 'templates.search.page' | t -}}
                                 </span>

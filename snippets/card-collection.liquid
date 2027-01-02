@@ -12,16 +12,16 @@
   {% render 'card-collection', card_collection: collection, media_aspect_ratio: 'adapt', columns: 3 %}
 {% enddoc %}
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
   # White
-  assign pmd_card_color_scheme = 'scheme-1'
+  assign isshynice_card_color_scheme = 'scheme-1'
   # mockup: white card, radius 13, shadow
-  assign pmd_card_style = 'card'
+  assign isshynice_card_style = 'card'
   # White
-  assign pmd_collection_card_color_scheme = 'scheme-1'
-  assign pmd_collection_card_style = 'card'
-  # = --container in pmd-tokens.css
-  assign pmd_page_width = 1280
+  assign isshynice_collection_card_color_scheme = 'scheme-1'
+  assign isshynice_collection_card_style = 'card'
+  # = --container in isshynice-tokens.css
+  assign isshynice_page_width = 1280
 -%}
 
 {%- liquid
@@ -34,11 +34,11 @@
   if ratio == 0 or ratio == null
     assign ratio = 1
   endif
-  assign card_color_scheme = pmd_card_color_scheme
-  assign card_style = pmd_card_style
+  assign card_color_scheme = isshynice_card_color_scheme
+  assign card_style = isshynice_card_style
   if wrapper_class == null or wrapper_class == 'none'
-    assign card_color_scheme = pmd_collection_card_color_scheme
-    assign card_style = pmd_collection_card_style
+    assign card_color_scheme = isshynice_collection_card_color_scheme
+    assign card_style = isshynice_collection_card_style
   endif
 -%}
 
@@ -74,7 +74,7 @@
               "
               src="{{ card_collection.featured_image | image_url: width: 1500 }}"
               sizes="
-                (min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 100 | divided_by: columns }}px,
+                (min-width: {{ isshynice_page_width }}px) {{ isshynice_page_width | minus: 100 | divided_by: columns }}px,
                 (min-width: 750px) {% if columns > 1 %}calc((100vw - 10rem) / 2){% else %}calc(100vw - 10rem){% endif %},
                 calc(100vw - 3rem)
               "

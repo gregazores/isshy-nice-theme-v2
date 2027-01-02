@@ -1,0 +1,235 @@
+/* IsshyNice article card (mockup "post-card"): no box of its own, so it takes its
+   colours from the section's colour scheme. Markup:
+   snippets/isshynice-article-card.liquid. Loaded by each section that uses it. */
+
+.isshynice-article-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start; /* photos and titles line up across the row */
+  gap: var(--space-2);
+}
+
+.isshynice-article-card__media {
+  overflow: hidden;
+  aspect-ratio: var(--ratio-banner);
+  border-radius: var(--radius-m);
+  background: var(--color-placeholder);
+}
+
+.isshynice-article-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focal-point, center);
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.isshynice-article-card__text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.isshynice-article-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  color: rgb(var(--color-text-secondary));
+}
+
+/* Scheme link colour: magenta on White and Grey, deep magenta on the pink
+   band, white on Dark */
+.isshynice-article-card__date,
+.isshynice-article-card__more {
+  font-weight: var(--weight-bold);
+  color: rgb(var(--color-link));
+}
+
+.isshynice-article-card__title {
+  margin: 0;
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+  overflow-wrap: anywhere;
+}
+
+.isshynice-article-card__title a {
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+}
+
+/* The whole card is the link, and gets the focus ring */
+.isshynice-article-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-m);
+}
+
+.isshynice-article-card__title a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.isshynice-article-card__title a:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-offset) * 2);
+}
+
+.isshynice-article-card__excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.isshynice-article-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.isshynice-article-card__more .svg-wrapper {
+  width: var(--space-2);
+  height: var(--space-2);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.isshynice-article-card:focus-within .isshynice-article-card__image {
+  transform: scale(var(--zoom));
+}
+
+.isshynice-article-card:focus-within .isshynice-article-card__more .svg-wrapper {
+  transform: translateX(var(--nudge));
+}
+
+/* ---------- layout: 'lead': one large card (mockup ".featured-post") ---------- */
+.isshynice-article-card--lead {
+  gap: var(--space-3);
+}
+
+.isshynice-article-card--lead .isshynice-article-card__media {
+  border-radius: var(--radius-l);
+}
+
+.isshynice-article-card--lead .isshynice-article-card__text {
+  gap: var(--space-2);
+}
+
+.isshynice-article-card--lead .isshynice-article-card__title {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+.isshynice-article-card--lead .isshynice-article-card__excerpt {
+  -webkit-line-clamp: 3;
+}
+
+@media (min-width: 900px) {
+  .isshynice-article-card--lead {
+    grid-template-columns: minmax(0, var(--split-major)) minmax(0, var(--split-minor));
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  /* No photo: the text takes the whole width */
+  .isshynice-article-card--lead .isshynice-article-card__text:only-child {
+    grid-column: 1 / -1;
+    max-width: var(--reading);
+  }
+}
+
+/* ---------- layout: 'panel': the lead card with its text on a pink panel on the
+   left, from 900px. Below that it is the lead card ---------- */
+@media (min-width: 900px) {
+  /* The pink band's text colours, whatever the section's scheme. As tall as
+     the tallest article beside it, so the panel never changes height */
+  .isshynice-article-card--panel {
+    --color-foreground: var(--rgb-text-strongest);
+    --color-text-secondary: var(--rgb-text-strongest);
+    --color-link: var(--rgb-accent-alt-deep);
+    grid-template-columns: minmax(0, var(--split-minor)) minmax(0, var(--split-major));
+    align-content: stretch;
+    align-items: stretch;
+    gap: 0;
+    height: 100%;
+    border-radius: var(--radius-l);
+    background: var(--color-accent);
+    color: rgb(var(--color-foreground));
+  }
+
+  /* On the pink band the panel is white, or it would not show */
+  .color-scheme-3 .isshynice-article-card--panel {
+    background: var(--color-base);
+  }
+
+  /* At least as tall as 1.618 : 1 (the ::before holds that height), and taller
+     when the text needs it. A ratio on the box itself would widen it instead */
+  .isshynice-article-card--panel .isshynice-article-card__media {
+    position: relative;
+    order: 1;
+    aspect-ratio: auto;
+    border-radius: 0 var(--radius-l) var(--radius-l) 0;
+  }
+
+  .isshynice-article-card--panel .isshynice-article-card__media::before {
+    content: '';
+    display: block;
+    aspect-ratio: var(--ratio-banner);
+  }
+
+  .isshynice-article-card--panel .isshynice-article-card__image {
+    position: absolute;
+    inset: 0;
+  }
+
+  .isshynice-article-card--panel .isshynice-article-card__text {
+    align-content: center;
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .isshynice-article-card--panel .isshynice-article-card__text:only-child {
+    max-width: none;
+  }
+
+  .isshynice-article-card--panel .isshynice-article-card__excerpt {
+    max-width: var(--reading);
+    color: inherit;
+  }
+
+  .isshynice-article-card--panel .isshynice-article-card__title a::after {
+    border-radius: var(--radius-l);
+  }
+}
+
+@media (min-width: 1280px) {
+  .isshynice-article-card--panel .isshynice-article-card__text {
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  }
+
+  .isshynice-article-card--panel .isshynice-article-card__excerpt {
+    -webkit-line-clamp: 4;
+  }
+}
+
+/* Only where a real pointer exists, so a tapped card doesn't stay zoomed */
+@media (hover: hover) {
+  .isshynice-article-card:hover .isshynice-article-card__image {
+    transform: scale(var(--zoom));
+  }
+
+  .isshynice-article-card:hover .isshynice-article-card__title a {
+    text-decoration: underline;
+  }
+
+  .isshynice-article-card:hover .isshynice-article-card__more .svg-wrapper {
+    transform: translateX(var(--nudge));
+  }
+}

@@ -1,11 +1,11 @@
 {%- comment -%}
-  PMD announcement bar with an offers drawer.
+  IsshyNice announcement bar with an offers drawer.
   Tablet and desktop: one line above the header with a "See Offers" button.
   Phones: a strip fixed to the bottom of the screen instead.
   Both open the same drawer of offer images, which slides up from the bottom.
   Without a drawer, the line shows above the header on every screen.
-  Styles: assets/pmd-announcement.css. Script: assets/pmd-announcement.js
-  (extends PmdDialog from pmd-dialog.js, loaded by theme.liquid), only
+  Styles: assets/isshynice-announcement.css. Script: assets/isshynice-announcement.js
+  (extends IsshyNiceDialog from isshynice-dialog.js, loaded by theme.liquid), only
   when there is a drawer.
 {%- endcomment -%}
 
@@ -17,9 +17,9 @@
 -%}
 
 {%- if section.settings.text != blank or has_drawer -%}
-  {{ 'pmd-announcement.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-announcement.css' | asset_url | stylesheet_tag }}
   {%- if has_drawer -%}
-    <script src="{{ 'pmd-announcement.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'isshynice-announcement.js' | asset_url }}" defer="defer"></script>
   {%- endif -%}
 
   <announcement-bar class="announcement{% if has_drawer %} announcement--has-drawer{% endif %}">

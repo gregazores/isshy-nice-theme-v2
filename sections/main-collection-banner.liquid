@@ -1,8 +1,8 @@
 {%- liquid
-  # PMD: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
-  assign pmd_media_shadow_vertical_offset = 0
-  # = --container in pmd-tokens.css
-  assign pmd_page_width = 1280
+  # IsshyNice: fixed values replacing global settings removed on 2026-12-14 (see PROGRESS.md)
+  assign isshynice_media_shadow_vertical_offset = 0
+  # = --container in isshynice-tokens.css
+  assign isshynice_page_width = 1280
 -%}
 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
 {{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
@@ -10,7 +10,7 @@
 {%- style -%}
   @media screen and (max-width: 749px) {
     .collection-hero--with-image .collection-hero__inner {
-      padding-bottom: calc({{ pmd_media_shadow_vertical_offset | at_least: 0 }}px + 2rem);
+      padding-bottom: calc({{ isshynice_media_shadow_vertical_offset | at_least: 0 }}px + 2rem);
     }
   }
 {%- endstyle -%}
@@ -41,7 +41,7 @@
             {{ collection.image | image_url }} {{ collection.image.width }}w
           "
           src="{{ collection.image | image_url: width: 750 }}"
-          sizes="(min-width: {{ pmd_page_width }}px) {{ pmd_page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
+          sizes="(min-width: {{ isshynice_page_width }}px) {{ isshynice_page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
           alt="{{ collection.image.alt | escape }}"
           width="{{ collection.image.width }}"
           height="{{ collection.image.height }}"

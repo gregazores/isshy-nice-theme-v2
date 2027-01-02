@@ -1,7 +1,7 @@
 {%- comment -%}
   Trust strip (mockup index.html, "section-trust-strip"): up to five reasons to
-  buy from PMD, each an icon and a short text, with an optional link. For the
-  home page and product pages. Icons are snippets/pmd-icon.liquid. No script.
+  buy from this store, each an icon and a short text, with an optional link. For the
+  home page and product pages. Icons are snippets/isshynice-icon.liquid. No script.
 {%- endcomment -%}
 
 {%- liquid
@@ -24,7 +24,7 @@
     aria-label="{{ 'sections.trust_strip.label' | t: shop: shop.name | escape }}"
   >
     <ul
-      class="trust-strip__list page-width {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+      class="trust-strip__list page-width {% render 'isshynice-reveal', index: section.index, part: 'children' %}"
       role="list"
     >
       {%- for block in section.blocks -%}
@@ -50,7 +50,7 @@
               href="{{ block.settings.link }}"
             {% endif %}
           >
-            {% render 'pmd-icon', name: block.settings.icon %}
+            {% render 'isshynice-icon', name: block.settings.icon %}
             <span>{{ text | escape }}</span>
           </{{ tag }}>
         </li>

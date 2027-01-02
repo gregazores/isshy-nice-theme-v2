@@ -279,6 +279,7 @@ No flashing >3/s. Nothing moves >5s without a pause control. Hover = focus. No h
 | `--duration-* / --ease-out` | Animations: Reveal sections on scroll (on); custom motion tokens | `--duration-short, --duration-default, --ease-out-slow` |
 
 - Section naming: `section-<name>` (kebab case), file `sections/section-<name>.liquid`. Blocks: singular nouns. Classes: BEM-style, scoped.
+- Code names: the theme is called IsshyNice. New files, classes, custom elements and Liquid variables start with `isshynice-` (`isshynice_`), JavaScript classes with `IsshyNice`, never with `pmd`. "PMD Beauty" stays only in text that shoppers read and in `brief/`.
 - Every section offers: heading, text (richtext), image with alt (+ optional mobile image), link + label, colour scheme, padding top/bottom.
 
 ## 13. How to add a new section

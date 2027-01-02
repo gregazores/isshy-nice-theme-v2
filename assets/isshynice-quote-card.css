@@ -1,0 +1,75 @@
+/* IsshyNice quote card (mockup ".quote-card"). Markup:
+   snippets/isshynice-quote-card.liquid. Loaded by each section that uses it. */
+
+.isshynice-quote-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--panel-border);
+  border-radius: var(--radius-l);
+  background: var(--color-panel);
+  overflow-wrap: break-word;
+}
+
+.isshynice-quote-card__mark {
+  display: block;
+  color: var(--color-figure);
+}
+
+.isshynice-quote-card__mark .isshynice-icon {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+/* Dawn gives quotes a line, an indent and a lighter colour */
+.isshynice-quote-card__quote.rte {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-style: normal;
+  color: rgb(var(--color-body-text));
+}
+
+.isshynice-quote-card__quote.rte > * {
+  margin: 0;
+}
+
+.isshynice-quote-card__quote.rte > * + * {
+  margin-top: var(--space-2);
+}
+
+.isshynice-quote-card__by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.isshynice-quote-card__name {
+  font-weight: var(--weight-bold);
+  color: rgb(var(--color-foreground));
+}
+
+.isshynice-quote-card__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+  padding: calc(var(--space-1) / 4) var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-small);
+}
+
+.isshynice-quote-card__verified .isshynice-icon {
+  width: var(--space-2);
+  height: var(--space-2);
+}

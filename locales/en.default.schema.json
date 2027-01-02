@@ -52,7 +52,7 @@
         }
       }
     },
-    "pmd_dark_mode": {
+    "isshynice_dark_mode": {
       "name": "Dark mode",
       "settings": {
         "dark_mode_toggle": {
@@ -61,7 +61,7 @@
         }
       }
     },
-    "pmd_cards": {
+    "isshynice_cards": {
       "name": "Cards",
       "settings": {
         "card_shadows": {
@@ -167,7 +167,7 @@
           "content": "Color schemes"
         },
         "paragraph__schemes": {
-          "content": "Colors are fixed by the PMD brand guide and can't be changed here. Each section offers four schemes: White (default), Grey (alternate with White down the page), Pink band (brand moments only; at most one per page, never next to another pink band) and Dark (announcement bar only)."
+          "content": "Colors are fixed by the brand guide and can't be changed here. Each section offers four schemes: White (default), Grey (alternate with White down the page), Pink band (brand moments only; at most one per page, never next to another pink band) and Dark (announcement bar only)."
         }
       }
     },
@@ -241,7 +241,7 @@
           "label": "Scale"
         },
         "paragraph__fonts": {
-          "content": "Only the font family can change here. Sizes, weights and line spacing are fixed by the PMD brand guide."
+          "content": "Only the font family can change here. Sizes, weights and line spacing are fixed by the brand guide."
         }
       }
     },
@@ -728,7 +728,7 @@
             "name": { "label": "Name" },
             "about": {
               "label": "About",
-              "info": "Such as: on PMD Clean"
+              "info": "Such as: on Wave Pro"
             },
             "verified": {
               "label": "Show \"Verified buyer\"",
@@ -2516,7 +2516,7 @@
         },
         "author_name": {
           "label": "Author name",
-          "info": "Shown on every article after the word By, such as: the PMD Beauty team. Leave empty to show the staff member chosen as each article's author."
+          "info": "Shown on every article after the word By, such as: our skincare team. Leave empty to show the staff member chosen as each article's author."
         },
         "show_reading_time": {
           "label": "Show reading time"
@@ -2553,7 +2553,7 @@
         },
         "note_title": {
           "label": "Title",
-          "default": "Written by the PMD Beauty team"
+          "default": "Written by our team"
         },
         "note_text": {
           "label": "Text",
@@ -3846,7 +3846,7 @@
         },
         "description": {
           "label": "Video description",
-          "info": "For screen readers. Say what the video shows and how long it is, such as: PMD Wave Pro, 1 minute, captions available. Empty uses the heading."
+          "info": "For screen readers. Say what the video shows and how long it is, such as: Wave Pro, 1 minute, captions available. Empty uses the heading."
         },
         "enable_video_looping": { "label": "Start again at the end" },
         "header_cover": { "content": "Cover" },

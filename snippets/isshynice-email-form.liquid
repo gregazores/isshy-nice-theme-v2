@@ -1,0 +1,83 @@
+{% doc %}
+  Email sign-up: a field with a "Sign up" button beside it, on Shopify's own
+  customer form, so sign-ups land in Customers as email subscribers. Styles:
+  assets/isshynice-email-form.css; the field, button and messages are those of
+  assets/isshynice-base.css. assets/isshynice-email-form.js shows a mistake in the address
+  without leaving the page; without it the browser's own message does that.
+
+  @param {string} id - Unique id for the form.
+  @param {string} success - Message after signing up.
+  @param {string} [consent] - What people agree to. The store's privacy policy is linked after it.
+
+  @example
+  {% render 'isshynice-email-form', id: 'Newsletter', success: 'Thanks for signing up.' %}
+{% enddoc %}
+
+{{ 'isshynice-email-form.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'isshynice-email-form.js' | asset_url }}" defer="defer"></script>
+
+<isshynice-email-form class="isshynice-email-form" data-invalid="{{ 'newsletter.invalid' | t | escape }}">
+  {%- form 'customer', id: id, class: 'isshynice-email-form__form' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="form__message" tabindex="-1" data-success>
+        <span class="svg-wrapper">{{- 'icon-success.svg' | inline_asset_content -}}</span>
+        <span>{{ success | escape }}</span>
+      </p>
+    {%- else -%}
+      {%- liquid
+        assign error = ''
+        if form.errors
+          assign error = form.errors.messages.email | default: form.errors.messages.form
+          assign field_name = form.errors.translated_fields.email
+          if form.errors.messages.email and field_name
+            assign error = field_name | capitalize | append: ' ' | append: error
+          endif
+        endif
+      -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <div>
+        <div class="field">
+          <input
+            class="field__input"
+            id="{{ id }}-email"
+            type="email"
+            name="contact[email]"
+            value="{{ form.email }}"
+            autocomplete="email"
+            autocapitalize="off"
+            autocorrect="off"
+            placeholder="{{ 'newsletter.email' | t }}"
+            required
+            aria-describedby="{{ id }}-error{% if consent != blank %} {{ id }}-consent{% endif %}"
+            {% if error != blank %}
+              aria-invalid="true"
+            {% endif %}
+          >
+          <label class="field__label" for="{{ id }}-email">{{ 'newsletter.email' | t }}</label>
+          <button class="button" type="submit">{{ 'newsletter.sign_up' | t }}</button>
+        </div>
+        <div role="alert">
+          <p
+            class="form__message"
+            id="{{ id }}-error"
+            data-error
+            {% if error == blank %}
+              hidden
+            {% endif %}
+          >
+            <span class="svg-wrapper">{{- 'icon-error.svg' | inline_asset_content -}}</span>
+            <span data-error-text>{{ error }}</span>
+          </p>
+        </div>
+      </div>
+      {%- if consent != blank -%}
+        <p class="isshynice-email-form__consent" id="{{ id }}-consent">
+          {{ consent | escape }}
+          {% if shop.privacy_policy.url != blank -%}
+            <a class="link" href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title | escape }}</a>
+          {%- endif %}
+        </p>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endform -%}
+</isshynice-email-form>

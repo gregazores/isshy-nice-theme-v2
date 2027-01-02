@@ -1,0 +1,45 @@
+/* ==========================================================================
+   IsshyNice: tip (mockup components.css ".callout")
+   Markup: snippets/isshynice-tip.liquid. Blue text on its own tint, the same in
+   light and dark mode (brand guide > Colour > Feedback).
+   ========================================================================== */
+
+isshynice-tip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--space-1) / 2) var(--space-2);
+  margin-block: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+isshynice-tip-title {
+  display: block;
+  font-weight: var(--weight-bold);
+}
+
+/* Under the title. The icon keeps its own column */
+isshynice-tip-content {
+  display: block;
+  grid-column: 2;
+}
+
+isshynice-tip isshynice-tip-content > :first-child {
+  margin-top: 0;
+}
+
+isshynice-tip isshynice-tip-content > :last-child {
+  margin-bottom: 0;
+}
+
+/* Magenta doesn't have enough contrast on blue */
+isshynice-tip :is(a, a:hover, strong, li::marker) {
+  color: inherit;
+}
+
+isshynice-tip a:focus-visible {
+  outline-color: currentColor;
+  box-shadow: none;
+}

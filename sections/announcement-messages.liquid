@@ -1,8 +1,8 @@
 {%- comment -%}
-  PMD announcement messages: up to three messages, one visible at a time, always on
+  IsshyNice announcement messages: up to three messages, one visible at a time, always on
   the Dark scheme. Changing messages is the shared carousel:
-  assets/pmd-carousel.css and .js. The bar's own look, close button and
-  rotation: assets/pmd-announcement-messages.css and .js, loaded after them.
+  assets/isshynice-carousel.css and .js. The bar's own look, close button and
+  rotation: assets/isshynice-announcement-messages.css and .js, loaded after them.
   Every message is in the page and stacked in one grid cell, so the bar keeps
   the height of the tallest one and the page never jumps.
   The version with the offers drawer is sections/announcement-bar.liquid.
@@ -23,22 +23,22 @@
 -%}
 
 {%- if message_count > 0 -%}
-  {{ 'pmd-carousel.css' | asset_url | stylesheet_tag }}
-  {{ 'pmd-announcement-messages.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'pmd-carousel.js' | asset_url }}" defer="defer"></script>
-  <script src="{{ 'pmd-announcement-messages.js' | asset_url }}" defer="defer"></script>
+  {{ 'isshynice-carousel.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-announcement-messages.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'isshynice-carousel.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'isshynice-announcement-messages.js' | asset_url }}" defer="defer"></script>
 
   {%- comment -%} Runs before the bar is drawn, so a closed bar doesn't flash on the next page {%- endcomment -%}
   <script>
     try {
-      if (sessionStorage.getItem('pmd-announcement-messages-closed') && !(window.Shopify && Shopify.designMode)) {
+      if (sessionStorage.getItem('isshynice-announcement-messages-closed') && !(window.Shopify && Shopify.designMode)) {
         document.documentElement.classList.add('announcement-messages-closed');
       }
     } catch (error) {}
   </script>
 
   <announcement-messages
-    class="announcement-messages pmd-carousel color-scheme-4"
+    class="announcement-messages isshynice-carousel color-scheme-4"
     data-transition="fade"
     role="region"
     aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
@@ -55,12 +55,12 @@
         </button>
       {%- endif -%}
 
-      <div class="announcement-messages__list pmd-carousel__slides" aria-live="polite" data-slides>
+      <div class="announcement-messages__list isshynice-carousel__slides" aria-live="polite" data-slides>
         {%- assign message_index = 0 -%}
         {%- for block in section.blocks -%}
           {%- if block.settings.text != blank -%}
             <p
-              class="announcement-messages__message pmd-carousel__slide{% if message_index == 0 %} is-active{% endif %}"
+              class="announcement-messages__message isshynice-carousel__slide{% if message_index == 0 %} is-active{% endif %}"
               {% if message_index > 0 %}
                 inert
               {% endif %}

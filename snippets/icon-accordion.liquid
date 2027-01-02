@@ -1,7 +1,7 @@
 {%- doc -%}
   Renders an accordion icon from the theme's icon assets.
 
-  PMD: where PMD has its own line icon (snippets/pmd-icon.liquid), that one is drawn.
+  IsshyNice: where the theme has its own line icon (snippets/isshynice-icon.liquid), that one is drawn.
 
   @param {string} icon - The icon setting value. Underscores are converted to hyphens to form the asset name; `none` renders nothing.
 
@@ -9,20 +9,20 @@
   {% render 'icon-accordion', icon: block.settings.icon %}
 {%- enddoc -%}
 {%- liquid
-  assign pmd_name = ''
+  assign isshynice_name = ''
   case icon
     when 'shield', 'truck'
-      assign pmd_name = icon
+      assign isshynice_name = icon
     when 'check_mark'
-      assign pmd_name = 'check'
+      assign isshynice_name = 'check'
     when 'return'
-      assign pmd_name = 'refund'
+      assign isshynice_name = 'refund'
     when 'chat_bubble'
-      assign pmd_name = 'chat'
+      assign isshynice_name = 'chat'
   endcase
 -%}
-{%- if pmd_name != '' -%}
-  <span class="svg-wrapper">{% render 'pmd-icon', name: pmd_name %}</span>
+{%- if isshynice_name != '' -%}
+  <span class="svg-wrapper">{% render 'isshynice-icon', name: isshynice_name %}</span>
 {%- elsif icon != 'none' -%}
   {%- assign file = icon | replace: '_', '-' | prepend: 'icon-' | append: '.svg' -%}
   <span class="svg-wrapper">{{ file | inline_asset_content }}</span>

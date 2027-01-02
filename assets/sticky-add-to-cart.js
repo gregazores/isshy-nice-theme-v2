@@ -1,5 +1,5 @@
 /**
- * PMD Beauty: the Add to cart bar at the bottom of the screen on phones.
+ * IsshyNice: the Add to cart bar at the bottom of the screen on phones.
  *
  * Shows once the main button has scrolled off the top, and copies that button:
  * its label, price, sold-out and loading state. Pressing it submits the same form.

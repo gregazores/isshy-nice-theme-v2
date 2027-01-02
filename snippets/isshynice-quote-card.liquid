@@ -1,0 +1,33 @@
+{% doc %}
+  A customer's words on a card: quote, name, what it is about and a "Verified
+  buyer" label. Styles: assets/isshynice-quote-card.css.
+
+  @param {string} quote - Rich text.
+  @param {string} [name] - Who said it.
+  @param {string} [about] - For example "on Wave Pro".
+  @param {boolean} [verified] - Shows the "Verified buyer" label.
+
+  @example
+  {% render 'isshynice-quote-card', quote: block.settings.quote, name: 'Alina', about: 'on Wave Pro' %}
+{% enddoc %}
+
+<figure class="isshynice-quote-card">
+  <span class="isshynice-quote-card__mark">{% render 'isshynice-icon', name: 'quote' %}</span>
+  <blockquote class="isshynice-quote-card__quote rte">{{ quote }}</blockquote>
+  {%- if name != blank or about != blank or verified -%}
+    <figcaption class="isshynice-quote-card__by">
+      {%- if name != blank -%}
+        <span class="isshynice-quote-card__name">{{ name | escape }}</span>
+      {%- endif %}
+      {% if about != blank -%}
+        <span>{{ about | escape }}</span>
+      {%- endif %}
+      {% if verified -%}
+        <span class="isshynice-quote-card__verified">
+          {%- render 'isshynice-icon', name: 'check' -%}
+          {{ 'sections.quote_card.verified' | t }}
+        </span>
+      {%- endif -%}
+    </figcaption>
+  {%- endif -%}
+</figure>

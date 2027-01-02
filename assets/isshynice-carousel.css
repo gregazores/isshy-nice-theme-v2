@@ -1,0 +1,162 @@
+/* IsshyNice carousel: how slides stack, fade and move (brand guide §10).
+   Script and markup: assets/isshynice-carousel.js. Loaded by each section that
+   uses it, before the section's own CSS. The class .isshynice-carousel goes on the
+   element, so components that extend it (hero-slider) get these styles too.
+   Only movement lives here; how slides and buttons look is the section's.
+   Transform and opacity only. Under reduced motion (OS or the footer switch)
+   the duration tokens are 0, so every change is instant. */
+
+.isshynice-carousel {
+  display: block; /* custom elements are inline by default */
+}
+
+/* ---------- Slides: stacked in one grid cell, so the carousel keeps the
+   height of its tallest slide and the page never jumps ---------- */
+.isshynice-carousel__slides {
+  display: grid;
+  touch-action: pan-y; /* vertical scrolling stays with the browser; the script reads sideways swipes */
+}
+
+.isshynice-carousel__slide {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0; /* wide content can't stretch the carousel */
+  opacity: 0;
+  visibility: hidden;
+}
+
+.isshynice-carousel__slide.is-active {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- data-transition="fade": cross-fade ---------- */
+.isshynice-carousel:not([data-transition='slide']) .isshynice-carousel__slide {
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    visibility 0s linear var(--duration-slow);
+}
+
+.isshynice-carousel:not([data-transition='slide']) .isshynice-carousel__slide.is-active {
+  transition-delay: 0s;
+}
+
+/* ---------- data-transition="slide" ----------
+   The new slide pushes the old one out, from the side of travel
+   (data-direction, set by the script after the first change, so nothing
+   moves on page load). Keyframes start from --carousel-from, the point where
+   a finger let go, so a drag carries on without a jump. */
+.isshynice-carousel[data-transition='slide'] {
+  overflow-x: clip; /* slides waiting or moving outside don't show or widen the page */
+}
+
+.isshynice-carousel[data-transition='slide'] .isshynice-carousel__slide {
+  opacity: 1;
+}
+
+/* The outgoing slide stays visible while it moves out; the script tidies it
+   away afterwards. Peek = the neighbour shown at the edge during a drag. */
+.isshynice-carousel[data-transition='slide'] .isshynice-carousel__slide:is(.is-leaving, .is-peek-next, .is-peek-prev) {
+  visibility: visible;
+}
+
+.isshynice-carousel[data-transition='slide'][data-direction='next'] .isshynice-carousel__slide.is-active {
+  animation: isshynice-carousel-from-right var(--duration-slow) var(--ease-out) both;
+}
+
+.isshynice-carousel[data-transition='slide'][data-direction='next'] .isshynice-carousel__slide.is-leaving {
+  animation: isshynice-carousel-to-left var(--duration-slow) var(--ease-out) both;
+}
+
+.isshynice-carousel[data-transition='slide'][data-direction='prev'] .isshynice-carousel__slide.is-active {
+  animation: isshynice-carousel-from-left var(--duration-slow) var(--ease-out) both;
+}
+
+.isshynice-carousel[data-transition='slide'][data-direction='prev'] .isshynice-carousel__slide.is-leaving {
+  animation: isshynice-carousel-to-right var(--duration-slow) var(--ease-out) both;
+}
+
+/* Drag (touch): the track follows the finger (--carousel-drag, set by the
+   script). Letting go short of a change glides back over --duration-base. */
+.isshynice-carousel[data-transition='slide'] .isshynice-carousel__slides {
+  transform: translateX(var(--carousel-drag, 0px));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.isshynice-carousel[data-transition='slide'].is-dragging .isshynice-carousel__slides {
+  transition: none;
+}
+
+.isshynice-carousel[data-transition='slide'] .isshynice-carousel__slide.is-peek-next {
+  transform: translateX(100%);
+  animation: none;
+}
+
+.isshynice-carousel[data-transition='slide'] .isshynice-carousel__slide.is-peek-prev {
+  transform: translateX(-100%);
+  animation: none;
+}
+
+/* The one-time hint on touch screens (data-nudge): 21px left and back,
+   showing the edge of the next slide. The script never adds it under reduced
+   motion. */
+.isshynice-carousel.is-nudging .isshynice-carousel__slides {
+  animation: isshynice-carousel-nudge var(--duration-slow) var(--ease-out);
+}
+
+/* ---------- Controls ---------- */
+
+/* No working controls until the script runs. visibility keeps their space,
+   so nothing moves when they appear */
+.isshynice-carousel:not(:defined) :is([data-step], [data-slide-to]) {
+  visibility: hidden;
+}
+
+/* Loop off, first or last slide: no pointer events, so no hover style
+   either. Only the icon or label inside fades (as much as the cart's disabled
+   stepper buttons): the button can still have focus, and its ring must stay
+   at full strength. */
+.isshynice-carousel [data-step][aria-disabled='true'] {
+  pointer-events: none;
+}
+
+.isshynice-carousel [data-step][aria-disabled='true'] > * {
+  opacity: 0.5;
+}
+
+@keyframes isshynice-carousel-from-right {
+  from {
+    transform: translateX(calc(100% + var(--carousel-from, 0px)));
+  }
+}
+
+@keyframes isshynice-carousel-to-left {
+  from {
+    transform: translateX(var(--carousel-from, 0px));
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes isshynice-carousel-from-left {
+  from {
+    transform: translateX(calc(-100% + var(--carousel-from, 0px)));
+  }
+}
+
+@keyframes isshynice-carousel-to-right {
+  from {
+    transform: translateX(var(--carousel-from, 0px));
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes isshynice-carousel-nudge {
+  50% {
+    transform: translateX(calc(var(--space-3) * -1));
+  }
+}

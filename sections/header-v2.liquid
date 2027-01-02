@@ -1,14 +1,14 @@
 {%- comment -%}
-  PMD Header V2: same bar as sections/header.liquid, but the desktop menu is
+  IsshyNice Header V2: same bar as sections/header.liquid, but the desktop menu is
   built from this section's blocks, one block per item in the bar:
   "Link" blocks and three "Mega menu" block types (one per layout), each with
   its own menu from Content > Menus.
-  Desktop menu: snippets/pmd-header-v2-nav.liquid.
-  Styles: assets/pmd-header.css. Script: assets/pmd-header.js. Both shared
+  Desktop menu: snippets/isshynice-header-v2-nav.liquid.
+  Styles: assets/isshynice-header.css. Script: assets/isshynice-header.js. Both shared
   with Header.
-  Mobile menu: snippets/pmd-menu-drawer.liquid (shared with Header), built
+  Mobile menu: snippets/isshynice-menu-drawer.liquid (shared with Header), built
   from the same blocks.
-  Search panel: snippets/pmd-search-panel.liquid (shared with Header).
+  Search panel: snippets/isshynice-search-panel.liquid (shared with Header).
 {%- endcomment -%}
 
 {%- liquid
@@ -26,8 +26,8 @@
   endif
 -%}
 
-{{ 'pmd-header.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'pmd-header.js' | asset_url }}" defer="defer"></script>
+{{ 'isshynice-header.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'isshynice-header.js' | asset_url }}" defer="defer"></script>
 <link rel="stylesheet" href="{{ 'component-list-menu.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-menu-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -40,7 +40,7 @@
 >
   <header class="header__bar page-width{% if section.blocks.size > 0 %} header--has-menu{% endif %}{% if show_social_links %} header--has-social{% endif %}">
     {%- if section.blocks.size > 0 -%}
-      {% render 'pmd-menu-drawer',
+      {% render 'isshynice-menu-drawer',
         blocks: section.blocks,
         logo: logo,
         help_link: section.settings.help_link,
@@ -78,19 +78,19 @@
     </a>
 
     {%- if section.blocks.size > 0 -%}
-      {% render 'pmd-header-v2-nav', blocks: section.blocks %}
+      {% render 'isshynice-header-v2-nav', blocks: section.blocks %}
     {%- endif -%}
 
     <div class="header__icons">
       {%- if section.settings.show_search -%}
-        {% render 'pmd-search-panel',
+        {% render 'isshynice-search-panel',
           section_id: section.id,
           popular_menu: section.settings.popular_searches,
           products_collection: section.settings.search_products
         %}
       {%- endif -%}
 
-      {% render 'pmd-theme-toggle' %}
+      {% render 'isshynice-theme-toggle' %}
 
       {%- if shop.customer_accounts_enabled -%}
         <shopify-account

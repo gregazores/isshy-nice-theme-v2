@@ -1,0 +1,26 @@
+{% doc %}
+  Renders the "1–4 of 8" status and the two arrows of a card slider.
+  Place it anywhere inside <isshynice-card-slider>; the script finds the parts by
+  their data attributes and fills in the status.
+  Styles: assets/isshynice-card-slider.css. Script: assets/isshynice-card-slider.js.
+
+  @param {string} previous_label - Screen reader label of the back arrow, such as "Previous products".
+  @param {string} next_label - Screen reader label of the forward arrow.
+
+  @example
+  {% render 'isshynice-card-slider-controls', previous_label: previous_label, next_label: next_label %}
+{% enddoc %}
+<div class="isshynice-card-slider__controls">
+  <p class="isshynice-card-slider__status" aria-live="polite" data-card-status></p>
+  <button
+    type="button"
+    class="isshynice-card-slider__arrow isshynice-card-slider__arrow--previous"
+    aria-label="{{ previous_label | escape }}"
+    data-step="-1"
+  >
+    <span class="svg-wrapper" aria-hidden="true">{{- 'icon-chevron.svg' | inline_asset_content -}}</span>
+  </button>
+  <button type="button" class="isshynice-card-slider__arrow" aria-label="{{ next_label | escape }}" data-step="1">
+    <span class="svg-wrapper" aria-hidden="true">{{- 'icon-chevron.svg' | inline_asset_content -}}</span>
+  </button>
+</div>

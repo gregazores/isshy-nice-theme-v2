@@ -1,7 +1,7 @@
 /* ==========================================================================
-   PMD Beauty: the blog page's topics, search and grid of articles (mockup
-   ".blog-tools", ".post-grid"). The cards are in pmd-article-card.css, the
-   topics in pmd-chips.css, the page numbers in component-pagination.css.
+   IsshyNice: the blog page's topics, search and grid of articles (mockup
+   ".blog-tools", ".post-grid"). The cards are in isshynice-article-card.css, the
+   topics in isshynice-chips.css, the page numbers in component-pagination.css.
    Loaded by sections/main-blog.liquid.
    ========================================================================== */
 
@@ -49,7 +49,7 @@
     gap: var(--space-4) var(--grid-gap);
   }
 
-  .blog-tools--slider > .pmd-section-title {
+  .blog-tools--slider > .isshynice-section-title {
     grid-column: 1 / 3;
   }
 
@@ -102,7 +102,7 @@
     gap: var(--space-4) var(--grid-gap);
   }
 
-  .blog-tools--dropdown > :is(.pmd-section-title, .blog-search) {
+  .blog-tools--dropdown > :is(.isshynice-section-title, .blog-search) {
     grid-column: 1 / -1;
   }
 
@@ -129,7 +129,7 @@
   margin-bottom: 0;
 }
 
-/* Reveal (pmd-base.css §12): each card waits until it is in view itself */
+/* Reveal (isshynice-base.css §12): each card waits until it is in view itself */
 .blog-grid > .scroll-trigger--offscreen {
   --reveal-state: paused;
 }

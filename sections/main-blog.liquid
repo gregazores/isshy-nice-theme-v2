@@ -1,16 +1,16 @@
 {%- comment -%}
   Blog page: topics, article search and the grid of articles with page numbers
   (mockup blog.html, "main-blog"). Three across from 900px, two from 600px, one
-  on phones. Cards are snippets/pmd-article-card.liquid. The page title is in
+  on phones. Cards are snippets/isshynice-article-card.liquid. The page title is in
   "Page header".
   Topics are links to Shopify's own tag pages, and the search goes to the
   search page, so neither needs a script. Setting "Title, topics and search":
   Standard (topics wrap under the title, search on the right), Slider (search
-  beside the title, topics in one row with arrows, assets/pmd-chip-slider.*) or
-  Dropdown (topics in a dropdown beside the search, assets/pmd-dropdown.css).
+  beside the title, topics in one row with arrows, assets/isshynice-chip-slider.*) or
+  Dropdown (topics in a dropdown beside the search, assets/isshynice-dropdown.css).
 {%- endcomment -%}
 
-{{ 'pmd-article-card.css' | asset_url | stylesheet_tag }}
+{{ 'isshynice-article-card.css' | asset_url | stylesheet_tag }}
 {{ 'section-main-blog.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
@@ -37,9 +37,9 @@
   endfor
 
   assign tools_layout = section.settings.tools_layout
-  assign topic_class = 'pmd-chip'
+  assign topic_class = 'isshynice-chip'
   if tools_layout == 'dropdown'
-    assign topic_class = 'pmd-dropdown__link'
+    assign topic_class = 'isshynice-dropdown__link'
   endif
 
   assign show_search = false
@@ -82,22 +82,22 @@
 {%- assign topics = topics | strip -%}
 {%- if topics != blank -%}
   {%- if tools_layout == 'dropdown' -%}
-    {{ 'pmd-dropdown.css' | asset_url | stylesheet_tag }}
+    {{ 'isshynice-dropdown.css' | asset_url | stylesheet_tag }}
   {%- else -%}
-    {{ 'pmd-chips.css' | asset_url | stylesheet_tag }}
+    {{ 'isshynice-chips.css' | asset_url | stylesheet_tag }}
   {%- endif -%}
   {%- if tools_layout == 'slider' -%}
-    {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
-    {{ 'pmd-chip-slider.css' | asset_url | stylesheet_tag }}
-    <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
-    <script src="{{ 'pmd-chip-slider.js' | asset_url }}" defer="defer"></script>
+    {{ 'isshynice-card-slider.css' | asset_url | stylesheet_tag }}
+    {{ 'isshynice-chip-slider.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'isshynice-card-slider.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'isshynice-chip-slider.js' | asset_url }}" defer="defer"></script>
   {%- endif -%}
 {%- endif -%}
 
 {%- comment -%} The three parts, the same in every layout {%- endcomment -%}
 {%- capture tools_title -%}
   {%- if heading != blank -%}
-    <h2 class="pmd-section-title" id="BlogGridTitle-{{ section.id }}">
+    <h2 class="isshynice-section-title" id="BlogGridTitle-{{ section.id }}">
       {{- heading | escape -}}
     </h2>
   {%- endif -%}
@@ -105,9 +105,9 @@
 {%- capture tools_topics -%}
   <ul
     {% if tools_layout == 'dropdown' %}
-      class="pmd-dropdown__list"
+      class="isshynice-dropdown__list"
     {% else %}
-      class="pmd-chips" data-cards
+      class="isshynice-chips" data-cards
     {% endif %}
     role="list"
   >
@@ -152,7 +152,7 @@
 
 {%- paginate blog.articles by section.settings.posts_per_page -%}
   <section
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
     {% if heading != blank %}
       aria-labelledby="BlogGridTitle-{{ section.id }}"
     {% else %}
@@ -161,21 +161,21 @@
   >
     <div class="page-width">
       {%- if heading != blank or topics != blank or show_search -%}
-        <div class="blog-tools{% if tools_layout == 'slider' %} blog-tools--slider{% elsif tools_layout == 'dropdown' %} blog-tools--dropdown{% endif %} {% render 'pmd-reveal', index: section.index %}">
+        <div class="blog-tools{% if tools_layout == 'slider' %} blog-tools--slider{% elsif tools_layout == 'dropdown' %} blog-tools--dropdown{% endif %} {% render 'isshynice-reveal', index: section.index %}">
           {%- if tools_layout == 'dropdown' -%}
             {{- tools_title -}}
             {%- if topics != blank -%}
               <nav class="blog-tools__topics" aria-label="{{ 'blogs.blog.topics' | t }}">
-                <details-disclosure class="pmd-dropdown">
-                  <span class="pmd-dropdown__label" id="BlogTopicLabel-{{ section.id }}">
+                <details-disclosure class="isshynice-dropdown">
+                  <span class="isshynice-dropdown__label" id="BlogTopicLabel-{{ section.id }}">
                     {{- 'blogs.blog.topic' | t -}}
                   </span>
                   <details id="Details-BlogTopic-{{ section.id }}">
                     <summary
-                      class="pmd-dropdown__button"
+                      class="isshynice-dropdown__button"
                       aria-labelledby="BlogTopicLabel-{{ section.id }} BlogTopicValue-{{ section.id }}"
                     >
-                      <span class="pmd-dropdown__value" id="BlogTopicValue-{{ section.id }}">
+                      <span class="isshynice-dropdown__value" id="BlogTopicValue-{{ section.id }}">
                         {%- if current_topic != blank -%}
                           {{- current_tags.first | escape -}}
                         {%- else -%}
@@ -195,14 +195,14 @@
             {{- tools_search -}}
             {%- if topics != blank -%}
               <nav class="blog-tools__topics" aria-label="{{ 'blogs.blog.topics' | t }}">
-                <pmd-chip-slider class="pmd-card-slider pmd-chip-slider">
+                <isshynice-chip-slider class="isshynice-card-slider isshynice-chip-slider">
                   {{- tools_topics -}}
                   {%- liquid
                     assign previous_label = 'blogs.blog.previous_topics' | t
                     assign next_label = 'blogs.blog.next_topics' | t
-                    render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
+                    render 'isshynice-card-slider-controls', previous_label: previous_label, next_label: next_label
                   -%}
-                </pmd-chip-slider>
+                </isshynice-chip-slider>
               </nav>
             {%- endif -%}
           {%- else -%}
@@ -220,7 +220,7 @@
       {%- endif -%}
 
       {%- if blog.articles.size > 0 -%}
-        <ul class="blog-grid {% render 'pmd-reveal', index: section.index, part: 'children' %}" role="list">
+        <ul class="blog-grid {% render 'isshynice-reveal', index: section.index, part: 'children' %}" role="list">
           {%- for article in blog.articles -%}
             {%- liquid
               assign order = forloop.index0 | modulo: 3
@@ -230,10 +230,10 @@
               endif
             -%}
             <li
-              class="{% render 'pmd-reveal', index: section.index, part: 'child' %}"
+              class="{% render 'isshynice-reveal', index: section.index, part: 'child' %}"
               style="--order: {{ order }}"
             >
-              {% render 'pmd-article-card',
+              {% render 'isshynice-article-card',
                 article: article,
                 loading: loading,
                 show_date: section.settings.show_date,

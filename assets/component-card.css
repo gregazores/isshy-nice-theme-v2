@@ -575,14 +575,14 @@
 }
 
 /* ==========================================================================
-   PMD cards (brand guide §7, §8, §10): shared by product, collection and
+   IsshyNice cards (brand guide §7, §8, §10): shared by product, collection and
    article cards. Horizontal cards (product page add-ons) keep Dawn's layout.
    Hover is read from .card-wrapper, which doesn't move, so the lift never
    flickers at the card's edge.
    ========================================================================== */
 
 /* Section setting "Card shadow". "Use theme setting" has no rule, so the value
-   from pmd-head-styles.liquid applies. */
+   from isshynice-head-styles.liquid applies. */
 .card-shadow-show {
   --card-shadow: var(--shadow-card);
   --card-shadow-hover: var(--shadow-card-hover);
@@ -752,17 +752,17 @@
   gap: var(--space-1);
 }
 
-/* Rating stars (.pmd-rating): in pmd-base.css section 10, as the search
+/* Rating stars (.isshynice-rating): in isshynice-base.css section 10, as the search
    panel shows them too */
 
-.pmd-swatches {
+.isshynice-swatches {
   display: flex;
   align-items: center;
   gap: calc(var(--space-1) / 2);
   font-size: var(--text-ui);
 }
 
-.pmd-swatch {
+.isshynice-swatch {
   width: 1em;
   height: 1em;
   border-radius: 50%;
@@ -772,13 +772,13 @@
   forced-color-adjust: none;
 }
 
-.pmd-swatches__more {
+.isshynice-swatches__more {
   font-size: var(--text-small);
   color: rgb(var(--color-text-secondary));
 }
 
-/* Badge colours: sale and sold out in pmd-head-styles.liquid, the others in
-   pmd-base.css section 10, as the product page shows them too */
+/* Badge colours: sale and sold out in isshynice-head-styles.liquid, the others in
+   isshynice-base.css section 10, as the product page shows them too */
 .product-card-wrapper .card__badge {
   display: flex;
   flex-wrap: wrap;

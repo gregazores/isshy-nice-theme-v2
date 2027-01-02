@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PMD Beauty: article page (mockup components.css ".article-head",
+   IsshyNice: article page (mockup components.css ".article-head",
    ".article-hero", ".article-layout"). Replaces Dawn's article styles.
    Loaded by sections/main-article.liquid.
    ========================================================================== */
@@ -80,7 +80,7 @@
 }
 
 /* ---------- 3. Text ----------
-   The text itself is styled by assets/pmd-prose.css */
+   The text itself is styled by assets/isshynice-prose.css */
 .article-page__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -89,7 +89,7 @@
 }
 
 .article-page__body,
-.article-page__side > .pmd-toc {
+.article-page__side > .isshynice-toc {
   width: 100%;
   max-width: var(--reading);
 }
@@ -130,7 +130,7 @@
     max-height: calc(100vh - var(--side-top) - var(--space-3));
   }
 
-  .article-page__side > .pmd-toc {
+  .article-page__side > .isshynice-toc {
     position: static;
     align-self: stretch;
     min-height: 0;
@@ -162,7 +162,7 @@
   list-style: none;
 }
 
-.article-page__shop .pmd-product-mention {
+.article-page__shop .isshynice-product-mention {
   margin-block: 0;
 }
 

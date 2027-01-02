@@ -1,0 +1,146 @@
+/* ==========================================================================
+   IsshyNice: "In this article" (mockup components.css ".toc")
+   Loaded by snippets/isshynice-toc.liquid. The page decides where the list goes;
+   from 1200px it sticks under the header while its column scrolls by.
+   ========================================================================== */
+
+.isshynice-toc {
+  display: block;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-l);
+  background: rgb(var(--color-background));
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+/* ---------- 1. Below 1200px: a row that opens ---------- */
+.isshynice-toc__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--space-5);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--weight-bold);
+  text-align: left;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+}
+
+/* The ring goes around the whole row */
+.isshynice-toc__toggle:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.isshynice-toc:has(.isshynice-toc__toggle:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.isshynice-toc__toggle .icon-caret {
+  width: var(--space-2);
+  height: auto;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.isshynice-toc__toggle[aria-expanded='true'] .icon-caret {
+  transform: rotate(180deg);
+}
+
+.isshynice-toc__title {
+  display: none;
+}
+
+.isshynice-toc__list {
+  display: grid;
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  list-style: none;
+}
+
+@media (max-width: 1199px) and (scripting: enabled) {
+  .isshynice-toc__toggle[aria-expanded='false'] ~ .isshynice-toc__list {
+    display: none;
+  }
+
+  .isshynice-toc__toggle[aria-expanded='true'] ~ .isshynice-toc__list {
+    animation: isshynice-toc-open var(--duration-base) var(--ease-out);
+  }
+}
+
+@keyframes isshynice-toc-open {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--drop) * -1));
+  }
+}
+
+/* ---------- 2. Links ---------- */
+.isshynice-toc__link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--target-min);
+  padding: var(--space-1) 0 var(--space-1) var(--space-2);
+  border-left: calc(var(--space-1) / 4) solid var(--color-border-subtle);
+  color: rgb(var(--color-body-text));
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Keeps the room the bold label needs, so the list doesn't move */
+.isshynice-toc__link::after {
+  content: attr(data-label);
+  content: attr(data-label) / '';
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--weight-bold);
+}
+
+.isshynice-toc__link[aria-current] {
+  border-left-color: var(--color-brand-pink);
+  font-weight: var(--weight-bold);
+  color: rgb(var(--color-foreground));
+}
+
+@media (hover: hover) {
+  .isshynice-toc__link:hover {
+    color: rgb(var(--color-link));
+  }
+}
+
+/* ---------- 3. From 1200px: always open, beside the text ---------- */
+@media (min-width: 1200px) {
+  .isshynice-toc {
+    --toc-top: calc(var(--header-h) + var(--space-3));
+    position: sticky;
+    top: var(--toc-top);
+    align-self: start;
+    max-height: calc(100vh - var(--toc-top) - var(--space-3));
+    padding-block: var(--space-3);
+    overflow-y: auto;
+  }
+
+  .isshynice-toc__toggle {
+    display: none;
+  }
+
+  .isshynice-toc__title {
+    display: block;
+    margin: 0 0 var(--space-2);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: rgb(var(--color-foreground));
+  }
+
+  .isshynice-toc__list {
+    padding-bottom: 0;
+  }
+}

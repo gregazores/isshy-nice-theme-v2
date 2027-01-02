@@ -1,0 +1,73 @@
+{% doc %}
+  One of the theme's own line icons (brand guide §7: 24px grid, 1.6px line, round
+  ends), in the colour of the text around it. Decorative: hidden from screen
+  readers, so always put a text beside it. Dawn's filled icons stay in
+  assets/icon-*.svg. 24px; for 20 or 34 set width and height in the section's
+  CSS. To add an icon, add a `when` with its shapes.
+
+  @param {string} name - shield, truck, card, refund, chat, gift, sparkle, check, link, mail, pinterest, facebook, info, user, lift, droplet, pores, quote, drag. Anything else prints nothing.
+
+  @example
+  {% render 'isshynice-icon', name: 'truck' %}
+{% enddoc %}
+
+{%- capture shapes -%}
+  {%- case name -%}
+    {%- when 'shield' -%}
+      <path d="M12 3 5 6v5.5c0 4.3 3 7.7 7 9.5 4-1.8 7-5.2 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>
+    {%- when 'truck' -%}
+      <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>
+    {%- when 'card' -%}
+      <rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>
+    {%- when 'refund' -%}
+      <path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l2.5 2"/>
+    {%- when 'chat' -%}
+      <path d="M5 5h14v10H10l-4 4v-4H5z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>
+    {%- when 'gift' -%}
+      <rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6-.5 6-2.5S14 5 12 9"/>
+    {%- when 'sparkle' -%}
+      <path d="M12 3c.8 4.5 2.5 6.2 7 7-4.5.8-6.2 2.5-7 7-.8-4.5-2.5-6.2-7-7 4.5-.8 6.2-2.5 7-7z"/>
+    {%- when 'check' -%}
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    {%- when 'user' -%}
+      <circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>
+    {%- when 'lift' -%}
+      <path d="M6 19c0-6 3-11 6-14 3 3 6 8 6 14"/><path d="m9 9 3-3 3 3"/>
+    {%- when 'droplet' -%}
+      <path d="M12 3.5c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0c0-2.9 2.5-6.3 6-10.5z"/>
+    {%- when 'pores' -%}
+      <circle cx="9" cy="9" r="2.2"/><circle cx="15.5" cy="14.5" r="1.6"/><circle cx="8" cy="16" r="1.2"/><circle cx="16" cy="7.5" r="1"/>
+    {%- when 'quote' -%}
+      <path d="M5 18c0-5 1.5-9 5-11M14 18c0-5 1.5-9 5-11"/>
+    {%- when 'drag' -%}
+      <path d="m9 8-4 4 4 4M15 8l4 4-4 4"/>
+    {%- when 'info' -%}
+      <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+    {%- when 'link' -%}
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>
+    {%- when 'mail' -%}
+      <rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>
+    {%- when 'pinterest' -%}
+      <circle cx="12" cy="12" r="8.5"/><path d="M11 9.5c.3-1.6 3.8-1.9 4.1.4.3 2.3-1.5 4.2-3.2 3.7M11.6 10.5 9.8 19"/>
+    {%- when 'facebook' -%}
+      <path d="M14 8h2.5V4.5H14c-2.2 0-3.5 1.5-3.5 3.7V10H8v3.5h2.5V20H14v-6.5h2.4L17 10h-3V8.6c0-.4.3-.6 0-.6z"/>
+  {%- endcase -%}
+{%- endcapture -%}
+
+{%- if shapes != blank -%}
+  <svg
+    class="isshynice-icon"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {{- shapes -}}
+  </svg>
+{%- endif -%}

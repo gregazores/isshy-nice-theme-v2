@@ -4,7 +4,7 @@
   below. Nothing of the video loads until it is played.
   Dawn's section, rebuilt: the loading is still Dawn's <deferred-media>
   (assets/global.js), which also stops other videos on the page. Styles:
-  assets/pmd-video.css; link and spacing are shared (assets/pmd-base.css §11).
+  assets/isshynice-video.css; link and spacing are shared (assets/isshynice-base.css §11).
 {%- endcomment -%}
 
 {%- liquid
@@ -62,7 +62,7 @@
 {%- endcapture -%}
 
 {%- if has_video or request.design_mode -%}
-  {{ 'pmd-video.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-video.css' | asset_url | stylesheet_tag }}
 
   {%- comment -%} The player: once to start at a click, once without JavaScript {%- endcomment -%}
   {%- if video != blank -%}
@@ -139,13 +139,13 @@
   {%- endif -%}
 
   {%- capture cover_content -%}
-    <div class="pmd-video__cover">
+    <div class="isshynice-video__cover">
       {%- if cover != blank -%}
         {{
           cover
           | image_url: width: 2400
           | image_tag:
-            class: 'pmd-video__image',
+            class: 'isshynice-video__image',
             widths: '400, 600, 800, 1100, 1500, 1900, 2400',
             sizes: sizes,
             alt: cover_alt,
@@ -153,11 +153,11 @@
             fetchpriority: fetch_priority
         }}
       {%- elsif request.design_mode -%}
-        {{ 'lifestyle-1' | placeholder_svg_tag: 'pmd-video__image placeholder-svg' }}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'isshynice-video__image placeholder-svg' }}
       {%- endif -%}
 
       <button
-        class="pmd-video__play"
+        class="isshynice-video__play"
         id="Deferred-Poster-{{ section.id }}"
         type="button"
         aria-label="{{ 'sections.video.load_video' | t: description: description | escape }}"
@@ -165,23 +165,23 @@
           disabled
         {% endunless %}
       >
-        <span class="pmd-video__circle">
+        <span class="isshynice-video__circle">
           {{- 'icon-play.svg' | inline_asset_content -}}
         </span>
       </button>
 
       {%- if heading != blank or label_count > 0 -%}
-        <div class="pmd-video__body">
+        <div class="isshynice-video__body">
           {%- if heading != blank -%}
-            <h2 class="pmd-video__title inline-richtext" id="VideoTitle-{{ section.id }}">
+            <h2 class="isshynice-video__title inline-richtext" id="VideoTitle-{{ section.id }}">
               {{- section.settings.heading -}}
             </h2>
           {%- endif -%}
           {%- if label_count > 0 -%}
-            <ul class="pmd-video__labels" role="list">
+            <ul class="isshynice-video__labels" role="list">
               {%- for block in section.blocks -%}
                 {%- if block.settings.label != blank -%}
-                  <li class="pmd-video__label" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</li>
+                  <li class="isshynice-video__label" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</li>
                 {%- endif -%}
               {%- endfor -%}
             </ul>
@@ -195,7 +195,7 @@
     {% if link_name != blank %}
       id="{{ link_name }}"
     {% endif %}
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
     {% if heading != blank %}
       aria-labelledby="VideoTitle-{{ section.id }}"
     {% else %}
@@ -205,7 +205,7 @@
     <div class="page-width">
       {%- if has_video -%}
         <deferred-media
-          class="pmd-video {% render 'pmd-reveal', index: section.index %}"
+          class="isshynice-video {% render 'isshynice-reveal', index: section.index %}"
           style="--focal-point: {{ focal_point }};"
         >
           {{ cover_content }}
@@ -213,12 +213,12 @@
           <noscript>{{ player_no_script }}</noscript>
         </deferred-media>
       {%- else -%}
-        <div class="pmd-video">{{ cover_content }}</div>
+        <div class="isshynice-video">{{ cover_content }}</div>
       {%- endif -%}
 
       {%- if section.settings.link_label != blank and section.settings.link != blank -%}
-        <div class="pmd-video__more">
-          <a class="pmd-link" href="{{ section.settings.link }}">
+        <div class="isshynice-video__more">
+          <a class="isshynice-link" href="{{ section.settings.link }}">
             {{- section.settings.link_label | escape -}}
             <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
           </a>

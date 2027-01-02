@@ -114,7 +114,7 @@ product-info {
     0 0 0 0.3rem rgb(var(--color-background)), 0 0 0.5rem 0.4rem rgba(var(--color-foreground), 0.3) !important;
 }
 
-/* PMD: "Buy it now" is styled in pmd-base.css section 8 */
+/* IsshyNice: "Buy it now" is styled in isshynice-base.css section 8 */
 .shopify-payment-button__button--unbranded::selection {
   background-color: rgba(var(--color-button-text), 0.3);
 }

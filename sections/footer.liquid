@@ -1,13 +1,13 @@
 {%- comment -%}
-  PMD footer: brand column on the left, link and text blocks on the right,
+  IsshyNice footer: brand column on the left, link and text blocks on the right,
   payments, legal line and the "Reduce motion" switch underneath.
   Brand column: Theme settings > Logo (falls back to admin Brand settings),
   Brand information (headline = tagline, description) and Social media.
   Blocks: any number, 3 columns (golden split with the brand column); extra blocks wrap.
-  Styles: assets/pmd-footer.css.
+  Styles: assets/isshynice-footer.css.
 {%- endcomment -%}
 
-{{ 'pmd-footer.css' | asset_url | stylesheet_tag }}
+{{ 'isshynice-footer.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
   assign logo = settings.logo | default: shop.brand.logo
@@ -22,11 +22,11 @@
   assign legal_end = legal_name | slice: -1
 -%}
 
-<footer class="pmd-footer color-{{ section.settings.color_scheme }}">
-  <div class="pmd-footer__main page-width">
+<footer class="isshynice-footer color-{{ section.settings.color_scheme }}">
+  <div class="isshynice-footer__main page-width">
     {%- if section.settings.show_brand -%}
-      <div class="pmd-footer__brand">
-        <a href="{{ routes.root_url }}" class="pmd-footer__logo">
+      <div class="isshynice-footer__brand">
+        <a href="{{ routes.root_url }}" class="isshynice-footer__logo">
           {%- if logo != blank -%}
             {%- liquid
               # 32px high, like the header; the width follows the file's shape
@@ -51,27 +51,27 @@
           {%- endif -%}
         </a>
         {%- if settings.brand_headline != blank -%}
-          <p class="pmd-footer__tag">{{ settings.brand_headline }}</p>
+          <p class="isshynice-footer__tag">{{ settings.brand_headline }}</p>
         {%- endif -%}
         {%- if settings.brand_description != blank -%}
-          <div class="pmd-footer__about rte">{{ settings.brand_description }}</div>
+          <div class="isshynice-footer__about rte">{{ settings.brand_description }}</div>
         {%- endif -%}
         {%- if has_social -%}
-          {%- render 'social-icons', class: 'pmd-footer__social' -%}
+          {%- render 'social-icons', class: 'isshynice-footer__social' -%}
         {%- endif -%}
       </div>
     {%- endif -%}
 
     {%- if section.blocks.size > 0 -%}
-      <div class="pmd-footer__blocks">
+      <div class="isshynice-footer__blocks">
         {%- for block in section.blocks -%}
-          <div class="pmd-footer__block" {{ block.shopify_attributes }}>
+          <div class="isshynice-footer__block" {{ block.shopify_attributes }}>
             {%- case block.type -%}
               {%- when 'menu' -%}
                 {%- assign menu = block.settings.menu -%}
                 {%- if menu != blank -%}
-                  <h2 class="pmd-footer__heading">{{ menu.title | escape }}</h2>
-                  <ul class="pmd-footer__links" role="list">
+                  <h2 class="isshynice-footer__heading">{{ menu.title | escape }}</h2>
+                  <ul class="isshynice-footer__links" role="list">
                     {%- for link in menu.links -%}
                       <li>
                         <a
@@ -88,10 +88,10 @@
                 {%- endif -%}
               {%- when 'text' -%}
                 {%- if block.settings.title != blank -%}
-                  <h2 class="pmd-footer__heading">{{ block.settings.title | escape }}</h2>
+                  <h2 class="isshynice-footer__heading">{{ block.settings.title | escape }}</h2>
                 {%- endif -%}
                 {%- if block.settings.text != blank -%}
-                  <div class="pmd-footer__text rte">{{ block.settings.text }}</div>
+                  <div class="isshynice-footer__text rte">{{ block.settings.text }}</div>
                 {%- endif -%}
             {%- endcase -%}
           </div>
@@ -100,18 +100,18 @@
     {%- endif -%}
   </div>
 
-  <div class="pmd-footer__bottom page-width">
-    <div class="pmd-footer__fine">
+  <div class="isshynice-footer__bottom page-width">
+    <div class="isshynice-footer__fine">
       {%- if section.settings.show_payment and shop.enabled_payment_types.size > 0 -%}
         <h2 class="visually-hidden" id="FooterPayments-{{ section.id }}">{{ 'sections.footer.payment' | t }}</h2>
-        <ul class="pmd-footer__payments" role="list" aria-labelledby="FooterPayments-{{ section.id }}">
+        <ul class="isshynice-footer__payments" role="list" aria-labelledby="FooterPayments-{{ section.id }}">
           {%- for type in shop.enabled_payment_types -%}
-            <li>{{ type | payment_type_svg_tag: class: 'pmd-footer__payment-icon' }}</li>
+            <li>{{ type | payment_type_svg_tag: class: 'isshynice-footer__payment-icon' }}</li>
           {%- endfor -%}
         </ul>
       {%- endif -%}
 
-      <div class="pmd-footer__legal">
+      <div class="isshynice-footer__legal">
         <small>&copy; {{ 'now' | date: '%Y' }} {{ legal_name | escape }}{% unless legal_end == '.' %}.{% endunless %} {{ 'sections.footer.rights' | t }}</small>
         {%- if section.settings.show_policies -%}
           {%- for policy in shop.policies -%}
@@ -124,21 +124,21 @@
     </div>
 
     {%- if section.settings.show_motion_switch -%}
-      <pmd-motion-switch>
-        <button class="pmd-footer__motion" type="button" role="switch" aria-checked="false" hidden>
-          <span class="pmd-footer__motion-track" aria-hidden="true"><span class="pmd-footer__motion-thumb"></span></span>
+      <isshynice-motion-switch>
+        <button class="isshynice-footer__motion" type="button" role="switch" aria-checked="false" hidden>
+          <span class="isshynice-footer__motion-track" aria-hidden="true"><span class="isshynice-footer__motion-thumb"></span></span>
           {{- 'sections.footer.reduce_motion' | t -}}
         </button>
-      </pmd-motion-switch>
+      </isshynice-motion-switch>
     {%- endif -%}
   </div>
 </footer>
 
 {% javascript %}
   // "Reduce motion" switch: saves the choice and sets data-motion on <html>,
-  // which pmd-tokens.css reads. The saved choice is applied before the page
-  // paints by a line in snippets/pmd-head-styles.liquid.
-  class PmdMotionSwitch extends HTMLElement {
+  // which isshynice-tokens.css reads. The saved choice is applied before the page
+  // paints by a line in snippets/isshynice-head-styles.liquid.
+  class IsshyNiceMotionSwitch extends HTMLElement {
     connectedCallback() {
       this.button = this.querySelector('button');
       if (!this.button) return;
@@ -147,8 +147,8 @@
       this.button.addEventListener('click', () => {
         const reduce = this.button.getAttribute('aria-checked') !== 'true';
         try {
-          if (reduce) localStorage.setItem('pmd-motion', 'reduce');
-          else localStorage.removeItem('pmd-motion');
+          if (reduce) localStorage.setItem('isshynice-motion', 'reduce');
+          else localStorage.removeItem('isshynice-motion');
         } catch (e) {}
         this.update(reduce);
       });
@@ -161,7 +161,7 @@
     }
   }
 
-  if (!customElements.get('pmd-motion-switch')) customElements.define('pmd-motion-switch', PmdMotionSwitch);
+  if (!customElements.get('isshynice-motion-switch')) customElements.define('isshynice-motion-switch', IsshyNiceMotionSwitch);
 {% endjavascript %}
 
 {% schema %}

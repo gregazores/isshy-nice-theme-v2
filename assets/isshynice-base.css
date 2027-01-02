@@ -1,0 +1,947 @@
+/* ==========================================================================
+   IsshyNice: base layer over Dawn's base.css
+   Loaded right after base.css; same selectors, later in the cascade, so these
+   rules win without !important. Values come from isshynice-tokens.css only.
+   Sections: 1 motion · 2 per-scheme colours · 3 links · 4 type · 5 small text
+             6 layout · 7 focus ring · 8 buttons · 9 form fields
+             10 rating stars and badges · 11 section spacing and headings
+             12 reveal on scroll
+   ========================================================================== */
+
+/* ---------- 1. Motion: Dawn's timings mapped to IsshyNice tokens ----------
+   Dawn's components and scroll reveals read these names. Pointing them at the
+   tokens gives brand timing, and they drop to 0 automatically with
+   prefers-reduced-motion or the Reduce motion switch. */
+:root {
+  --duration-short: var(--duration-fast);
+  --duration-default: var(--duration-base);
+  --duration-announcement-bar: var(--duration-base);
+  --duration-medium: var(--duration-base);
+  --duration-long: var(--duration-slow);
+  --duration-extra-long: var(--duration-slow);
+  --duration-extra-longer: var(--duration-slow);
+  --ease-out-slow: var(--ease-out);
+}
+
+/* Reduce motion switch: Dawn rules that only check the OS setting,
+   repeated for data-motion="reduce" (set by the footer switch). */
+:root[data-motion='reduce'] .motion-reduce {
+  transition: none !important;
+  animation: none !important;
+}
+
+:root[data-motion='reduce'] details[open] > .header__submenu {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+:root[data-motion='reduce'] .animate--ambient > img,
+:root[data-motion='reduce'] .animate--ambient > .svg-wrapper {
+  animation: none;
+}
+
+:root[data-motion='reduce'] .scroll-trigger.animate--fade-in,
+:root[data-motion='reduce'] .scroll-trigger.animate--slide-in {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+:root[data-motion='reduce'] .slider {
+  scroll-behavior: auto;
+}
+
+/* ---------- 2. Per-scheme colours for secondary text and focus ----------
+   Secondary text (captions, subtitles) uses a listed pair in every scheme:
+   #6B6B6B on white (5.33) and grey (4.76); charcoal on the pink band, where
+   #6B6B6B would fail (3.75); white on dark. */
+:root,
+.color-scheme-1,
+.color-scheme-2 {
+  --color-text-secondary: var(--rgb-text-medium);
+  /* Large numbers: steps, study figures. Never brand pink on pink or dark */
+  --color-figure: var(--color-brand-pink);
+  /* A card's ground, which has to stand out from the section behind it */
+  --color-panel: var(--color-base-lighter);
+  --panel-border: 0;
+}
+
+.color-scheme-2,
+.color-scheme-3 {
+  --color-panel: var(--color-base);
+  --panel-border: 0;
+}
+
+.color-scheme-3 {
+  --color-text-secondary: var(--rgb-text-strongest);
+  --color-figure: var(--color-accent-alt-deep);
+}
+
+.color-scheme-4 {
+  --color-text-secondary: var(--rgb-base);
+  --color-figure: var(--color-base);
+  --color-panel: transparent;
+  --panel-border: var(--border-subtle);
+  /* White ring with a charcoal gap on the dark scheme (brand guide §7) */
+  --focus-ring: var(--focus-ring-inverse);
+  --focus-halo: 0 0 0 var(--focus-offset) var(--color-text-strongest);
+}
+
+/* Dark mode (brand guide > Colour > Dark mode). Night and Night raised
+   take #B3B3B3 secondary text (8.30 / 7.22). The ring and halo come from
+   the dark block in isshynice-tokens.css. The pink band keeps its light-mode
+   ring and magenta: a white ring (1.42) and light magenta would fail
+   on #F7CED8. Scheme 4 needs nothing new. */
+:root[data-theme='dark'],
+[data-theme='dark'] .color-scheme-1,
+[data-theme='dark'] .color-scheme-2 {
+  --color-text-secondary: var(--rgb-border-subtle);
+  --color-figure: var(--color-accent-text);
+  --color-panel: var(--color-night-raised);
+}
+
+[data-theme='dark'] .color-scheme-2 {
+  --color-panel: var(--color-night);
+}
+
+[data-theme='dark'] .color-scheme-3 {
+  --color-accent-text: var(--color-accent-alt-deep);
+  --focus-ring: 2px solid var(--color-text-strongest);
+  --focus-halo: 0 0 0 var(--focus-offset) var(--color-base);
+  /* Fields stay white with charcoal text, as in light mode */
+  --color-field: var(--color-base);
+  --color-field-text: var(--color-text-strongest);
+  --color-field-border-hover: var(--color-text-strongest);
+  --rgb-field: var(--rgb-base);
+  --rgb-field-text: var(--rgb-text-strongest);
+}
+
+/* While the theme switches, colours change in one step: no transition
+   catches the old colours (white button labels flashed blank for 140ms) */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* ---------- 3. Links: full-strength magenta, never faded ---------- */
+:root {
+  --alpha-link: 1;
+}
+
+/* ---------- 4. Type: brand scale, no tracking except labels ---------- */
+.text-body {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  letter-spacing: normal;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+.h0,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5 {
+  letter-spacing: normal;
+}
+
+/* H1 and H2 share the section-heading size (mockup .t-h1, .t-h2) */
+h1,
+.h1,
+h2,
+.h2 {
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+h3,
+.h3 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+h4,
+.h4 {
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+}
+
+h5,
+.h5,
+h6,
+.h6 {
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+h6,
+.h6,
+blockquote,
+.subtitle {
+  color: rgb(var(--color-text-secondary));
+}
+
+/* Dawn's three largest heading sizes become the display style:
+   Playfair Display, regular weight (brand guide §4) */
+.h0,
+.hxl,
+.hxxl {
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* ---------- 5. Small text: 14px floor (brand guide §4) ---------- */
+.caption,
+.caption-with-letter-spacing,
+.customer .field input:-webkit-autofill ~ label,
+.badge,
+.button--tertiary,
+.quantity__rules,
+.cart-count-bubble {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  letter-spacing: normal;
+}
+
+/* Uppercase labels keep their tracking, from the token */
+.caption-with-letter-spacing,
+.caption-with-letter-spacing--medium,
+.caption-with-letter-spacing--large {
+  letter-spacing: var(--tracking-label);
+}
+
+.caption-with-letter-spacing--medium,
+.caption-with-letter-spacing--large,
+.caption-large,
+.customer .field input,
+.customer select,
+.field__input,
+.form__label,
+.select__select {
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.caption-large,
+.customer .field input,
+.customer select,
+.field__input,
+.form__label,
+.select__select {
+  letter-spacing: normal;
+}
+
+.utility-bar .localization-wrapper .disclosure .localization-form__select,
+.utility-bar .localization-wrapper .disclosure__link {
+  font-size: var(--text-small);
+}
+
+/* Field label once it moves up inside the field (10px in Dawn). Its line
+   height keeps it clear of the typed text. */
+.field__input:focus ~ .field__label,
+.field__input:not(:placeholder-shown) ~ .field__label,
+.field__input:-webkit-autofill ~ .field__label {
+  font-size: var(--text-small);
+  line-height: var(--leading-h3);
+  letter-spacing: normal;
+}
+
+/* Cart count: grows with its number instead of a fixed 17px circle */
+.cart-count-bubble {
+  width: auto;
+  min-width: var(--space-3);
+  height: var(--space-3);
+  padding-inline: calc(var(--space-1) / 2);
+  border-radius: var(--radius-pill);
+}
+
+/* Text Dawn fades with opacity, at full strength: supporting text in the
+   secondary colour, links and typed text in the main one */
+.light {
+  opacity: 1;
+  color: rgb(var(--color-text-secondary));
+}
+
+.field__label {
+  color: rgb(var(--color-text-secondary));
+}
+
+.select__select,
+.header__menu-item,
+.header__heading-link .h2 {
+  color: rgb(var(--color-foreground));
+}
+
+.quantity__input {
+  opacity: 1;
+}
+
+.link--text:hover,
+.share-button__fallback button:hover {
+  color: rgb(var(--color-link));
+}
+
+/* ---------- 6. Layout: brand gutters (21px mobile, 34px from 900px) ---------- */
+.page-width {
+  padding-inline: var(--gutter);
+}
+
+/* ---------- 7. Focus ring: 2px solid, 2px gap (brand guide §7) ----------
+   Dawn's variables feed every default focus state. Its inset, offset and
+   button variants hard-code a 50% ring, so they are restated here. */
+:root {
+  --focused-base-outline: var(--focus-ring);
+  --focused-base-outline-offset: var(--focus-offset);
+  --focused-base-box-shadow: var(--focus-halo);
+}
+
+/* Re-resolve where the ring changes: the dark scheme, and the pink band in
+   dark mode (it keeps the charcoal ring; see section 2) */
+.color-scheme-4,
+[data-theme='dark'] .color-scheme-3 {
+  --focused-base-outline: var(--focus-ring);
+  --focused-base-box-shadow: var(--focus-halo);
+}
+
+.focus-inset:focus-visible,
+.focused.focus-inset {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-offset) * -1);
+  box-shadow: none;
+}
+
+.focus-offset:focus-visible,
+.focus-offset.focused,
+.button:focus-visible,
+.button.focused,
+.shopify-payment-button__button--unbranded:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+.field__input:focus-visible,
+.select__select:focus-visible,
+.customer .field input:focus-visible,
+.customer select:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------- 8. Buttons (brand guide §8) ----------
+   Dawn's .button--tertiary (remove icons, filter chips, close buttons) is left
+   out with :where(), which adds no specificity, so component CSS still wins.
+   States only change variables; the sweep itself is written once, in ::before. */
+:root,
+.color-scheme-1,
+.color-scheme-2,
+.color-scheme-4 {
+  --color-secondary-button-outline: transparent;
+}
+
+/* On the pink band the secondary button is white, so it gets the light
+   button's outline */
+.color-scheme-3 {
+  --color-secondary-button-outline: var(--color-border-control);
+}
+
+.button:where(:not(.button--tertiary)),
+.shopify-challenge__button,
+button.shopify-payment-button__button--unbranded {
+  --button-outline: transparent;
+  --button-sweep: 0;
+  --button-sweep-color: var(--color-accent-alt);
+  isolation: isolate;
+  overflow: hidden;
+  gap: var(--space-1);
+  min-height: var(--button-h);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-button);
+  text-align: center;
+  /* The element paints the sweep colour; ::before paints the resting colour
+     on top and moves out of the way (below). So the swept part is a single
+     layer, and no resting colour shows through its anti-aliased edge (a
+     pale hairline at 125-150% display scaling). */
+  --button-rest: rgb(var(--color-button));
+  background-color: var(--button-bg, var(--button-rest));
+  box-shadow: none;
+  /* The outline ring is an outline, so it paints above ::before. Keyboard
+     focus replaces it with the focus ring (section 7). */
+  outline: var(--buttons-border-width) solid var(--button-outline);
+  outline-offset: calc(var(--buttons-border-width) * -1);
+  /* Colours change in one step, never animated. On the way in: the fill at
+     once (::before still covers it), the label once the sweep covers it.
+     On the way out: the label at once (never white on the returning white),
+     the fill once ::before covers it again. */
+  transition:
+    color 0s linear var(--button-label-delay, 0s),
+    background-color 0s linear var(--button-bg-delay, var(--duration-base));
+}
+
+.button--secondary {
+  --button-outline: var(--color-secondary-button-outline);
+}
+
+/* "Buy it now": Shopify writes this button, so it gets the secondary look by
+   its own class. Shop Pay, PayPal and others keep their branding. */
+button.shopify-payment-button__button--unbranded {
+  --color-button: var(--color-secondary-button);
+  --color-button-text: var(--color-secondary-button-text);
+  --button-outline: var(--color-secondary-button-outline);
+  width: 100%;
+  border: 0;
+  color: rgb(var(--color-button-text));
+}
+
+/* White with a grey outline, for pink and grey grounds */
+.button--light {
+  --color-button: var(--rgb-base);
+  --color-button-text: var(--rgb-text-strongest);
+  --button-outline: var(--color-border-control);
+}
+
+/* The sweep: the resting colour, on top of the sweep colour, shrinks away
+   to the right, so the sweep colour comes in from the left edge */
+.button:where(:not(.button--tertiary))::before,
+.shopify-challenge__button::before,
+button.shopify-payment-button__button--unbranded::before {
+  border-radius: 0;
+  box-shadow: none;
+  background-color: var(--button-rest);
+  transform: scaleX(calc(1 - var(--button-sweep)));
+  transform-origin: right center;
+  /* Shown only while the sweep is on or running back: at rest the element
+     alone paints the edge, exactly as before */
+  visibility: var(--button-cover, hidden);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--button-bg-delay, var(--duration-base));
+}
+
+/* Dawn draws its button border here; ours is the outline above */
+.button:where(:not(.button--tertiary))::after,
+.shopify-challenge__button::after,
+button.shopify-payment-button__button--unbranded::after {
+  content: none;
+}
+
+/* Only where a real pointer exists, so a tapped button doesn't stay magenta */
+@media (hover: hover) {
+  .button:where(:not(.button--tertiary)):hover,
+  .shopify-challenge__button:hover,
+  button.shopify-payment-button__button--unbranded:hover {
+    --button-sweep: 1;
+    --button-label-delay: calc(var(--duration-base) * 0.4);
+    --button-bg: var(--button-sweep-color);
+    --button-bg-delay: 0s;
+    --button-cover: visible;
+    color: var(--color-base);
+  }
+}
+
+.button:where(:not(.button--tertiary)):focus-visible,
+.shopify-challenge__button:focus-visible,
+button.shopify-payment-button__button--unbranded:focus-visible {
+  --button-sweep: 1;
+  --button-label-delay: calc(var(--duration-base) * 0.4);
+  --button-bg: var(--button-sweep-color);
+  --button-bg-delay: 0s;
+  --button-cover: visible;
+  color: var(--color-base);
+}
+
+.button:where(:not(.button--tertiary)):active,
+.shopify-challenge__button:active,
+button.shopify-payment-button__button--unbranded:active {
+  --button-sweep: 1;
+  --button-sweep-color: var(--color-accent-alt-deep);
+  --button-label-delay: calc(var(--duration-base) * 0.4);
+  --button-bg: var(--button-sweep-color);
+  --button-bg-delay: 0s;
+  --button-cover: visible;
+  color: var(--color-base);
+}
+
+/* Dawn drops the box-shadow after a mouse click; keep the outline */
+.button:where(:not(.button--tertiary)):focus:not(:focus-visible):not(.focused) {
+  outline: var(--buttons-border-width) solid var(--button-outline);
+  outline-offset: calc(var(--buttons-border-width) * -1);
+  box-shadow: none;
+}
+
+/* Disabled: outline only, readable label, no fade */
+.button:where(:not(.button--tertiary)):disabled,
+.button:where(:not(.button--tertiary))[aria-disabled='true'],
+.button:where(:not(.button--tertiary)).disabled {
+  --button-outline: var(--color-border-control);
+  --button-sweep: 0;
+  opacity: 1;
+  --button-rest: transparent;
+  color: rgb(var(--color-text-secondary));
+  background-color: transparent;
+}
+
+/* Loading: Dawn also sets aria-disabled, so restore the fill and show the
+   spinner beside the label instead of hiding the label */
+.button:where(:not(.button--tertiary)).loading {
+  --button-outline: transparent;
+  --button-rest: rgb(var(--color-button));
+  color: rgb(var(--color-button-text));
+  background-color: rgb(var(--color-button));
+}
+
+.button:where(:not(.button--tertiary)).loading > .loading__spinner {
+  position: static;
+  order: -1;
+  height: auto;
+  transform: none;
+}
+
+/* ---------- 9. Form fields (brand guide §8) ----------
+   Dawn floats the label inside the field and draws the border on .field. Here
+   the label sits above and the border is on the input itself, so labels,
+   errors and buttons can't overlap it. .field--inline keeps Dawn's compact
+   layout where there is no room above (header search, country search, share). */
+.field:where(:not(.field--inline)) {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.field:where(:not(.field--inline))::before,
+.field:where(:not(.field--inline))::after {
+  content: none;
+}
+
+/* Label: first in the row and full width. It follows the input in the HTML;
+   for/id still connects them for screen readers. */
+.field:where(:not(.field--inline)) > .field__input ~ .field__label {
+  position: static;
+  order: -1;
+  width: 100%;
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: normal;
+  color: rgb(var(--color-foreground));
+  transition: none;
+}
+
+/* Input: white in every colour scheme, so its border always has contrast */
+.field:where(:not(.field--inline)) > .field__input {
+  height: auto;
+  min-height: var(--input-h);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: var(--border-field);
+  color: var(--color-field-text);
+  background-color: var(--color-field);
+  box-shadow: none;
+  transition: none;
+}
+
+.field:where(:not(.field--inline)) > .field__input:hover,
+.field:where(:not(.field--inline)) > .field__input:focus {
+  border-color: var(--color-field-border-hover);
+}
+
+.field:where(:not(.field--inline)) > .field__input:focus-visible {
+  box-shadow: var(--focus-halo);
+}
+
+.field:where(:not(.field--inline)) > .field__input[aria-invalid='true'] {
+  border-color: var(--color-alert);
+  box-shadow: inset 0 0 0 var(--inputs-border-width) var(--color-alert);
+}
+
+/* Dark mode: red fails on Night raised (2.00), so an invalid field takes
+   a 2px border in the field text colour; the linked error message and
+   its icon carry the meaning (brand guide > Colour > Dark mode) */
+[data-theme='dark'] .field:where(:not(.field--inline)) > .field__input[aria-invalid='true'] {
+  border-color: var(--color-field-text);
+  box-shadow: inset 0 0 0 var(--inputs-border-width) var(--color-field-text);
+}
+
+/* Text areas are too tall for pill ends */
+.field:where(:not(.field--inline)) > .text-area.field__input {
+  --inputs-radius: var(--radius-l);
+  padding-block: var(--space-2);
+  resize: vertical;
+}
+
+/* Buttons inside a field (newsletter arrow, search): centred on the input */
+.field:where(:not(.field--inline)) > .field__button {
+  top: auto;
+  right: var(--space-1);
+  bottom: calc((var(--input-h) - var(--target-min)) / 2);
+  width: var(--target-min);
+  height: var(--target-min);
+  border-radius: 50%;
+  color: var(--color-field-text);
+}
+
+/* Icons in compact fields: charcoal too, as the field is always white */
+.field--inline > .field__button {
+  color: var(--color-field-text);
+}
+
+/* Search page: the clear button sits to the left of the search button */
+.field:where(:not(.field--inline)) > .reset__button {
+  right: calc(var(--space-1) + var(--target-min));
+}
+
+.field:where(:not(.field--inline)) > .search__input {
+  padding-right: calc(var(--space-2) + var(--target-min) * 2);
+}
+
+/* Currency sign in the price filter: level with the input, not the label */
+.facets__price span.field-currency {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  height: var(--input-h);
+}
+
+/* Product selects, steppers and inline fields: also white in every scheme,
+   with Dawn's outline in the control grey */
+.product-form__input .select,
+.quantity,
+.field--inline {
+  --color-background: var(--rgb-field);
+  --color-foreground: var(--rgb-field-text);
+  --color-text-secondary: var(--rgb-text-medium);
+}
+
+[data-theme='dark'] :is(.product-form__input .select, .quantity, .field--inline) {
+  --color-text-secondary: var(--rgb-border-subtle);
+}
+
+/* Pink band: fields stay white in dark mode, so their grey text does too */
+[data-theme='dark'] .color-scheme-3 :is(.product-form__input .select, .quantity, .field--inline) {
+  --color-text-secondary: var(--rgb-text-medium);
+}
+
+/* Shows Dawn's rounded background layer, which sits behind the section */
+.quantity {
+  isolation: isolate;
+}
+
+/* Typing a quantity: the ring goes around the whole pill, as on other fields */
+.quantity:has(.quantity__input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* On the background layer, because Dawn's buttons inherit the pill's shadow */
+.quantity:has(.quantity__input:focus-visible)::before {
+  box-shadow: var(--focus-halo);
+}
+
+.quantity__input:focus,
+.quantity__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+/* Buttons inside a pill (minus, plus, arrow, search, clear): a round ring inside
+   the button. Always charcoal, because the pill is white in every scheme. */
+.quantity__button:focus,
+.field > .field__button:focus {
+  background-color: transparent;
+}
+
+.quantity__button:focus-visible,
+.field > .field__button:focus-visible {
+  border-radius: var(--radius-pill);
+  outline: var(--focus-ring);
+  outline-color: var(--color-field-text);
+  outline-offset: calc(var(--focus-offset) * -2);
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.select::after,
+.quantity::after,
+.field--inline::after {
+  box-shadow: 0 0 0 var(--inputs-border-width) var(--color-field-border);
+}
+
+/* Messages: tint, icon and text (brand guide §3) */
+.icon-error {
+  color: var(--color-alert);
+}
+
+.icon-success {
+  color: var(--color-success);
+}
+
+.form__message:has(.icon-error),
+.form__message:has(.icon-success) {
+  width: fit-content;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-m);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.form__message:has(.icon-error) {
+  color: var(--color-alert);
+  background-color: var(--color-alert-bg);
+}
+
+.form__message:has(.icon-success) {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
+.form__message .form-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: inherit;
+}
+
+.form__message .icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  margin: 0;
+}
+
+/* ---------- 10. Rating stars and badges (cards, search, product page) ----------
+   Five stars cut out of a two-colour bar, so any value fills exactly.
+   Sizes in em follow the text size. Markup: snippets/isshynice-rating.liquid. */
+.isshynice-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-ui);
+}
+
+.isshynice-rating__stars {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 16'%3E%3Cpath d='M8 0l2.06 4.17 4.6.67-3.33 3.25.79 4.58L8 10.5l-4.12 2.17.79-4.58L1.34 4.84l4.6-.67z'/%3E%3C/svg%3E");
+  width: calc(5em * 17 / 16);
+  height: 1em;
+  background: linear-gradient(
+    90deg,
+    var(--color-rating) var(--rating-percent),
+    var(--color-rating-empty) var(--rating-percent)
+  );
+  -webkit-mask: var(--star) 0 0 / 20% 100% repeat-x;
+  mask: var(--star) 0 0 / 20% 100% repeat-x;
+  forced-color-adjust: none;
+}
+
+/* Badges set with product tags. Markup: snippets/isshynice-badges.liquid */
+.isshynice-badge--best-seller {
+  --color-badge-background: var(--rgb-accent);
+  --color-badge-foreground: var(--rgb-text-strongest);
+  --color-badge-border: var(--rgb-accent);
+}
+
+.isshynice-badge--new {
+  --alpha-badge-border: 1;
+  --color-badge-background: var(--rgb-base);
+  --color-badge-foreground: var(--rgb-text-strongest);
+  --color-badge-border: var(--rgb-border-control);
+}
+
+.isshynice-badge--award {
+  --color-badge-background: var(--rgb-text-strongest);
+  --color-badge-foreground: var(--rgb-base);
+  --color-badge-border: var(--rgb-text-strongest);
+}
+
+/* ---------- 11. Section spacing and headings (brand guide §9) ----------
+   Shared by IsshyNice sections. Settings "Space above" and "Space below" pick the
+   --above-* and --below-* classes. */
+.isshynice-section {
+  --space-above: var(--section-pad);
+  --space-below: var(--section-pad);
+  padding-block: var(--space-above) var(--space-below);
+}
+
+.isshynice-section--above-small {
+  --space-above: var(--space-4);
+}
+
+.isshynice-section--above-none {
+  --space-above: 0px;
+}
+
+.isshynice-section--below-small {
+  --space-below: var(--space-4);
+}
+
+.isshynice-section--below-none {
+  --space-below: 0px;
+}
+
+/* Around a section that is fetched later. Inline by default, and empty until
+   then: as a block it has a place on the page, so the script sees it coming */
+.isshynice-recommendations {
+  display: block;
+}
+
+/* Heading and intro on the left; controls, if any, on the right */
+.isshynice-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.isshynice-section-head__text {
+  max-width: var(--reading);
+}
+
+.isshynice-section-title {
+  margin: 0;
+}
+
+/* The 55 x 4px bar. Deep pink on the pink band, where brand pink is too faint */
+.isshynice-section-title::after {
+  content: '';
+  display: block;
+  width: var(--space-5);
+  height: calc(var(--space-1) / 2);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-pink);
+}
+
+.color-scheme-3 .isshynice-section-title::after {
+  background: var(--color-accent-alt);
+}
+
+.isshynice-section-intro {
+  margin-top: var(--space-2);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+/* Without controls the heading can sit in the middle */
+.isshynice-section-head--center {
+  justify-content: center;
+  text-align: center;
+}
+
+.isshynice-section-head--center .isshynice-section-title::after {
+  margin-inline: auto;
+}
+
+/* Small line above a heading (brand guide §4, eyebrow) */
+.isshynice-eyebrow {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: rgb(var(--color-link));
+}
+
+/* Text link on a line of its own, with an arrow (mockup .link-draw): the
+   underline grows from a quarter to full width and the arrow nudges */
+.isshynice-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  padding-block: var(--space-1);
+  border-radius: var(--radius-s);
+  color: rgb(var(--color-link));
+  font-size: var(--text-ui);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+}
+
+.isshynice-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--space-1) / 2);
+  border-bottom: var(--focus-offset) solid currentColor;
+  transform: scaleX(0.25);
+  transform-origin: left;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.isshynice-link .svg-wrapper {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.isshynice-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.isshynice-link:focus-visible .svg-wrapper {
+  transform: translateX(var(--nudge));
+}
+
+@media (hover: hover) {
+  .isshynice-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .isshynice-link:hover .svg-wrapper {
+    transform: translateX(var(--nudge));
+  }
+}
+
+/* One button under the content */
+.isshynice-section-more {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- 12. Reveal on scroll (brand guide §10, Section reveals) ----------
+   Classes come from snippets/isshynice-reveal.liquid. .isshynice-reveal is one block;
+   .isshynice-reveal-children is a list whose items follow one another by --order.
+   Dawn's animations.js takes scroll-trigger--offscreen away once 50px is in
+   view, and never puts it back, so each plays once. Without JavaScript or
+   with reduced motion there is no animation: everything is simply there. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion='reduce'])) :is(.isshynice-reveal, .isshynice-reveal-children > *) {
+    animation: isshynice-reveal var(--duration-slow) var(--ease-out) calc(var(--order, 0) * var(--stagger)) backwards
+      var(--reveal-state, running);
+  }
+}
+
+/* The items of a list inherit this from the list */
+:is(.isshynice-reveal, .isshynice-reveal-children).scroll-trigger--offscreen {
+  --reveal-state: paused;
+}
+
+/* After an edit in the theme editor: shown at once, as Dawn does */
+.isshynice-reveal.scroll-trigger--design-mode,
+.isshynice-reveal-children.scroll-trigger--design-mode > * {
+  animation: none;
+}
+
+@keyframes isshynice-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+}

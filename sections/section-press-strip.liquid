@@ -1,7 +1,7 @@
 {%- comment -%}
   Press strip (mockup index.html, "section-press-strip"): the publications that
-  wrote about PMD, drifting slowly past. The drift, its Pause button and the
-  still version for reduced motion are the shared marquee (assets/pmd-marquee.css
+  wrote about the brand, drifting slowly past. The drift, its Pause button and the
+  still version for reduced motion are the shared marquee (assets/isshynice-marquee.css
   and .js). Each block is a logo, or the publication's name in type until there
   is one; the name is always the logo's alt text.
 {%- endcomment -%}
@@ -18,22 +18,22 @@
 -%}
 
 {%- if has_logos -%}
-  {{ 'pmd-marquee.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-marquee.css' | asset_url | stylesheet_tag }}
   {{ 'section-press-strip.css' | asset_url | stylesheet_tag }}
   {%- if section.settings.drift -%}
-    <script src="{{ 'pmd-marquee.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'isshynice-marquee.js' | asset_url }}" defer="defer"></script>
   {%- endif -%}
 
   <section
-    class="press-strip{% if section.settings.one_color %} press-strip--one-color{% endif %} pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    class="press-strip{% if section.settings.one_color %} press-strip--one-color{% endif %} isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
     {% if section.settings.label != blank %}
       aria-labelledby="PressStripLabel-{{ section.id }}"
     {% else %}
       aria-label="{{ 'sections.press_strip.label' | t }}"
     {% endif %}
   >
-    <pmd-marquee class="pmd-marquee{% if section.settings.drift %} pmd-marquee--drift{% endif %} page-width">
-      <div class="press-strip__inner {% render 'pmd-reveal', index: section.index %}">
+    <isshynice-marquee class="isshynice-marquee{% if section.settings.drift %} isshynice-marquee--drift{% endif %} page-width">
+      <div class="press-strip__inner {% render 'isshynice-reveal', index: section.index %}">
         {%- if section.settings.label != blank or section.settings.drift -%}
           <div class="press-strip__head">
             {%- if section.settings.label != blank -%}
@@ -44,14 +44,14 @@
             {%- if section.settings.drift -%}
               {%- assign default_label = 'sections.press_strip.label' | t -%}
               {%- assign toggle_label = section.settings.label | default: default_label -%}
-              {% render 'pmd-marquee-toggle', label: toggle_label %}
+              {% render 'isshynice-marquee-toggle', label: toggle_label %}
             {%- endif -%}
           </div>
         {%- endif -%}
 
-        <div class="pmd-marquee__window">
-          <div class="pmd-marquee__track" data-marquee-track>
-            <ul class="pmd-marquee__group" role="list">
+        <div class="isshynice-marquee__window">
+          <div class="isshynice-marquee__track" data-marquee-track>
+            <ul class="isshynice-marquee__group" role="list">
               {%- for block in section.blocks -%}
                 {%- liquid
                   assign name = block.settings.name
@@ -96,7 +96,7 @@
           </div>
         </div>
       </div>
-    </pmd-marquee>
+    </isshynice-marquee>
   </section>
 {%- endif -%}
 

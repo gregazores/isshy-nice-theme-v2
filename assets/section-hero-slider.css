@@ -5,8 +5,8 @@
    over a scrim that fades out to the right. The pager (and from 900px the
    tabs) sit in a strip under the hero, on the section's own background.
    Markup: sections/section-hero-slider.liquid. Script: section-hero-slider.js.
-   How slides change is shared: pmd-carousel.css, loaded before this file.
-   Height cap and panel width: --hero-max-h, --hero-copy-w (pmd-tokens.css). */
+   How slides change is shared: isshynice-carousel.css, loaded before this file.
+   Height cap and panel width: --hero-max-h, --hero-copy-w (isshynice-tokens.css). */
 
 hero-slider {
   display: block; /* custom elements are inline by default */
@@ -32,7 +32,7 @@ hero-slider {
   --hero-accent: rgb(var(--color-foreground));
 }
 
-/* Stacking, Fade and Slide: assets/pmd-carousel.css */
+/* Stacking, Fade and Slide: assets/isshynice-carousel.css */
 .hero__slide {
   display: grid; /* photo and copy share one cell */
 }

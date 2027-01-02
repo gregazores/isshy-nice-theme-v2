@@ -4,7 +4,7 @@ class CartDrawer extends HTMLElement {
 
     this.addEventListener('keyup', (evt) => evt.code === 'Escape' && this.close());
 
-    // PMD: while the free gift is being added or removed (setGiftBusy), block the
+    // IsshyNice: while the free gift is being added or removed (setGiftBusy), block the
     // items, quantities, discount code and checkout, by mouse and by keyboard.
     // Close, Escape and Tab still work. Listening on <cart-drawer>, in the capture
     // phase, so the guard survives every redraw and runs before Dawn's handlers.
@@ -48,7 +48,7 @@ class CartDrawer extends HTMLElement {
     setTimeout(() => {
       this.classList.add('animate', 'active');
 
-      // PMD: with reduced motion the slide is 0ms and transitionend never fires,
+      // IsshyNice: with reduced motion the slide is 0ms and transitionend never fires,
       // so trap focus straight away; otherwise wait for the slide, as Dawn does.
       const trap = () => {
         const containerToTrapFocusOn = this.classList.contains('is-empty')
@@ -77,8 +77,8 @@ class CartDrawer extends HTMLElement {
     document.body.classList.remove('overflow-hidden');
   }
 
-  // PMD: the free gift lock, called by assets/cart-gift.js. action is 'add', 'remove'
-  // or 'update' to lock, null to unlock. The CSS (pmd-cart-drawer.css) dims the
+  // IsshyNice: the free gift lock, called by assets/cart-gift.js. action is 'add', 'remove'
+  // or 'update' to lock, null to unlock. The CSS (isshynice-cart-drawer.css) dims the
   // blocked areas and shows the matching loading text from [data-gift-busy].
   setGiftBusy(action) {
     clearTimeout(this.giftBusyTimer);
@@ -91,7 +91,7 @@ class CartDrawer extends HTMLElement {
     }
   }
 
-  // PMD: shows the gift error line (snippets/cart-gift-progress.liquid) until the
+  // IsshyNice: shows the gift error line (snippets/cart-gift-progress.liquid) until the
   // next gift change succeeds. An attribute here survives the redraws.
   setGiftError(on) {
     this.toggleAttribute('data-gift-error', on);
@@ -113,7 +113,7 @@ class CartDrawer extends HTMLElement {
   }
 
   renderContents(parsedState) {
-    // PMD: Dawn removed is-empty from .drawer__inner, but the class is on <cart-drawer>.
+    // IsshyNice: Dawn removed is-empty from .drawer__inner, but the class is on <cart-drawer>.
     // renderContents only runs after an add, so the cart is never empty here.
     this.classList.remove('is-empty');
     this.productId = parsedState.id;
@@ -178,7 +178,7 @@ class CartDrawerItems extends CartItems {
 
 customElements.define('cart-drawer-items', CartDrawerItems);
 
-// PMD: layout/theme.liquid sends /cart here with ?open-cart=true. Open the drawer, and
+// IsshyNice: layout/theme.liquid sends /cart here with ?open-cart=true. Open the drawer, and
 // remove the parameter so a refresh, Back or a shared link doesn't open it again.
 // Other parameters (utm_source, discount…) stay in the address.
 (() => {

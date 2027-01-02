@@ -1,0 +1,167 @@
+/* IsshyNice tab bar (mockup ".tabbar"): links to the sections of a page, sticking
+   under the header. Markup: sections/section-tab-bar.liquid. Script:
+   assets/isshynice-tab-bar.js. */
+
+/* ---------- Sticking ---------- */
+
+/* The section's own wrapper sticks: inside it there is no room to. One layer
+   under the header, so its menus open over the bar */
+.section-tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-header) - 1);
+}
+
+/* While the header is there, right under it: the same two cases as in
+   isshynice-header.css §1. The script slides the bar along with the header */
+body:has(.section-header:not(.is-hidden) > sticky-header) .section-tab-bar,
+body:has(.section-header > sticky-header :focus-visible) .section-tab-bar {
+  top: var(--header-height, var(--header-h));
+}
+
+/* A section that is jumped to stops under the bar, and under the header if that
+   sticks too; so does a link that gets focus behind them */
+html:has(.isshynice-tab-bar) {
+  scroll-padding-top: var(--space-5);
+}
+
+html:has(.isshynice-tab-bar):has(.section-header > sticky-header) {
+  scroll-padding-top: calc(var(--header-height, var(--header-h)) + var(--space-5));
+}
+
+/* ---------- Bar ---------- */
+
+.isshynice-tab-bar {
+  display: block; /* custom elements are inline by default */
+  border-bottom: var(--border-subtle);
+}
+
+.isshynice-tab-bar[hidden] {
+  display: none;
+}
+
+.isshynice-tab-bar__row {
+  display: block;
+}
+
+/* On phones the row runs to the edges of the screen, so a tab that is cut off
+   shows there are more */
+.isshynice-tab-bar__list {
+  --fade-before: 0px;
+  --fade-after: 0px;
+  display: flex;
+  justify-content: safe center;
+  gap: var(--space-1);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 calc(var(--gutter) - var(--space-2));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--space-5);
+  scrollbar-width: none;
+  list-style: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-before),
+    black calc(100% - var(--fade-after)),
+    transparent
+  );
+}
+
+.isshynice-tab-bar__list::-webkit-scrollbar {
+  display: none; /* Safari before 18.2 */
+}
+
+.isshynice-tab-bar__row[data-more-before] > .isshynice-tab-bar__list {
+  --fade-before: var(--space-5);
+}
+
+.isshynice-tab-bar__row[data-more-after] > .isshynice-tab-bar__list {
+  --fade-after: var(--space-5);
+}
+
+.isshynice-tab-bar__list > li {
+  flex: none;
+}
+
+@media (min-width: 900px) {
+  .isshynice-tab-bar__list {
+    gap: var(--space-3);
+  }
+}
+
+/* While a mouse drags the row */
+.isshynice-tab-bar__row[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.isshynice-tab-bar__row[data-dragging] .isshynice-tab-bar__link {
+  pointer-events: none;
+}
+
+/* ---------- Tabs ---------- */
+
+.isshynice-tab-bar__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--space-5);
+  padding-inline: var(--space-2);
+  color: rgb(var(--color-foreground));
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Keeps the room the bold label needs, so the other tabs don't move */
+.isshynice-tab-bar__link::after {
+  content: attr(data-label);
+  content: attr(data-label) / '';
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--weight-bold);
+}
+
+.isshynice-tab-bar__link::before {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-2);
+  bottom: 0;
+  height: calc(var(--space-1) / 2);
+  background: var(--color-brand-pink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* Brand pink is too faint on the pink band */
+.color-scheme-3 .isshynice-tab-bar__link::before {
+  background: var(--color-accent-alt);
+}
+
+.isshynice-tab-bar__link[aria-current] {
+  font-weight: var(--weight-bold);
+}
+
+.isshynice-tab-bar__link[aria-current]::before {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .isshynice-tab-bar__link:hover::before {
+    transform: scaleX(1);
+  }
+}
+
+/* Inside the tab: the scrolling row would cut off a ring around it */
+.isshynice-tab-bar__link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-offset) * -2);
+  box-shadow: none;
+}

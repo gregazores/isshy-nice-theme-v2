@@ -58,7 +58,7 @@
 }
 
 /* ==========================================================================
-   PMD: collapsible rows (brand guide §8 and §10)
+   IsshyNice: collapsible rows (brand guide §8 and §10)
    Restyles Dawn's rows everywhere they are used: "Collapsible row" and
    complementary products on the product page, and "Collapsible content".
    Dawn's arrow becomes a plus that turns into a minus. No script: opening,
@@ -137,10 +137,10 @@
 }
 
 .accordion details[open] > .accordion__content {
-  animation: pmd-accordion-rise var(--duration-base) var(--ease-out);
+  animation: isshynice-accordion-rise var(--duration-base) var(--ease-out);
 }
 
-@keyframes pmd-accordion-rise {
+@keyframes isshynice-accordion-rise {
   from {
     opacity: 0;
     transform: translateY(var(--drop));

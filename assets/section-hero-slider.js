@@ -1,11 +1,11 @@
-/* Banner slider: the shared carousel (pmd-carousel.js) plus one thing of its
+/* Banner slider: the shared carousel (isshynice-carousel.js) plus one thing of its
    own: the "Next: [label]" button on phones. Changing slides, looping, keys,
    swipe, drag and the one-time nudge are all in the base. Never autoplays
    (brand guide §11). Loaded by sections/section-hero-slider.liquid, after
-   pmd-carousel.js, when it has 2+ slides. */
+   isshynice-carousel.js, when it has 2+ slides. */
 
 if (!customElements.get('hero-slider')) {
-  class HeroSlider extends window.PmdCarousel {
+  class HeroSlider extends window.IsshyNiceCarousel {
     connectedCallback() {
       super.connectedCallback();
       this.nextUp = this.querySelector('.hero__next-up');

@@ -4,10 +4,10 @@
   "section-pillars"): short points side by side, each with an icon, a number
   or a photo. For any page: why you'll love it, how it works, how to use,
   tips, what sets us apart.
-  The card is snippets/pmd-feature-card.liquid. Layout "Grid" shows every card
+  The card is snippets/isshynice-feature-card.liquid. Layout "Grid" shows every card
   and loads no script; "Row" is the shared card slider
-  (assets/pmd-card-slider.css and .js). Heading, spacing and the button are
-  shared section styles in assets/pmd-base.css §11.
+  (assets/isshynice-card-slider.css and .js). Heading, spacing and the button are
+  shared section styles in assets/isshynice-base.css §11.
 {%- endcomment -%}
 
 {%- liquid
@@ -84,10 +84,10 @@
 {%- if card_count > 0 -%}
   {%- comment -%} The slider's styles first: the card's file sets how many are in view {%- endcomment -%}
   {%- if section.settings.layout == 'row' -%}
-    {{ 'pmd-card-slider.css' | asset_url | stylesheet_tag }}
-    <script src="{{ 'pmd-card-slider.js' | asset_url }}" defer="defer"></script>
+    {{ 'isshynice-card-slider.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'isshynice-card-slider.js' | asset_url }}" defer="defer"></script>
   {%- endif -%}
-  {{ 'pmd-feature-card.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-feature-card.css' | asset_url | stylesheet_tag }}
 
   {%- capture cards -%}
     {%- assign shown = 0 -%}
@@ -119,11 +119,11 @@
         endif
       -%}
       <li
-        class="{% if section.settings.layout == 'grid' %}{% render 'pmd-reveal', index: section.index, part: 'child' %}{% endif %}"
+        class="{% if section.settings.layout == 'grid' %}{% render 'isshynice-reveal', index: section.index, part: 'child' %}{% endif %}"
         style="--order: {{ order }}"
         {{ block.shopify_attributes }}
       >
-        {% render 'pmd-feature-card',
+        {% render 'isshynice-feature-card',
           title: title,
           heading_tag: heading_tag,
           text: block.settings.text,
@@ -141,18 +141,18 @@
 
   {%- capture head_text -%}
     {%- if section.settings.heading != blank -%}
-      <h2 class="pmd-section-title" id="FeatureCardsTitle-{{ section.id }}">
+      <h2 class="isshynice-section-title" id="FeatureCardsTitle-{{ section.id }}">
         {{- section.settings.heading | escape -}}
       </h2>
     {%- endif -%}
     {%- if section.settings.text != blank -%}
-      <div class="pmd-section-intro rte">{{ section.settings.text }}</div>
+      <div class="isshynice-section-intro rte">{{ section.settings.text }}</div>
     {%- endif -%}
   {%- endcapture -%}
 
   {%- capture more -%}
     {%- if show_button -%}
-      <div class="pmd-section-more {% render 'pmd-reveal', index: section.index %}">
+      <div class="isshynice-section-more {% render 'isshynice-reveal', index: section.index %}">
         <a class="button button--secondary" href="{{ section.settings.button_link }}">
           {{- section.settings.button_label | escape -}}
         </a>
@@ -164,7 +164,7 @@
     {% if link_name != blank %}
       id="{{ link_name }}"
     {% endif %}
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }}{% if ends_in_cards %} pmd-section--ends-in-cards{% endif %} color-{{ section.settings.color_scheme }} gradient"
+    class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }}{% if ends_in_cards %} isshynice-section--ends-in-cards{% endif %} color-{{ section.settings.color_scheme }} gradient"
     {% if section.settings.heading != blank %}
       aria-labelledby="FeatureCardsTitle-{{ section.id }}"
     {% else %}
@@ -172,23 +172,23 @@
     {% endif %}
   >
     {%- if section.settings.layout == 'row' -%}
-      <pmd-card-slider
-        class="pmd-card-slider pmd-card-slider--{% if look == 'thumb' %}thumbs{% else %}tiles{% if card_count > 3 %} pmd-card-slider--four{% endif %}{% endif %} page-width"
+      <isshynice-card-slider
+        class="isshynice-card-slider isshynice-card-slider--{% if look == 'thumb' %}thumbs{% else %}tiles{% if card_count > 3 %} isshynice-card-slider--four{% endif %}{% endif %} page-width"
         data-move="{{ section.settings.move }}"
         data-loop="{{ section.settings.loop }}"
         data-status="{{ 'sections.card_slider.status' | t: first: '[first]', last: '[last]', count: '[count]' }}"
         data-status-loop="{{ 'sections.card_slider.status_one' | t: first: '[first]', count: '[count]' }}"
       >
-        <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
-          <div class="pmd-section-head__text">{{ head_text }}</div>
+        <div class="isshynice-section-head {% render 'isshynice-reveal', index: section.index %}">
+          <div class="isshynice-section-head__text">{{ head_text }}</div>
           {%- liquid
             assign previous_label = 'sections.feature_cards.previous' | t
             assign next_label = 'sections.feature_cards.next' | t
-            render 'pmd-card-slider-controls', previous_label: previous_label, next_label: next_label
+            render 'isshynice-card-slider-controls', previous_label: previous_label, next_label: next_label
           -%}
         </div>
         <{{ list_tag }}
-          class="pmd-card-slider__track {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+          class="isshynice-card-slider__track {% render 'isshynice-reveal', index: section.index, part: 'children' %}"
           role="list"
           tabindex="0"
           aria-label="{{ label | escape }}"
@@ -197,16 +197,16 @@
           {{- cards -}}
         </{{ list_tag }}>
         {{- more -}}
-      </pmd-card-slider>
+      </isshynice-card-slider>
     {%- else -%}
       <div class="page-width">
         {%- if head_text != blank -%}
-          <div class="pmd-section-head{% if section.settings.heading_position == 'center' %} pmd-section-head--center{% endif %} {% render 'pmd-reveal', index: section.index %}">
-            <div class="pmd-section-head__text">{{ head_text }}</div>
+          <div class="isshynice-section-head{% if section.settings.heading_position == 'center' %} isshynice-section-head--center{% endif %} {% render 'isshynice-reveal', index: section.index %}">
+            <div class="isshynice-section-head__text">{{ head_text }}</div>
           </div>
         {%- endif -%}
         <{{ list_tag }}
-          class="pmd-feature-grid pmd-feature-grid--{{ columns }}{% if look == 'thumb' %} pmd-feature-grid--thumb{% elsif look != 'photo' %} pmd-feature-grid--panel{% endif %}"
+          class="isshynice-feature-grid isshynice-feature-grid--{{ columns }}{% if look == 'thumb' %} isshynice-feature-grid--thumb{% elsif look != 'photo' %} isshynice-feature-grid--panel{% endif %}"
           role="list"
         >
           {{- cards -}}

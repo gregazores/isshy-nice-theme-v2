@@ -1,0 +1,181 @@
+/* IsshyNice card slider: a row of cards that scrolls sideways (mockup
+   components.css "Carousel / product row"). Script and markup:
+   assets/isshynice-card-slider.js. Loaded by each section that uses it, before the
+   section's own CSS. Holds the row, its arrows and its status; how the cards
+   look is theirs. Without the script the row still scrolls. */
+
+.isshynice-card-slider {
+  /* Cards in view; a part, such as .6, shows the edge of the next one, a hint
+     that there is more. A section can set its own number at each width. */
+  --cards: 1.6;
+  display: block; /* custom elements are inline by default */
+}
+
+@media (min-width: 600px) {
+  .isshynice-card-slider {
+    --cards: 2.5;
+  }
+}
+
+@media (min-width: 900px) {
+  .isshynice-card-slider {
+    --cards: 3;
+  }
+}
+
+@media (min-width: 1200px) {
+  .isshynice-card-slider {
+    --cards: 4;
+  }
+}
+
+/* Three cards or fewer: three across instead of a gap where the fourth would be */
+@media (min-width: 1200px) {
+  .isshynice-card-slider--three {
+    --cards: 3;
+  }
+}
+
+/* Photo tiles and articles are bigger than product cards */
+.isshynice-card-slider--tiles {
+  --cards: 1.28;
+}
+
+@media (min-width: 600px) {
+  .isshynice-card-slider--tiles {
+    --cards: 2.2;
+  }
+}
+
+@media (min-width: 900px) {
+  .isshynice-card-slider--tiles {
+    --cards: 3;
+  }
+}
+
+/* A scrolling box cuts off what leaves it, so the padding leaves room for the
+   cards' lift, shadow and focus ring. At the sides it reaches into the page's
+   gutters: cards stay in line with the page, and on phones the next card runs
+   to the edge of the screen. */
+.isshynice-card-slider__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--cards) - 1) * var(--grid-gap)) / var(--cards));
+  gap: var(--grid-gap);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: var(--space-4) var(--gutter) var(--space-5);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain; /* a swipe at the end doesn't move what's around the row */
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none; /* the arrows, the status and the cut-off card show there is more */
+  list-style: none;
+}
+
+.isshynice-card-slider__track::-webkit-scrollbar {
+  display: none; /* Safari before 18.2 */
+}
+
+.isshynice-card-slider__track > * {
+  min-width: 0; /* a long word can't widen its card: all must be equally wide */
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+/* Every card as tall as the tallest, whatever element it is wrapped in */
+.isshynice-card-slider__track > * > * {
+  height: 100%;
+}
+
+/* Layout "Grid": every card at once from 900px, still a row below that */
+@media (min-width: 900px) {
+  .isshynice-card-slider--grid > .isshynice-card-slider__track {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
+  }
+
+  .isshynice-card-slider--grid .isshynice-card-slider__controls {
+    display: none;
+  }
+
+  /* Reveal (isshynice-base.css §12): in a grid each card waits until it is in view
+     itself, or the lower lines would play before anyone sees them */
+  .isshynice-card-slider--grid > .isshynice-card-slider__track > .scroll-trigger--offscreen {
+    --reveal-state: paused;
+  }
+}
+
+/* The row can have focus (arrow keys). Inside its box, as on phones the box
+   is as wide as the screen */
+.isshynice-card-slider__track:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-offset) * -1);
+  box-shadow: none;
+}
+
+/* The row's own space (space-5) counts towards the section's space below, so
+   the gap to the next section is the same as anywhere else */
+.isshynice-section--ends-in-cards {
+  padding-bottom: max(0px, var(--space-below) - var(--space-5));
+}
+
+/* ---------- Controls: snippets/isshynice-card-slider-controls.liquid ---------- */
+
+/* On the right, so the arrows stay put when the status gets longer */
+.isshynice-card-slider__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+.isshynice-card-slider__status {
+  margin: 0;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgb(var(--color-text-secondary));
+}
+
+.isshynice-card-slider__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: var(--border-field);
+  border-radius: 50%;
+  background: var(--color-field);
+  color: var(--color-field-text);
+  cursor: pointer;
+}
+
+/* Same arrow, pointing back (a static flip, not motion) */
+.isshynice-card-slider__arrow--previous .svg-wrapper {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) {
+  .isshynice-card-slider__arrow:hover {
+    color: var(--color-accent-text);
+  }
+}
+
+/* Not before the script runs, nor when every card fits. visibility keeps
+   their space, so nothing moves */
+.isshynice-card-slider:not(:defined) :is([data-step], [data-card-status]),
+.isshynice-card-slider[data-fits] :is([data-step], [data-card-status]) {
+  visibility: hidden;
+}
+
+/* Loop off, first or last card: as in isshynice-carousel.css. Only the icon fades,
+   so the focus ring stays at full strength */
+.isshynice-card-slider [data-step][aria-disabled='true'] {
+  pointer-events: none;
+}
+
+.isshynice-card-slider [data-step][aria-disabled='true'] > * {
+  opacity: 0.5;
+}

@@ -1,5 +1,5 @@
 /**
- * PMD Beauty: upsells in the cart drawer.
+ * IsshyNice: upsells in the cart drawer.
  *
  * Changing a delivery frequency updates that product's prices; "Add" adds the
  * product on the chosen selling plan, then the drawer redraws (the product leaves

@@ -2,9 +2,9 @@
   Before and after (brand guide §9; mockup "section-before-after"): two photos
   with a handle to compare them, beside a heading and text. With customer
   quotes, the quotes stand beside the photos and the heading moves above.
-  Built from shared parts: snippets/pmd-compare.liquid (photos),
-  snippets/pmd-quote-card.liquid (quotes), assets/pmd-feature-split.css (the
-  golden split). Shared section styles: assets/pmd-base.css §11.
+  Built from shared parts: snippets/isshynice-compare.liquid (photos),
+  snippets/isshynice-quote-card.liquid (quotes), assets/isshynice-feature-split.css (the
+  golden split). Shared section styles: assets/isshynice-base.css §11.
 {%- endcomment -%}
 
 {%- liquid
@@ -49,18 +49,18 @@
 
 {%- capture text -%}
   {%- if section.settings.caption != blank -%}
-    <p class="pmd-eyebrow">{{ section.settings.caption | escape }}</p>
+    <p class="isshynice-eyebrow">{{ section.settings.caption | escape }}</p>
   {%- endif -%}
   {%- if section.settings.heading != blank -%}
-    <h2 class="pmd-section-title" id="BeforeAfterTitle-{{ section.id }}">
+    <h2 class="isshynice-section-title" id="BeforeAfterTitle-{{ section.id }}">
       {{- section.settings.heading | escape -}}
     </h2>
   {%- endif -%}
   {%- if section.settings.text != blank -%}
-    <div class="{% if quote_count > 0 %}pmd-section-intro {% endif %}rte">{{ section.settings.text }}</div>
+    <div class="{% if quote_count > 0 %}isshynice-section-intro {% endif %}rte">{{ section.settings.text }}</div>
   {%- endif -%}
   {%- if show_link -%}
-    <a class="pmd-link" href="{{ section.settings.link }}">
+    <a class="isshynice-link" href="{{ section.settings.link }}">
       {{- section.settings.link_label | escape -}}
       <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
     </a>
@@ -75,13 +75,13 @@
 -%}
 
 {%- if has_photos or quote_count > 0 -%}
-  {{ 'pmd-feature-split.css' | asset_url | stylesheet_tag }}
+  {{ 'isshynice-feature-split.css' | asset_url | stylesheet_tag }}
   {%- if has_photos -%}
-    {{ 'pmd-compare.css' | asset_url | stylesheet_tag }}
-    <script src="{{ 'pmd-compare.js' | asset_url }}" defer="defer"></script>
+    {{ 'isshynice-compare.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'isshynice-compare.js' | asset_url }}" defer="defer"></script>
   {%- endif -%}
   {%- if quote_count > 0 -%}
-    {{ 'pmd-quote-card.css' | asset_url | stylesheet_tag }}
+    {{ 'isshynice-quote-card.css' | asset_url | stylesheet_tag }}
   {%- endif -%}
   {{ 'section-before-after.css' | asset_url | stylesheet_tag }}
 
@@ -89,7 +89,7 @@
     {% if link_name != blank %}
       id="{{ link_name }}"
     {% endif %}
-    class="before-after pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    class="before-after isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
     {% if section.settings.heading != blank %}
       aria-labelledby="BeforeAfterTitle-{{ section.id }}"
     {% else %}
@@ -98,15 +98,15 @@
   >
     <div class="page-width">
       {%- if quote_count > 0 and text != blank -%}
-        <div class="pmd-section-head {% render 'pmd-reveal', index: section.index %}">
-          <div class="pmd-section-head__text">{{ text }}</div>
+        <div class="isshynice-section-head {% render 'isshynice-reveal', index: section.index %}">
+          <div class="isshynice-section-head__text">{{ text }}</div>
         </div>
       {%- endif -%}
 
-      <div class="pmd-split{% if quote_count > 0 %} before-after__split--quotes{% endif %}{% if section.settings.layout == 'text_first' %} pmd-split--reverse{% endif %}{% unless has_photos and has_side %} pmd-split--single{% endunless %}">
+      <div class="isshynice-split{% if quote_count > 0 %} before-after__split--quotes{% endif %}{% if section.settings.layout == 'text_first' %} isshynice-split--reverse{% endif %}{% unless has_photos and has_side %} isshynice-split--single{% endunless %}">
         {%- if has_photos -%}
-          <div class="before-after__media {% render 'pmd-reveal', index: section.index %}">
-            {% render 'pmd-compare',
+          <div class="before-after__media {% render 'isshynice-reveal', index: section.index %}">
+            {% render 'isshynice-compare',
               before: before,
               after: after,
               before_alt: section.settings.before_alt,
@@ -124,13 +124,13 @@
         {%- if quote_count > 0 -%}
           {%- assign order = 0 -%}
           <ul
-            class="before-after__quotes {% render 'pmd-reveal', index: section.index, part: 'children' %}"
+            class="before-after__quotes {% render 'isshynice-reveal', index: section.index, part: 'children' %}"
             role="list"
           >
             {%- for block in section.blocks -%}
               {%- if block.settings.quote != blank -%}
                 <li style="--order: {{ order }}" {{ block.shopify_attributes }}>
-                  {% render 'pmd-quote-card',
+                  {% render 'isshynice-quote-card',
                     quote: block.settings.quote,
                     name: block.settings.name,
                     about: block.settings.about,
@@ -142,7 +142,7 @@
             {%- endfor -%}
           </ul>
         {%- elsif text != blank -%}
-          <div class="pmd-split__body {% render 'pmd-reveal', index: section.index %}">{{ text }}</div>
+          <div class="isshynice-split__body {% render 'isshynice-reveal', index: section.index %}">{{ text }}</div>
         {%- endif -%}
       </div>
     </div>

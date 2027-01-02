@@ -1,6 +1,6 @@
 /* ==========================================================================
-   PMD Beauty: device row (mockup ".device-row"), round photos with a name.
-   The row itself is .pmd-chips (assets/pmd-chips.css): one line that scrolls
+   IsshyNice: device row (mockup ".device-row"), round photos with a name.
+   The row itself is .isshynice-chips (assets/isshynice-chips.css): one line that scrolls
    sideways below 750px, wrapping from 750px. Loaded by
    sections/section-device-row.liquid.
    ========================================================================== */

@@ -6,23 +6,23 @@ function getFocusableElements(container) {
   );
 }
 
-// PMD: reduced motion is on when the OS/browser asks for it OR the footer
+// IsshyNice: reduced motion is on when the OS/browser asks for it OR the footer
 // "Reduce motion" switch has set data-motion="reduce" on <html>
-// (snippets/pmd-head-styles.liquid restores the saved choice before paint).
-const PMD_REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
+// (snippets/isshynice-head-styles.liquid restores the saved choice before paint).
+const ISSHYNICE_REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-function pmdPrefersReducedMotion() {
-  return PMD_REDUCED_MOTION_QUERY.matches || document.documentElement.dataset.motion === 'reduce';
+function isshynicePrefersReducedMotion() {
+  return ISSHYNICE_REDUCED_MOTION_QUERY.matches || document.documentElement.dataset.motion === 'reduce';
 }
 
 // Calls callback(isReduced) when either signal changes. Returns a function that stops listening.
-function onPmdReducedMotionChange(callback) {
-  const notify = () => callback(pmdPrefersReducedMotion());
+function onIsshyNiceReducedMotionChange(callback) {
+  const notify = () => callback(isshynicePrefersReducedMotion());
   const observer = new MutationObserver(notify);
-  PMD_REDUCED_MOTION_QUERY.addEventListener('change', notify);
+  ISSHYNICE_REDUCED_MOTION_QUERY.addEventListener('change', notify);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
   return () => {
-    PMD_REDUCED_MOTION_QUERY.removeEventListener('change', notify);
+    ISSHYNICE_REDUCED_MOTION_QUERY.removeEventListener('change', notify);
     observer.disconnect();
   };
 }
@@ -505,7 +505,7 @@ class MenuDrawer extends HTMLElement {
         detailsElement.classList.add('menu-opening');
         summaryElement.setAttribute('aria-expanded', true);
         parentMenuElement && parentMenuElement.classList.add('submenu-open');
-        pmdPrefersReducedMotion()
+        isshynicePrefersReducedMotion()
           ? addTrapFocus()
           : summaryElement.nextElementSibling.addEventListener('transitionend', addTrapFocus);
       }, 100);
@@ -880,7 +880,7 @@ class SlideshowComponent extends SliderComponent {
     if (this.announcementBarSlider) {
       this.announcementBarArrowButtonWasClicked = false;
 
-      onPmdReducedMotionChange(() => {
+      onIsshyNiceReducedMotionChange(() => {
         if (this.slider.getAttribute('data-autoplay') === 'true') this.setAutoPlay();
       });
 
@@ -911,7 +911,7 @@ class SlideshowComponent extends SliderComponent {
       this.autoplayButtonIsSetToPlay = true;
       this.play();
     } else {
-      pmdPrefersReducedMotion() || this.announcementBarArrowButtonWasClicked ? this.pause() : this.play();
+      isshynicePrefersReducedMotion() || this.announcementBarArrowButtonWasClicked ? this.pause() : this.play();
     }
   }
 
@@ -975,7 +975,7 @@ class SlideshowComponent extends SliderComponent {
         event.target === this.sliderAutoplayButton || this.sliderAutoplayButton.contains(event.target);
       if (!this.autoplayButtonIsSetToPlay || focusedOnAutoplayButton) return;
       this.play();
-    } else if (!pmdPrefersReducedMotion() && !this.announcementBarArrowButtonWasClicked) {
+    } else if (!isshynicePrefersReducedMotion() && !this.announcementBarArrowButtonWasClicked) {
       this.play();
     }
   }
@@ -1255,7 +1255,7 @@ class ProductRecommendations extends HTMLElement {
 
         if (recommendations?.innerHTML.trim().length) {
           this.innerHTML = recommendations.innerHTML;
-          // PMD: animations.js only watches what is on the page at load; cards
+          // IsshyNice: animations.js only watches what is on the page at load; cards
           // that arrive later would wait for their reveal forever
           window.initializeScrollAnimationTrigger?.(this, window.Shopify?.designMode);
         }

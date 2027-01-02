@@ -5,7 +5,7 @@
   photo and icons. The rows are the shared ones, as on the product page
   (assets/component-accordion.css): the browser's own <details>, no script.
   Styles: assets/collapsible-content.css; heading, link and spacing are shared
-  (assets/pmd-base.css §11).
+  (assets/isshynice-base.css §11).
 {%- endcomment -%}
 
 {%- liquid
@@ -42,18 +42,18 @@
     {% if link_name != blank %}
       id="{{ link_name }}"
     {% endif %}
-    class="pmd-section pmd-section--above-{{ section.settings.space_above }} pmd-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
+    class="isshynice-section isshynice-section--above-{{ section.settings.space_above }} isshynice-section--below-{{ section.settings.space_below }} color-{{ section.settings.color_scheme }} gradient"
     aria-labelledby="CollapsibleTitle-{{ section.id }}"
   >
     <div class="page-width">
       <div class="collapsible-content{% if has_intro %} collapsible-content--{{ section.settings.layout }}{% endif %}">
         {%- if has_intro -%}
-          <div class="collapsible-content__intro {% render 'pmd-reveal', index: section.index %}">
+          <div class="collapsible-content__intro {% render 'isshynice-reveal', index: section.index %}">
             {%- if section.settings.caption != blank -%}
-              <p class="pmd-eyebrow">{{ section.settings.caption | escape }}</p>
+              <p class="isshynice-eyebrow">{{ section.settings.caption | escape }}</p>
             {%- endif -%}
             {%- if section.settings.heading != blank -%}
-              <h2 class="pmd-section-title inline-richtext" id="CollapsibleTitle-{{ section.id }}">
+              <h2 class="isshynice-section-title inline-richtext" id="CollapsibleTitle-{{ section.id }}">
                 {{- section.settings.heading -}}
               </h2>
             {%- endif -%}
@@ -61,7 +61,7 @@
               <div class="rte">{{ section.settings.text }}</div>
             {%- endif -%}
             {%- if show_link -%}
-              <a class="pmd-link" href="{{ section.settings.link }}">
+              <a class="isshynice-link" href="{{ section.settings.link }}">
                 {{- section.settings.link_label | escape -}}
                 <span class="svg-wrapper" aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
               </a>
@@ -69,7 +69,7 @@
           </div>
         {%- endif -%}
 
-        <div class="collapsible-content__rows {% render 'pmd-reveal', index: section.index %}">
+        <div class="collapsible-content__rows {% render 'isshynice-reveal', index: section.index %}">
           {%- if section.settings.heading == blank -%}
             <h2 class="visually-hidden" id="CollapsibleTitle-{{ section.id }}">
               {{- 'accessibility.collapsible_content_title' | t -}}

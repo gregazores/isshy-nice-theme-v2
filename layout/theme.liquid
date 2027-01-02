@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     {%- comment -%}
-      PMD: no cart page for shoppers. /cart goes to the home page with the drawer open
+      IsshyNice: no cart page for shoppers. /cart goes to the home page with the drawer open
       (assets/cart-drawer.js reads ?open-cart=true). Other URL parameters are kept.
       Without JavaScript the script doesn't run and Dawn's cart page still works; the
       theme editor still shows it. Cart data (/cart.js) and section requests don't use
@@ -71,11 +71,11 @@
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script> {% comment %} for subscribing and publishing {% endcomment %}
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
     {% comment %}
-      Base class for PMD drawers and pop-ups on <dialog> (PmdDialog). Before
+      Base class for IsshyNice drawers and pop-ups on <dialog> (IsshyNiceDialog). Before
       any component script: the mobile menu, search panel and offers drawer
       extend it from their own files, which load later in the page.
     {% endcomment %}
-    <script src="{{ 'pmd-dialog.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'isshynice-dialog.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-disclosure-modal.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-disclosure-tooltip.js' | asset_url }}" defer="defer"></script>
     {% comment %}
@@ -102,7 +102,7 @@
 
     {{ content_for_header }}
 
-    {% render 'pmd-head-styles' %}
+    {% render 'isshynice-head-styles' %}
 
     {% style %}
       *,
@@ -113,7 +113,7 @@
 
       html {
         box-sizing: border-box;
-        font-size: 62.5%; /* 1rem = 10px; pmd-tokens.css and Dawn's CSS assume this */
+        font-size: 62.5%; /* 1rem = 10px; isshynice-tokens.css and Dawn's CSS assume this */
         height: 100%;
       }
 
@@ -131,11 +131,11 @@
     {% endstyle %}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
-    {{ 'pmd-base.css' | asset_url | stylesheet_tag }}
+    {{ 'isshynice-base.css' | asset_url | stylesheet_tag }}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
     {%- comment -%} The cart is always the drawer (brand guide §8). {%- endcomment -%}
-    {{ 'pmd-cart-drawer.css' | asset_url | stylesheet_tag }}
+    {{ 'isshynice-cart-drawer.css' | asset_url | stylesheet_tag }}
     {{ 'component-cart.css' | asset_url | stylesheet_tag }}
     {{ 'component-totals.css' | asset_url | stylesheet_tag }}
     {{ 'component-price.css' | asset_url | stylesheet_tag }}
